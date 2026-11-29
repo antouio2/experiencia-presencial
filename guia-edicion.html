@@ -301,6 +301,18 @@
   </ol>
   <div class="nota">El historial guarda todas las versiones. Si un cambio sale mal, se puede volver
   a la versión anterior desde la pestaña <strong>History</strong> del archivo.</div>
+
+  <h3>Importante: subir el número de versión</h3>
+  <p>Los navegadores guardan en caché los archivos <code>.js</code> y <code>.css</code>. Si se
+  reemplaza uno de ellos, quien ya visitó la página puede seguir viendo la versión anterior
+  durante horas. Para evitarlo, cada página los llama con un número de versión al final:</p>
+<pre><code>&lt;link rel="stylesheet" href="estilos.css?v=2"&gt;
+&lt;script src="contenido-modelos.js?v=2"&gt;&lt;/script&gt;
+&lt;script src="simulacion.js?v=2"&gt;&lt;/script&gt;</code></pre>
+  <p>Después de modificar un <code>.js</code> o un <code>.css</code>, hay que <strong>subir ese número
+  en las páginas que lo usan</strong> (de <code>?v=2</code> a <code>?v=3</code>) y volver a subir también
+  esas páginas. Así todos los navegadores descargan la versión nueva. Si solo se editan textos de
+  <code>contenido-modelos.js</code>, basta con cambiar el número en esa línea.</p>
 </div></section>
 
 <section id="sharepoint"><div class="wrap">
