@@ -229,16 +229,32 @@
 
   <p>En cada control: <code>id</code> es el nombre interno que usa el motor (no cambiarlo),
   <code>l</code> es la etiqueta visible, <code>min</code> y <code>max</code> el rango,
-  <code>paso</code> el salto y <code>v</code> el valor con el que abre la página.
-  <code>u</code> es la unidad que se muestra junto al número.</p>
+  <code>paso</code> el salto, <code>v</code> el valor con el que abre la página,
+  <code>u</code> la unidad que se muestra junto al número y <code>d</code> la explicación que
+  aparece al pasar el cursor sobre la etiqueta.</p>
+
+  <div class="nota"><strong>Sobre los máximos.</strong> Los mínimos son 1 (o 0 en los porcentajes
+  y en los equipos de acompañamiento, donde la ausencia es un escenario válido). Los máximos están
+  puestos donde el escenario deja de ser plausible o deja de caber en la escena: la sala dibuja
+  hasta 15 sillas en tres filas y la columna llega hasta 6 puestos. Si se suben más allá, las
+  figuras se encimarían y el dibujo dejaría de leerse.</div>
 
   <h3>Qué indicadores devuelve</h3>
+  <p>Cada indicador explica qué mide al pasar el cursor por encima (o al seleccionarlo con el
+  teclado). Esa explicación sale del campo <code>d</code> de cada indicador dentro de
+  <code>simulacion.js</code>; si se cambia un cálculo, hay que actualizar también ese texto.</p>
   <table>
-    <tr><th>Indicador</th><th>Cómo se calcula</th></tr>
-    <tr><td>Espera promedio y máxima</td><td>Minutos simulados entre que el afiliado queda en sala y es llamado.</td></tr>
-    <tr><td>Utilización de puestos</td><td>Porcentaje del tiempo en que los puestos estuvieron ocupados.</td></tr>
-    <tr><td>Capacidad por jornada 8 h</td><td>Proyección del ritmo observado a una jornada completa.</td></tr>
-    <tr><td>Cobertura (A-IT)</td><td>Atendidos sobre el total de afiliados que llegaron durante la simulación.</td></tr>
+    <tr><th>Indicador</th><th>Qué mide exactamente</th></tr>
+    <tr><td>Tiempo simulado</td><td>Tiempo dentro del modelo, no real. A x1 un segundo equivale a un minuto simulado en las oficinas, a dos minutos en AB-T y a media hora en la ruta del A-IT.</td></tr>
+    <tr><td>En espera</td><td>Afiliados presentes que aún no han sido llamados: tomando turno, sentados o de pie.</td></tr>
+    <tr><td>Espera promedio</td><td>Desde que el afiliado queda en sala hasta que lo llaman. No incluye la atención.</td></tr>
+    <tr><td>Espera máxima</td><td>La espera más larga registrada, medida de la misma forma.</td></tr>
+    <tr><td>Utilización de puestos</td><td>Porcentaje del tiempo en que los puestos estuvieron ocupados atendiendo.</td></tr>
+    <tr><td>Atendidos</td><td>Afiliados que completaron su atención. En el PAA, los que se resolvieron en el punto.</td></tr>
+    <tr><td>Canalizados</td><td>Casos atendidos que excedían la capacidad resolutiva y se remitieron a otro punto o canal. Ocuparon un puesto igual que los demás.</td></tr>
+    <tr><td>Capacidad por jornada 8 h</td><td>Proyección del ritmo observado a una jornada completa. Aparece tras una hora simulada.</td></tr>
+    <tr><td>Cobertura acumulada (A-IT)</td><td>Atendidos sobre el total que ha solicitado atención, incluida la cola inicial.</td></tr>
+    <tr><td>Ciclo de la ruta (A-IT)</td><td>Horas de una vuelta completa: desplazamientos más jornadas de atención. Es la espera máxima posible entre visitas.</td></tr>
   </table>
 
   <p>La franja de color bajo los indicadores es una <strong>lectura automática</strong>: compara la

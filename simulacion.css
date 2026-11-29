@@ -7,11 +7,33 @@
   background:#fff;
   border:1px solid #e3e9f0;
   border-radius:16px;
-  overflow:hidden;
   box-shadow:0 1px 2px rgba(16,40,70,.04), 0 8px 24px rgba(16,40,70,.05);
 }
 
+/* ---- explicación emergente de parámetros e indicadores ---- */
+[data-tip]{ position:relative; cursor:help; outline:none; }
+[data-tip]::after{
+  content:attr(data-tip);
+  position:absolute; top:calc(100% + 8px); left:0;
+  width:max-content; max-width:280px;
+  background:#102a40; color:#eaf2f9;
+  font-size:12.5px; font-weight:500; line-height:1.45; font-style:normal;
+  letter-spacing:0; text-transform:none;
+  padding:9px 12px; border-radius:8px;
+  box-shadow:0 6px 20px rgba(16,40,70,.22);
+  opacity:0; visibility:hidden; transform:translateY(-3px);
+  transition:opacity .13s, transform .13s, visibility .13s;
+  z-index:40; pointer-events:none; white-space:normal;
+}
+[data-tip]:hover::after, [data-tip]:focus::after, [data-tip]:focus-visible::after{
+  opacity:1; visibility:visible; transform:translateY(0);
+}
+/* en las últimas columnas la burbuja se ancla a la derecha para no salirse */
+.sim-kpi:nth-child(n+5)[data-tip]::after{ left:auto; right:0; }
+.sim-params-g .sim-ctl:nth-child(n+3) .sim-ctl-l[data-tip]::after{ left:auto; right:0; }
+
 .sim-top{
+  border-radius:16px 16px 0 0;
   display:flex;
   flex-wrap:wrap;
   align-items:center;
@@ -55,10 +77,19 @@
   border-bottom:1px solid #eef2f7;
   background:#fff;
 }
-.sim-params-t{
+.sim-params-t, .sim-kpis-t{
   font-size:11px; letter-spacing:.07em; text-transform:uppercase;
   color:#7b8ea3; font-weight:700; margin-bottom:10px;
 }
+.sim-params-t em, .sim-kpis-t em{
+  font-style:normal; text-transform:none; letter-spacing:0;
+  font-weight:600; color:#9aabbd;
+}
+.sim-kpis-t{
+  padding:13px 18px 0; margin:0; background:#fff;
+}
+.sim-ctl-l{ display:inline-block; }
+.sim-ctl-l[data-tip]{ border-bottom:1px dotted #a9bccd; }
 .sim-params-g{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
@@ -96,6 +127,8 @@
   border-bottom:1px solid #eef2f7;
 }
 .sim-kpi{ background:#fff; padding:12px 16px; }
+.sim-kpi[data-tip]:hover, .sim-kpi[data-tip]:focus{ background:var(--sim-tint,#f4f8fc); }
+.sim-kpi[data-tip] span{ border-bottom:1px dotted #bccbd9; display:inline; }
 .sim-kpi b{
   display:block;
   font-size:24px;
@@ -136,6 +169,9 @@
   color:#8496a8;
   font-style:italic;
   border-top:1px solid #f1f5f9;
+  border-radius:0 0 16px 16px;
+  background:#fff;
+  margin:0;
 }
 
 /* figuras */

@@ -42,10 +42,14 @@
       modo: 'oficina',
       minPorSegundo: 1,          // 1 segundo real = 1 minuto simulado
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',   min: 4, max: 40, paso: 1, v: 14, u: ' /hora' },
-        { id: 'puestos',  l: 'Puestos de atención',    min: 1, max: 6,  paso: 1, v: 3,  u: '' },
-        { id: 'duracion', l: 'Duración de la atención', min: 3, max: 30, paso: 1, v: 9,  u: ' min' },
-        { id: 'sillas',   l: 'Sillas en sala',          min: 2, max: 20, paso: 1, v: 10, u: '' }
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 60, paso: 1, v: 14, u: ' /hora',
+          d: 'Cuántos afiliados entran a la oficina en una hora, en promedio. Las llegadas no son parejas: se reparten al azar, como en la realidad.' },
+        { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 6,  paso: 1, v: 3,  u: '',
+          d: 'Puestos atendiendo al mismo tiempo. Es la palanca principal de capacidad.' },
+        { id: 'duracion', l: 'Duración de la atención', min: 1, max: 45, paso: 1, v: 9,  u: ' min',
+          d: 'Minutos promedio que toma atender a un afiliado en el puesto. Cada atención varía ±30% alrededor de este valor.' },
+        { id: 'sillas',   l: 'Sillas en sala',          min: 1, max: 15, paso: 1, v: 10, u: '',
+          d: 'Aforo sentado de la sala de espera. Si se llenan, los afiliados esperan de pie y aparecen en rojo.' }
       ],
       kiosko: true, terceros: false
     },
@@ -54,10 +58,14 @@
       modo: 'oficina',
       minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 3, max: 30, paso: 1, v: 10, u: ' /hora' },
-        { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 5,  paso: 1, v: 2,  u: '' },
-        { id: 'duracion', l: 'Duración de la atención', min: 3, max: 30, paso: 1, v: 9,  u: ' min' },
-        { id: 'sillas',   l: 'Sillas en sala',          min: 2, max: 16, paso: 1, v: 8,  u: '' }
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 40, paso: 1, v: 10, u: ' /hora',
+          d: 'Afiliados que entran al punto en una hora, sumando los del municipio sede y los que vienen de municipios cercanos.' },
+        { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 4,  paso: 1, v: 2,  u: '',
+          d: 'Puestos atendiendo al mismo tiempo en el punto.' },
+        { id: 'duracion', l: 'Duración de la atención', min: 1, max: 45, paso: 1, v: 9,  u: ' min',
+          d: 'Minutos promedio por atención. Cada caso varía ±30% alrededor de este valor.' },
+        { id: 'sillas',   l: 'Sillas en sala',          min: 1, max: 12, paso: 1, v: 8,  u: '',
+          d: 'Aforo sentado. Si se agota, los afiliados esperan de pie y aparecen en rojo.' }
       ],
       kiosko: true, terceros: false,
       origenes: ['Sede', 'Zona']
@@ -67,11 +75,16 @@
       modo: 'oficina',
       minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 2, max: 24, paso: 1, v: 5,  u: ' /hora' },
-        { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 4,  paso: 1, v: 1,  u: '' },
-        { id: 'duracion', l: 'Duración de la atención', min: 3, max: 30, paso: 1, v: 10, u: ' min' },
-        { id: 'sillas',   l: 'Sillas en sala',          min: 2, max: 14, paso: 1, v: 5,  u: '' },
-        { id: 'resuelve', l: 'Se resuelve en el punto', min: 20, max: 100, paso: 5, v: 55, u: ' %' }
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 30, paso: 1, v: 5,  u: ' /hora',
+          d: 'Afiliados que llegan al punto en una hora. En territorio disperso la afluencia suele ser baja e irregular.' },
+        { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 3,  paso: 1, v: 1,  u: '',
+          d: 'Puestos atendiendo al mismo tiempo. Un PAA suele operar con uno.' },
+        { id: 'duracion', l: 'Duración de la atención', min: 1, max: 45, paso: 1, v: 10, u: ' min',
+          d: 'Minutos promedio por atención. Cada caso varía ±30% alrededor de este valor.' },
+        { id: 'sillas',   l: 'Sillas en sala',          min: 1, max: 10, paso: 1, v: 5,  u: '',
+          d: 'Aforo sentado del punto. Si se agota, los afiliados esperan de pie y aparecen en rojo.' },
+        { id: 'resuelve', l: 'Se resuelve en el punto', min: 0, max: 100, paso: 5, v: 55, u: ' %',
+          d: 'Porcentaje de casos que el punto cierra con sus propios medios. El resto se canaliza a otro punto o canal. Es la diferencia de fondo entre un PAA y un PAA-R.' }
       ],
       kiosko: false, terceros: false,
       /* el interruptor mueve el control "resuelve" a un valor típico de PAA-R */
@@ -82,10 +95,14 @@
       modo: 'oficina',
       minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 2, max: 26, paso: 1, v: 8, u: ' /hora' },
-        { id: 'puestos',  l: 'Puestos habilitados',     min: 1, max: 4,  paso: 1, v: 2, u: '' },
-        { id: 'duracion', l: 'Duración de la atención', min: 3, max: 30, paso: 1, v: 9, u: ' min' },
-        { id: 'sillas',   l: 'Sillas disponibles',      min: 2, max: 14, paso: 1, v: 5, u: '' }
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 30, paso: 1, v: 8, u: ' /hora',
+          d: 'Afiliados que llegan en una hora al espacio facilitado por el tercero.' },
+        { id: 'puestos',  l: 'Puestos habilitados',     min: 1, max: 3,  paso: 1, v: 2, u: '',
+          d: 'Puestos que Nueva EPS alcanza a habilitar dentro del espacio prestado. Suele ser el límite que impone el tercero.' },
+        { id: 'duracion', l: 'Duración de la atención', min: 1, max: 45, paso: 1, v: 9, u: ' min',
+          d: 'Minutos promedio por atención. Cada caso varía ±30% alrededor de este valor.' },
+        { id: 'sillas',   l: 'Sillas disponibles',      min: 1, max: 10, paso: 1, v: 5, u: '',
+          d: 'Sillas que el espacio del tercero destina a la espera. Si se agotan, los afiliados esperan de pie y aparecen en rojo.' }
       ],
       kiosko: false, terceros: true
     },
@@ -94,11 +111,16 @@
       modo: 'ruta',
       minPorSegundo: 30,         // 1 segundo real = media hora simulada
       controles: [
-        { id: 'municipios', l: 'Municipios en la ruta',      min: 2, max: 6,  paso: 1, v: 5,  u: '' },
-        { id: 'demanda',    l: 'Afiliados por municipio',    min: 1, max: 20, paso: 1, v: 6,  u: ' /día' },
-        { id: 'duracion',   l: 'Duración de la atención',    min: 5, max: 60, paso: 5, v: 25, u: ' min' },
-        { id: 'viaje',      l: 'Desplazamiento entre puntos', min: 1, max: 8,  paso: 1, v: 2,  u: ' h' },
-        { id: 'jornada',    l: 'Horas de atención por día',  min: 2, max: 10, paso: 1, v: 6,  u: ' h' }
+        { id: 'municipios', l: 'Municipios en la ruta',       min: 1, max: 6,  paso: 1, v: 5,  u: '',
+          d: 'Cuántos municipios cubre la ruta del asesor. Más municipios alargan el ciclo y, por tanto, la espera de cada territorio.' },
+        { id: 'demanda',    l: 'Afiliados por municipio',     min: 1, max: 40, paso: 1, v: 6,  u: ' /día',
+          d: 'Afiliados que solicitan atención cada día en cada municipio. Se acumulan mientras el asesor no llega.' },
+        { id: 'duracion',   l: 'Duración de la atención',     min: 1, max: 60, paso: 1, v: 25, u: ' min',
+          d: 'Minutos que toma atender a un afiliado durante la visita.' },
+        { id: 'viaje',      l: 'Desplazamiento entre puntos', min: 1, max: 12, paso: 1, v: 2,  u: ' h',
+          d: 'Horas de viaje de un municipio al siguiente. En territorio disperso puede tomar la mayor parte del día.' },
+        { id: 'jornada',    l: 'Horas de atención por día',   min: 1, max: 12, paso: 1, v: 6,  u: ' h',
+          d: 'Horas que el asesor permanece atendiendo en cada municipio antes de seguir la ruta.' }
       ],
       puntos: [
         { x: 215, y: 150 }, { x: 470, y: 108 }, { x: 735, y: 205 },
@@ -111,11 +133,16 @@
       modo: 'remoto',
       minPorSegundo: 2,
       controles: [
-        { id: 'demanda',    l: 'Solicitudes que llegan',   min: 2, max: 40, paso: 1, v: 9, u: ' /hora' },
-        { id: 'asesores',   l: 'Asesores en canal digital', min: 1, max: 6,  paso: 1, v: 4, u: '' },
-        { id: 'duracion',   l: 'Gestión por canal digital', min: 5, max: 60, paso: 5, v: 20, u: ' min' },
-        { id: 'presencial', l: 'Requiere visita presencial', min: 0, max: 60, paso: 5, v: 25, u: ' %' },
-        { id: 'equipos',    l: 'Equipos de acompañamiento', min: 0, max: 3,  paso: 1, v: 1,  u: '' }
+        { id: 'demanda',    l: 'Solicitudes que llegan',     min: 1, max: 40, paso: 1, v: 9,  u: ' /hora',
+          d: 'Solicitudes que entran por WhatsApp o Call Center en una hora desde la zona dispersa.' },
+        { id: 'asesores',   l: 'Asesores en canal digital',  min: 1, max: 6,  paso: 1, v: 4,  u: '',
+          d: 'Asesores gestionando solicitudes al mismo tiempo. Es la capacidad del canal digital.' },
+        { id: 'duracion',   l: 'Gestión por canal digital',  min: 1, max: 60, paso: 1, v: 20, u: ' min',
+          d: 'Minutos que toma resolver una solicitud por canal digital. Cada caso varía ±30%.' },
+        { id: 'presencial', l: 'Requiere visita presencial', min: 0, max: 100, paso: 5, v: 25, u: ' %',
+          d: 'Porcentaje de casos que el canal digital no alcanza a cerrar y necesitan acompañamiento en el territorio.' },
+        { id: 'equipos',    l: 'Equipos de acompañamiento',  min: 0, max: 3,  paso: 1, v: 1,  u: '',
+          d: 'Equipos disponibles para desplazarse. En cero, los casos que requieren visita quedan represados.' }
       ],
       afiliados: [
         { x: 150, y: 120 }, { x: 290, y: 198 }, { x: 170, y: 300 },
@@ -194,12 +221,15 @@
 
     function geometria() {
       SILLAS = [];
+      /* hasta 5 por fila y 3 filas: la última queda por encima del kiosco */
       var n = P.sillas, porFila = Math.min(5, Math.ceil(n / 2)), i;
       for (i = 0; i < n; i++) {
-        SILLAS.push({ x: 196 + (i % porFila) * 62, y: 232 + Math.floor(i / porFila) * 70 });
+        SILLAS.push({ x: 196 + (i % porFila) * 62, y: 206 + Math.floor(i / porFila) * 62 });
       }
       PUESTOS = [];
-      var np = P.puestos, alto = Math.min(118, 400 / np), y0 = 262 - (np - 1) * alto / 2;
+      /* con muchos puestos la columna se corre hacia abajo para no tapar el título */
+      var np = P.puestos, alto = Math.min(118, 400 / np);
+      var y0 = Math.max(112, 262 - (np - 1) * alto / 2);
       for (i = 0; i < np; i++) PUESTOS.push({ x: 700, y: y0 + i * alto, n: i + 1 });
     }
 
@@ -234,7 +264,7 @@
         s += '<text x="300" y="470" font-size="11.5" fill="#8496a8" text-anchor="middle">Fila de atención</text>';
       }
 
-      s += '<text x="196" y="196" font-size="12.5" fill="#5b7187" font-weight="700">Sala de espera · ' + P.sillas + ' sillas</text>';
+      s += '<text x="196" y="160" font-size="12.5" fill="#5b7187" font-weight="700">Sala de espera · ' + P.sillas + (P.sillas === 1 ? ' silla' : ' sillas') + '</text>';
       SILLAS.forEach(function (p) {
         s += '<g opacity=".95"><rect x="' + (p.x - 17) + '" y="' + (p.y - 6) + '" width="34" height="22" rx="6" fill="#e7eef6"/>' +
              '<rect x="' + (p.x - 17) + '" y="' + (p.y - 18) + '" width="34" height="12" rx="5" fill="#dbe5f0"/></g>';
@@ -284,7 +314,7 @@
       else {
         p.dePie = true; sinSilla++;
         var k = personas.filter(function (o) { return o.dePie; }).length;
-        p.destino = { x: 360 + (k % 4) * 34, y: 420 + Math.floor(k / 4) * 30 };
+        p.destino = { x: 334 + (k % 6) * 32, y: 404 + Math.floor(k / 6) * 28 };
       }
     }
 
@@ -388,15 +418,25 @@
         /* la proyección solo es significativa con al menos una hora simulada */
         var porJornada = tSim >= 60 ? Math.round((atendidos + canalizados) / tSim * 480) : '—';
         var out = [
-          { l: 'Tiempo simulado', v: reloj(tSim) },
-          { l: 'En espera', v: cola },
-          { l: 'Espera promedio', v: Math.round(prom) + ' min' },
-          { l: 'Espera máxima', v: Math.round(esperaMax) + ' min' },
-          { l: 'Utilización de puestos', v: Math.round(util) + '%' },
-          { l: 'Atendidos', v: atendidos }
+          { l: 'Tiempo simulado', v: reloj(tSim),
+            d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a un minuto simulado.' },
+          { l: 'En espera', v: cola,
+            d: 'Afiliados que ya están en el punto y todavía no han sido llamados a un puesto: incluye a quienes toman turno, están sentados o esperan de pie.' },
+          { l: 'Espera promedio', v: Math.round(prom) + ' min',
+            d: 'Minutos que pasan, en promedio, desde que el afiliado queda en la sala hasta que lo llaman a un puesto. No incluye la duración de la atención.' },
+          { l: 'Espera máxima', v: Math.round(esperaMax) + ' min',
+            d: 'La espera más larga registrada desde que inició la simulación, medida igual que la promedio: de la llegada a la sala hasta el llamado.' },
+          { l: 'Utilización de puestos', v: Math.round(util) + '%',
+            d: 'Porcentaje del tiempo en que los puestos estuvieron ocupados atendiendo. Cerca de 100% significa que no hubo holgura: cualquier pico se convierte en fila.' },
+          { l: 'Atendidos', v: atendidos,
+            d: (P.resuelve !== undefined)
+                ? 'Afiliados cuya necesidad se resolvió en el punto y salieron sin requerir otro canal.'
+                : 'Afiliados que completaron su atención y salieron del punto.' }
         ];
-        if (P.resuelve !== undefined) out.push({ l: 'Canalizados', v: canalizados });
-        out.push({ l: 'Capacidad por jornada 8 h', v: porJornada });
+        if (P.resuelve !== undefined) out.push({ l: 'Canalizados', v: canalizados,
+          d: 'Afiliados que sí fueron atendidos, pero cuyo caso excedía la capacidad resolutiva del punto y debió remitirse a otro punto o canal. Ocuparon un puesto igual que los demás.' });
+        out.push({ l: 'Capacidad por jornada 8 h', v: porJornada,
+          d: 'Proyección: al ritmo que lleva la simulación, cuántas atenciones se completarían en una jornada de ocho horas. Aparece cuando hay al menos una hora simulada.' });
         return out;
       },
 
@@ -443,7 +483,7 @@
      ============================================================ */
   function motorRuta() {
     var BASE = cfg.base, M = [];
-    var asesor, personas, atendidos, llegados, visitas, idx, estado, tAtiende;
+    var asesor, personas, atendidos, llegados, semillas, visitas, idx, estado, tAtiende;
     var tSpawn, tSim, tEnPunto, capa, viajeProg, viajeDesde, viajeHasta, esperas;
 
     function geometria() {
@@ -488,8 +528,8 @@
     function nace(forz, semilla) {
       var i = (typeof forz === 'number') ? forz : Math.floor(Math.random() * M.length);
       var k = personas.filter(function (p) { return p.mun === i && p.estado === 'espera'; }).length;
-      /* la carga inicial del territorio no cuenta como demanda llegada durante la simulación */
-      if (!semilla) llegados++;
+      /* la carga inicial del territorio ya existía al arrancar: se cuenta aparte */
+      if (semilla) semillas++; else llegados++;
       if (k >= 6) return;                        // el resto queda representado en el contador
       var g = el('g', { 'class': 'sim-persona' }, figura(GRIS, 0.8));
       capa.appendChild(g);
@@ -513,7 +553,7 @@
 
       reset: function () {
         (personas || []).forEach(function (p) { p.el.remove(); });
-        personas = []; atendidos = 0; llegados = 0; visitas = 0; esperas = [];
+        personas = []; atendidos = 0; llegados = 0; semillas = 0; visitas = 0; esperas = [];
         idx = 0; estado = 'viaja'; tAtiende = 0; tSpawn = 2; tSim = 0; tEnPunto = 0;
         viajeProg = 0; viajeDesde = { x: BASE.x, y: BASE.y }; viajeHasta = null;
         asesor.x = BASE.x; asesor.y = BASE.y; pos(asesor);
@@ -539,8 +579,20 @@
           }
           viajeProg += dtMin / (P.viaje * 60);
           var t = Math.min(1, viajeProg);
-          asesor.x = viajeDesde.x + (viajeHasta.x - viajeDesde.x) * t;
-          asesor.y = viajeDesde.y + (viajeHasta.y - viajeDesde.y) * t;
+          var dx0 = viajeHasta.x - viajeDesde.x, dy0 = viajeHasta.y - viajeDesde.y;
+          if (Math.sqrt(dx0 * dx0 + dy0 * dy0) < 6) {
+            /* ruta de un solo municipio: el asesor regresa a la base y vuelve */
+            if (t < 0.5) {
+              asesor.x = viajeDesde.x + (BASE.x - viajeDesde.x) * (t / 0.5);
+              asesor.y = viajeDesde.y + (BASE.y - viajeDesde.y) * (t / 0.5);
+            } else {
+              asesor.x = BASE.x + (viajeHasta.x - BASE.x) * ((t - 0.5) / 0.5);
+              asesor.y = BASE.y + (viajeHasta.y - BASE.y) * ((t - 0.5) / 0.5);
+            }
+          } else {
+            asesor.x = viajeDesde.x + dx0 * t;
+            asesor.y = viajeDesde.y + dy0 * t;
+          }
           pos(asesor);
           if (t >= 1) {
             estado = 'atiende'; visitas++; tEnPunto = 0; viajeHasta = null;
@@ -580,18 +632,27 @@
 
       kpis: function () {
         var esp = personas.filter(function (p) { return p.estado === 'espera'; }).length;
-        var cob = llegados > 0 ? Math.round(atendidos / llegados * 100) : 0;
+        var total = llegados + semillas;
+        var cob = total > 0 ? Math.min(100, Math.round(atendidos / total * 100)) : 0;
         var prom = esperas.length ? esperas.reduce(function (a, b) { return a + b; }, 0) / esperas.length : 0;
         var ciclo = M.length * (P.viaje * 60) / 60;
         return [
-          { l: 'Tiempo simulado', v: Math.round(tSim / 60) + ' h' },
-          { l: 'En espera en territorio', v: esp },
-          { l: 'Atendidos', v: atendidos },
-          { l: 'Cobertura acumulada', v: cob + '%' },
-          { l: 'Espera promedio', v: (prom / 60 / 24).toFixed(1) + ' días' },
-          { l: 'Visitas realizadas', v: visitas },
-          { l: 'Ciclo de la ruta', v: Math.round(ciclo + M.length * P.jornada) + ' h' },
-          { l: 'Estado', v: estado === 'viaja' ? 'En ruta' : 'Atendiendo' }
+          { l: 'Tiempo simulado', v: Math.round(tSim / 60) + ' h',
+            d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a media hora simulada.' },
+          { l: 'En espera en territorio', v: esp,
+            d: 'Afiliados que ya solicitaron atención en algún municipio y siguen esperando a que el asesor llegue. En pantalla se muestran hasta seis por municipio; el número junto a cada pin indica la cola real.' },
+          { l: 'Atendidos', v: atendidos,
+            d: 'Afiliados atendidos por el asesor en el territorio desde que inició la simulación.' },
+          { l: 'Cobertura acumulada', v: cob + '%',
+            d: 'Atendidos sobre el total de afiliados que han solicitado atención, incluida la cola que ya existía al iniciar. Por debajo de 100% la demanda se acumula más rápido de lo que la ruta alcanza a resolver.' },
+          { l: 'Espera promedio', v: (prom / 60 / 24).toFixed(1) + ' días',
+            d: 'Días que pasan, en promedio, desde que el afiliado solicita atención hasta que el asesor llega a su municipio y lo atiende.' },
+          { l: 'Visitas realizadas', v: visitas,
+            d: 'Paradas completadas por el asesor. Cada vuelta completa a la ruta suma una visita por municipio.' },
+          { l: 'Ciclo de la ruta', v: Math.round(ciclo + M.length * P.jornada) + ' h',
+            d: 'Horas que toma recorrer la ruta completa una vez: los desplazamientos entre municipios más la jornada de atención en cada uno. Es el tiempo máximo que un afiliado puede esperar entre visitas.' },
+          { l: 'Estado', v: estado === 'viaja' ? 'En ruta' : 'Atendiendo',
+            d: 'Qué está haciendo el asesor en este momento: desplazándose entre municipios o atendiendo en una parada.' }
         ];
       },
 
@@ -774,14 +835,22 @@
         var util = tSim > 0 ? ocupacion / (tSim * P.asesores) * 100 : 0;
         var tot = digital + presencial;
         return [
-          { l: 'Tiempo simulado', v: reloj(tSim) },
-          { l: 'En cola', v: cola },
-          { l: 'En gestión digital', v: gest },
-          { l: 'Esperando visita', v: vis },
-          { l: 'Espera promedio', v: Math.round(prom) + ' min' },
-          { l: 'Utilización de asesores', v: Math.round(util) + '%' },
-          { l: 'Resueltos por canal digital', v: digital },
-          { l: 'Resueltos con visita', v: presencial }
+          { l: 'Tiempo simulado', v: reloj(tSim),
+            d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a dos minutos simulados.' },
+          { l: 'En cola', v: cola,
+            d: 'Solicitudes que ya entraron por WhatsApp o Call Center y que ningún asesor ha tomado todavía.' },
+          { l: 'En gestión digital', v: gest,
+            d: 'Solicitudes que un asesor está atendiendo en este momento por canal digital.' },
+          { l: 'Esperando visita', v: vis,
+            d: 'Casos que el canal digital no pudo cerrar y que esperan a que un equipo se desplace al territorio.' },
+          { l: 'Espera promedio', v: Math.round(prom) + ' min',
+            d: 'Minutos que pasan, en promedio, desde que entra la solicitud hasta que un asesor la toma. No incluye el tiempo de la gestión.' },
+          { l: 'Utilización de asesores', v: Math.round(util) + '%',
+            d: 'Porcentaje del tiempo en que los asesores del canal digital estuvieron ocupados. Cerca de 100% significa que no hay holgura para picos.' },
+          { l: 'Resueltos por canal digital', v: digital,
+            d: 'Casos cerrados sin que nadie tuviera que desplazarse al territorio.' },
+          { l: 'Resueltos con visita', v: presencial,
+            d: 'Casos cerrados después del acompañamiento presencial de un equipo en el territorio.' }
         ];
       },
 
@@ -817,16 +886,18 @@
   var motor = cfg.modo === 'ruta' ? motorRuta() : cfg.modo === 'remoto' ? motorRemoto() : motorOficina();
   var corriendo = false, velocidad = 1, lastTs = null;
 
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
   var htmlCtl = cfg.controles.map(function (c) {
     return '<label class="sim-ctl" for="ctl-' + c.id + '">' +
-      '<span class="sim-ctl-l">' + c.l + '</span>' +
+      '<span class="sim-ctl-l" tabindex="0" data-tip="' + esc(c.d || '') + '">' + c.l + '</span>' +
       '<input type="range" id="ctl-' + c.id + '" data-id="' + c.id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.paso + '" value="' + c.v + '">' +
       '<output id="out-' + c.id + '">' + c.v + c.u + '</output>' +
     '</label>';
   }).join('');
 
   var htmlKpis = '';
-  for (var i = 0; i < 8; i++) htmlKpis += '<div class="sim-kpi" data-k="' + i + '" hidden><b></b><span></span></div>';
+  for (var i = 0; i < 8; i++) htmlKpis += '<div class="sim-kpi" data-k="' + i + '" tabindex="0" hidden><b></b><span></span></div>';
 
   root.innerHTML =
     '<div class="sim-wrap" style="--sim-p:' + C.p + ';--sim-deep:' + C.deep + ';--sim-tint:' + C.tint + '">' +
@@ -840,7 +911,8 @@
           '<button data-v="1" class="on">x1</button><button data-v="2">x2</button><button data-v="4">x4</button><button data-v="10">x10</button>' +
         '</div>' +
       '</div>' +
-      '<div class="sim-params"><div class="sim-params-t">Parámetros de operación</div><div class="sim-params-g">' + htmlCtl + '</div></div>' +
+      '<div class="sim-params"><div class="sim-params-t">Parámetros de operación <em>· mueve los controles para probar escenarios</em></div><div class="sim-params-g">' + htmlCtl + '</div></div>' +
+      '<div class="sim-kpis-t">Resultados <em>· pasa el cursor sobre cada indicador para ver qué mide</em></div>' +
       '<div class="sim-kpis">' + htmlKpis + '</div>' +
       '<p class="sim-lectura" id="simLectura"></p>' +
       '<svg class="sim-stage" id="simStage" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Simulación del modelo de atención">' +
@@ -871,6 +943,10 @@
         cajas[i].hidden = false;
         cajas[i].querySelector('b').textContent = d[i].v;
         cajas[i].querySelector('span').textContent = d[i].l;
+        if (d[i].d && cajas[i].getAttribute('data-tip') !== d[i].d) {
+          cajas[i].setAttribute('data-tip', d[i].d);
+          cajas[i].setAttribute('aria-label', d[i].l + ': ' + d[i].d);
+        }
       } else cajas[i].hidden = true;
     }
     var L = motor.lectura();
