@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 956" width="1700" height="956">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#EBF3FA"/>
+    <stop offset="1" stop-color="#ffffff"/>
+  </linearGradient>
+  <linearGradient id="curve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6AA8D9"/>
+    <stop offset="1" stop-color="#1565A6"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.3" cy="0.32" r="0.75">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="1700" height="956" fill="url(#sky)"/>
+<rect width="1700" height="956" fill="url(#glow)"/>
+<path d="M0,956 C 544.0,707.4399999999999 1088.0,956 1700.0,592.72 L1700,956 Z" fill="url(#curve)" opacity=".92"/>
+<g transform="translate(1572,848)" opacity=".97">
+  <circle cx="20" cy="4" r="9" fill="#fff"/>
+  <path d="M-32 -22h20l12 36 12-36h20l-24 64h-16z" fill="#fff" transform="translate(12,2) scale(.72)"/>
+</g>
+<g transform="translate(560,-30)"><path d="M100 700 Q 400 500 650 620 T 1150 560" stroke="#ccdceb" stroke-width="3.4" fill="none" stroke-dasharray="7 9" opacity=".8"/><circle cx="100" cy="700" r="9" fill="#6AA8D9"/><circle cx="100" cy="700" r="18.900000000000002" fill="none" stroke="#6AA8D9" stroke-width="2" opacity=".35"/><circle cx="650" cy="620" r="9" fill="#6AA8D9"/><circle cx="650" cy="620" r="18.900000000000002" fill="none" stroke="#6AA8D9" stroke-width="2" opacity=".35"/><circle cx="1150" cy="560" r="9" fill="#6AA8D9"/><circle cx="1150" cy="560" r="18.900000000000002" fill="none" stroke="#6AA8D9" stroke-width="2" opacity=".35"/>
+    <g transform="translate(560,300)">
+      <circle cx="90" cy="30" r="44" fill="#6AA8D9"/>
+      <path d="M40 260 Q90 150 140 260 Z" fill="#1565A6"/>
+      <rect x="160" y="140" width="110" height="120" rx="16" fill="#C23B6B"/>
+      <rect x="185" y="175" width="60" height="16" rx="8" fill="#fff" opacity=".9"/>
+      <rect x="185" y="205" width="40" height="16" rx="8" fill="#fff" opacity=".7"/>
+    </g></g></svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 956" width="1700" height="956">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#EEF7EC"/>
+    <stop offset="1" stop-color="#ffffff"/>
+  </linearGradient>
+  <linearGradient id="curve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8FC98F"/>
+    <stop offset="1" stop-color="#3C7A3E"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.3" cy="0.32" r="0.75">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="1700" height="956" fill="url(#sky)"/>
+<rect width="1700" height="956" fill="url(#glow)"/>
+<path d="M0,956 C 544.0,707.4399999999999 1088.0,956 1700.0,592.72 L1700,956 Z" fill="url(#curve)" opacity=".92"/>
+<g transform="translate(1572,848)" opacity=".97">
+  <circle cx="20" cy="4" r="9" fill="#fff"/>
+  <path d="M-32 -22h20l12 36 12-36h20l-24 64h-16z" fill="#fff" transform="translate(12,2) scale(.72)"/>
+</g>
+<g transform="translate(560,-30)"><path d="M120 760 Q 420 560 650 620 T 980 520" stroke="#ccdceb" stroke-width="3.4" fill="none" stroke-dasharray="7 9" opacity=".8"/><circle cx="150" cy="760" r="9" fill="#8FC98F"/><circle cx="150" cy="760" r="18.900000000000002" fill="none" stroke="#8FC98F" stroke-width="2" opacity=".35"/><circle cx="420" cy="650" r="8" fill="#8FC98F"/><circle cx="420" cy="650" r="16.8" fill="none" stroke="#8FC98F" stroke-width="2" opacity=".35"/>
+    <g transform="translate(680,330)">
+      <rect x="0" y="60" width="300" height="230" rx="16" fill="#3C7A3E"/>
+      <rect x="0" y="60" width="300" height="34" rx="16" fill="#8FC98F"/>
+      <rect x="36" y="140" width="80" height="60" rx="8" fill="#fff"/>
+      <rect x="150" y="140" width="80" height="60" rx="8" fill="#fff"/>
+      <circle cx="330" cy="40" r="48" fill="#D7A72D"/>
+      <path d="M308 40 l16 16 32-32" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g></svg>
