@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de portafolio · Experiencia Presencial</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=1">
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+<input type="file" id="file" accept=".xlsx" style="display:none">
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">
+      <span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
+    <span class="hdr-sp"></span>
+    <div class="hdr-act">
+      <a class="btn" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Volver a Tableros</a>
+    </div>
+  </div>
+</header>
+
+<div class="crumb"><div class="wrap">
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a>
+  <span>›</span>
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
+  <span>›</span><b>Portafolio del canal presencial</b>
+</div></div>
+
+<div class="tb-top"><div class="wrap">
+  <div>
+    <div class="tagline" style="margin:0 0 2px">Tablero 1</div>
+    <h1 style="font-size:1.35rem;margin:0">Portafolio del canal presencial</h1>
+  </div>
+  <span class="tb-sp"></span>
+  <span class="tb-corte" id="corte"></span>
+  <span class="tb-corte" id="estado-carga"></span>
+  <button class="btn" id="btn-exportar">Exportar</button>
+  <button class="btn pri" id="btn-actualizar">Actualizar datos</button>
+</div></div>
+
+<main>
+  <section class="blk" style="padding-top:26px"><div class="wrap">
+
+    <!-- pantalla inicial -->
+    <div class="tb-vacio" id="vacio">
+      <svg viewBox="0 0 24 24"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+      <h2>Cargue el archivo de datos</h2>
+      <p>Arrastre aquí el Excel <b>Datos - Información centralizada y tableros clave</b>, o elíjalo desde su equipo. El tablero se arma al instante.</p>
+      <button class="btn pri" id="btn-cargar">Elegir el archivo</button>
+      <p class="nota">El archivo no se envía a ningún servidor: se lee en su propio navegador y queda guardado solo en este equipo.</p>
+    </div>
+
+    <!-- tablero -->
+    <div id="panelones" class="oculto">
+
+      <div class="tb-filtros">
+        <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+        <div class="tb-f"><label>Departamento</label><select id="f-depto"></select></div>
+        <div class="tb-f"><label>Modelo</label><select id="f-modelo"></select></div>
+        <div class="tb-f"><label>Régimen</label><select id="f-regimen"></select></div>
+        <div class="tb-f"><label>Presencia</label><select id="f-presencia">
+          <option value="">Con y sin presencia</option><option value="SI">Solo con presencia</option><option value="NO">Solo sin presencia</option></select></div>
+        <div class="tb-f"><label>Resolutivo</label><select id="f-resolutivo">
+          <option value="">Todos</option><option value="SI">Solo resolutivos</option><option value="NO">No resolutivos</option></select></div>
+        <button class="tb-limpiar" id="f-limpiar">Limpiar filtros</button>
+      </div>
+
+      <div class="tb-kpis" id="kpis"></div>
+
+      <div class="tb-grid">
+        <div class="panelx">
+          <h3>Dónde está la red</h3>
+          <p class="sub" id="mapa-n"></p>
+          <div class="tb-mapa" id="mapa"></div>
+          <div class="tb-leyenda" id="leyenda"></div>
+        </div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px">
+            <h3>Puntos por modelo</h3>
+            <p class="sub">Solo municipios con presencia.</p>
+            <div class="barras" id="g-modelo"></div>
+          </div>
+          <div class="panelx" style="margin-bottom:16px">
+            <h3>Afiliados por regional</h3>
+            <p class="sub">Población afiliada activa.</p>
+            <div class="barras" id="g-regional"></div>
+          </div>
+          <div class="panelx">
+            <h3>Diez departamentos con más afiliados</h3>
+            <p class="sub">Dentro del alcance seleccionado.</p>
+            <div class="barras" id="g-depto"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panelx" style="margin-bottom:16px">
+        <h3>Brechas de cobertura</h3>
+        <p class="sub">Municipios sin punto de atención, ordenados por población afiliada. Son los candidatos naturales para evaluar presencia.</p>
+        <div class="brechas" id="brechas"></div>
+      </div>
+
+      <div class="tb-tabla">
+        <div class="cab">
+          <h3>Detalle por municipio</h3>
+          <input id="f-busca" type="search" placeholder="Buscar municipio, departamento o analista" autocomplete="off">
+        </div>
+        <div class="tb-scroll"><table class="dt"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+        <div class="tb-pie" id="tb-pie"></div>
+      </div>
+
+      <div class="tb-aviso">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>El tablero refleja exactamente lo que trae el archivo cargado. Para ver datos nuevos, actualice el Excel con su consulta y vuelva a pulsar <b>Actualizar datos</b>: la fecha de corte que aparece arriba es la del archivo.</span>
+      </div>
+
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
+  <div class="fl">Gestión del Conocimiento</div>
+</div></footer>
+
+<script>
+document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
+window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+</script>
+<script src="lector-xlsx.js?v=1"></script>
+<script src="tablero-portafolio.js?v=1"></script>
+</body>
+</html>
