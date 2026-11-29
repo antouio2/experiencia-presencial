@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero en construcción · Experiencia Presencial</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=2">
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <a class="brand" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">
+    <span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
+  <span class="hdr-sp"></span>
+  <div class="hdr-act"><a class="btn" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Volver a Tableros</a></div>
+</div></div></header>
+
+<div class="crumb"><div class="wrap">
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a><span>›</span>
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
+  <span>›</span><b id="crumb">Tablero</b>
+</div></div>
+
+<main><section class="blk" style="padding-top:40px"><div class="wrap">
+  <div class="tb-vacio" style="margin-top:10px">
+    <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+    <h2 id="titulo">Este tablero está en construcción</h2>
+    <p id="texto">Todavía no tenemos la base de datos que lo alimenta. En cuanto esté lista, este botón abrirá el tablero completo.</p>
+    <p class="nota">Los tableros se construyen sobre una hoja del archivo centralizado de datos. Cada tablero nuevo es una hoja más en ese mismo archivo.</p>
+  </div>
+</div></section></main>
+
+<footer><div class="wrap">
+  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
+  <div class="fl">Gestión del Conocimiento</div>
+</div></footer>
+
+<script>
+document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
+(function(){
+  var N={
+    "subprocesos":"Tablero de indicadores por subproceso",
+    "requerimientos":"Tablero de requerimientos",
+    "mejora":"Tablero de planes de mejora",
+    "proyectos":"Tablero de proyectos",
+    "filas":"Tablero de control integral del sistema de gestión de filas"
+  };
+  var k=(location.search.match(/[?&]t=([a-z]+)/)||[])[1];
+  var n=N[k];
+  if(n){document.getElementById('crumb').textContent=n;document.title=n+' · Experiencia Presencial';
+    document.getElementById('titulo').textContent=n+': en construcción';}
+})();
+</script>
+</body>
+</html>

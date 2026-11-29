@@ -2,15 +2,14 @@
    TABLERO DE PORTAFOLIO DEL CANAL PRESENCIAL
    Dirección de Experiencia Presencial · Nueva EPS
 
-   Lee el Excel "Datos - Información centralizada y tableros
-   clave" en el propio navegador. Ningún dato se envía a
-   ningún servidor: el archivo nunca sale del equipo.
+   Seis pestañas, pensadas para que las entienda alguien que
+   no conoce el proceso. Los datos salen del Excel centralizado
+   y se leen en el propio navegador.
 
-   PARA MANTENER: lo único que suele cambiar es el bloque
-   CONFIG. Si en el Excel renombran una columna, se agrega el
-   nombre nuevo a la lista de esa fila: se admiten varios y se
-   usa el primero que exista. Mayúsculas, tildes y espacios de
-   más no importan, la comparación los ignora.
+   PARA MANTENER: el bloque CONFIG es lo único que suele
+   cambiar. Si en el Excel renombran una columna, se agrega el
+   nombre nuevo a la lista de esa fila. Mayúsculas, tildes y
+   espacios de más no importan.
    ============================================================ */
 (function () {
   "use strict";
@@ -19,7 +18,6 @@
   var HOJA = "Base Portafolio Actual";
 
   var COLS = {
-    dane:        ["CODIGO_DANE"],
     muni:        ["MUNICIPIO", "MUNICIPIO POBLACION"],
     depto:       ["DEPARTAMENTO_NEPS", "DEPARTAMENTO POBLACION"],
     regional:    ["REGIONAL_NEPS"],
@@ -34,11 +32,6 @@
     rs:          ["POBLACION RS"],
     indigena:    ["TOTAL POBLACION INDIGENA ACTIVA"],
     poblacion:   ["POBLACION DANE_2025"],
-    penetracion: ["PENETRACION EN POBLACION"],
-    lat:         ["LATITUD"],
-    lon:         ["LONGITUD"],
-    clasTerr:    ["CLASIFICACION_TERRITORIAL"],
-    clasMias:    ["CLASIFICACION_MIAS"],
     regimen:     ["REGIMEN"],
     direccion:   ["DIRECCION"],
     horario:     ["HORARIO"],
@@ -47,16 +40,48 @@
     analista:    ["ANALISTA_REFERENTE"],
     coordReg:    ["COORDINADOR (REGIONAL)"],
     coordZonal:  ["COORDINADOR (ZONAL - OFICINA)"],
-    gteReg:      ["GERENTE REGIONAL"]
+    gteReg:      ["GERENTE REGIONAL"],
+    clasTerr:    ["CLASIFICACION_TERRITORIAL"]
   };
 
-  var EQUIPO = ["ASESOR TRADICIONAL", "ASESOR DE SERVICIO AL CLIENTE SUPERNUMERARIO - COMUNITARIO",
-                "SUPERNUMERARIO TRADICIONAL", "ANFITRION", "PROMOTOR", "ASESOR INDIGENA"];
+  /* roles que suman el equipo del punto */
+  var ROLES = [
+    { c: "ASESOR TRADICIONAL", l: "Asesores" },
+    { c: "ASESOR DE SERVICIO AL CLIENTE SUPERNUMERARIO - COMUNITARIO", l: "Asesores comunitarios" },
+    { c: "SUPERNUMERARIO TRADICIONAL", l: "Supernumerarios" },
+    { c: "ANFITRION", l: "Anfitriones" },
+    { c: "PROMOTOR", l: "Promotores" },
+    { c: "ASESOR INDIGENA", l: "Asesores indígenas" }
+  ];
 
   var COLOR = { "OAA":"#3B4C9E", "PAF":"#2E8B8B", "PAA":"#6B8E23", "PAA-R":"#C77D2E",
                 "A-IT":"#8E5BA6", "POD":"#B04A6E", "CNP":"#B9C4D4" };
   var OTRO = "#7E8CA0";
-  var LLAVE = "tablero-portafolio-v1";
+
+  /* qué significa cada sigla, en palabras */
+  var QUEES = {
+    "OAA":"Oficina de atención al afiliado", "PAF":"Punto de atención funcional",
+    "PAA":"Punto de atención al afiliado", "PAA-R":"Punto de atención remoto",
+    "A-IT":"Asesor itinerante", "POD":"Punto de orientación y direccionamiento",
+    "CNP":"Municipio sin punto propio"
+  };
+
+  /* nombre corto para las barras */
+  var QUEBAR = {
+    "OAA":"Oficina (OAA)", "PAF":"Punto funcional (PAF)", "PAA":"Punto de atención (PAA)",
+    "PAA-R":"Punto remoto (PAA-R)", "A-IT":"Asesor itinerante", "POD":"Orientación (POD)",
+    "CNP":"Sin punto propio"
+  };
+
+  /* el nombre del departamento en el Excel frente al del mapa */
+  var ALIAS = {
+    "BOGOTA":"SANTAFE DE BOGOTA D C", "BOGOTA D C":"SANTAFE DE BOGOTA D C",
+    "DISTRITO CAPITAL":"SANTAFE DE BOGOTA D C", "CUNDINAMARCA BOGOTA":"SANTAFE DE BOGOTA D C",
+    "SAN ANDRES":"ARCHIPIELAGO DE SAN ANDRES PROVIDENCIA Y SANTA CATALINA",
+    "SAN ANDRES Y PROVIDENCIA":"ARCHIPIELAGO DE SAN ANDRES PROVIDENCIA Y SANTA CATALINA",
+    "GUAJIRA":"LA GUAJIRA", "SUBREGION DE URABA":"ANTIOQUIA", "SUBREGION URABA":"ANTIOQUIA",
+    "NORTE DE SANTANDERI":"NORTE DE SANTANDER", "ZONAL SANTANDER":"SANTANDER"
+  };
 
   /* ========================= UTILES ========================= */
   var $ = function (id) { return document.getElementById(id); };
@@ -66,69 +91,58 @@
   }
   function num(v) { var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; }
   function mil(n) { return Math.round(n).toLocaleString("es-CO"); }
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
   function color(m) { return COLOR[String(m).toUpperCase().trim()] || OTRO; }
-  function si(v) { return norm(v) === "SI"; }
+  function esSi(v) { return norm(v) === "SI"; }
+  function pct(a, b) { return b > 0 ? Math.round(a / b * 100) : 0; }
+  function titulo(s) {
+    return String(s || "").toLowerCase().replace(/(^|[\s\-(/])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
 
   /* ========================= ESTADO ========================= */
-  var DATOS = [], CORTE = "", FILTRO = {}, OCULTOS = {}, ORDEN = { col: "afiliados", asc: false }, BUSCA = "";
+  var DATOS = [], META = null, TAB = 1, FILTRO = {}, BUSCA = "", ORDEN = { c: "afiliados", asc: false };
+  var SIN_MAPA = [];
 
-  /* ==================== LECTURA DEL EXCEL ==================== */
+  /* =================== MAPEO DEL EXCEL =================== */
   function mapear(filas) {
-    if (!filas.length) return [];
-    var llaves = Object.keys(filas[0]);
-    var indice = {};
-    llaves.forEach(function (k) { indice[norm(k)] = k; });
-
+    if (!filas.length) throw new Error("La hoja está vacía.");
+    var idx = {};
+    Object.keys(filas[0]).forEach(function (k) { idx[norm(k)] = k; });
     var mapa = {};
     Object.keys(COLS).forEach(function (campo) {
       for (var i = 0; i < COLS[campo].length; i++) {
-        var k = indice[norm(COLS[campo][i])];
+        var k = idx[norm(COLS[campo][i])];
         if (k) { mapa[campo] = k; return; }
       }
     });
-    var equipoKeys = EQUIPO.map(function (e) { return indice[norm(e)]; }).filter(Boolean);
+    var faltan = ["muni", "depto", "regional", "modelo", "afiliados"].filter(function (c) { return !mapa[c]; });
+    if (faltan.length) throw new Error("A la hoja le faltan columnas: " + faltan.join(", ") + ".");
+    var rolesK = ROLES.map(function (r) { return { k: idx[norm(r.c)], l: r.l }; }).filter(function (r) { return r.k; });
 
-    var faltan = ["muni", "regional", "modelo", "afiliados"].filter(function (c) { return !mapa[c]; });
-    if (faltan.length) throw new Error("La hoja no tiene las columnas esperadas (" + faltan.join(", ") + ").");
+    var deps = window.MAPA_CO ? Object.keys(window.MAPA_CO.dep) : [];
+    var depIdx = {}; deps.forEach(function (d) { depIdx[norm(d)] = d; });
+    var noMapea = {};
 
-    return filas.map(function (f) {
+    var out = filas.map(function (f) {
       var o = {};
       Object.keys(mapa).forEach(function (c) { o[c] = f[mapa[c]]; });
-      ["afiliados", "rc", "rs", "indigena", "poblacion", "penetracion", "lat", "lon"].forEach(function (c) { o[c] = num(o[c]); });
-      o.equipo = equipoKeys.reduce(function (s, k) { return s + num(f[k]); }, 0);
+      ["afiliados", "rc", "rs", "indigena", "poblacion"].forEach(function (c) { o[c] = num(o[c]); });
+      o.roles = {}; o.equipo = 0;
+      rolesK.forEach(function (r) { var v = num(f[r.k]); o.roles[r.l] = v; o.equipo += v; });
       o.modelo = String(o.modelo || "").toUpperCase().trim() || "SIN DATO";
-      o.conPresencia = si(o.presencia);
-      o.esResolutivo = si(o.resolutivo);
-      o.muni = String(o.muni || "").trim();
-      o.depto = String(o.depto || "").trim();
-      o.regional = String(o.regional || "").trim() || "SIN REGIONAL";
+      o.muni = titulo(o.muni);
+      o.depto = String(o.depto || "").trim().toUpperCase();
+      o.regional = titulo(o.regional) || "Sin regional";
+      o.hay = esSi(o.presencia);
+      o.resuelve = esSi(o.resolutivo);
+      var n = norm(o.depto);
+      o.depMapa = depIdx[norm(ALIAS[n] || n)] || null;
+      if (!o.depMapa && o.depto) noMapea[o.depto] = 1;
       return o;
     }).filter(function (o) { return o.muni; });
-  }
 
-  async function procesar(buf, nombreArchivo, fecha) {
-    var libro = await window.LectorXLSX.abrir(buf);
-    var i = libro.hojas.findIndex(function (h) { return norm(h) === norm(HOJA); });
-    if (i < 0) i = 0;
-    var filas = await libro.filas(i);
-    DATOS = mapear(filas);
-    CORTE = fecha || new Date().toLocaleDateString("es-CO");
-    guardar(nombreArchivo);
-    arrancar();
-  }
-
-  function guardar(nombreArchivo) {
-    try {
-      localStorage.setItem(LLAVE, JSON.stringify({ corte: CORTE, archivo: nombreArchivo || "", datos: DATOS }));
-    } catch (e) { /* si no cabe, simplemente no se guarda */ }
-  }
-  function recuperar() {
-    try {
-      var r = JSON.parse(localStorage.getItem(LLAVE) || "null");
-      if (r && r.datos && r.datos.length) { DATOS = r.datos; CORTE = r.corte; return true; }
-    } catch (e) {}
-    return false;
+    SIN_MAPA = Object.keys(noMapea);
+    return out;
   }
 
   /* ========================= FILTROS ========================= */
@@ -137,261 +151,373 @@
     DATOS.forEach(function (d) { var v = String(d[campo] || "").trim(); if (v) s[v] = 1; });
     return Object.keys(s).sort(function (a, b) { return a.localeCompare(b, "es"); });
   }
-  function filtrados() {
+  function base() {
     return DATOS.filter(function (d) {
       if (FILTRO.regional && d.regional !== FILTRO.regional) return false;
       if (FILTRO.depto && d.depto !== FILTRO.depto) return false;
       if (FILTRO.modelo && d.modelo !== FILTRO.modelo) return false;
       if (FILTRO.regimen && String(d.regimen || "").trim() !== FILTRO.regimen) return false;
-      if (FILTRO.presencia === "SI" && !d.conPresencia) return false;
-      if (FILTRO.presencia === "NO" && d.conPresencia) return false;
-      if (FILTRO.resolutivo === "SI" && !d.esResolutivo) return false;
-      if (FILTRO.resolutivo === "NO" && d.esResolutivo) return false;
-      if (OCULTOS[d.modelo]) return false;
       return true;
     });
   }
 
-  /* ========================= KPIs ========================= */
-  function pintarKpis(f) {
-    var con = f.filter(function (d) { return d.conPresencia; });
-    var sin = f.filter(function (d) { return !d.conPresencia; });
-    var afi = f.reduce(function (s, d) { return s + d.afiliados; }, 0);
-    var afiSin = sin.reduce(function (s, d) { return s + d.afiliados; }, 0);
-    var pob = f.reduce(function (s, d) { return s + d.poblacion; }, 0);
-    var eq = f.reduce(function (s, d) { return s + d.equipo; }, 0);
-    var res = con.filter(function (d) { return d.esResolutivo; }).length;
-    var pen = pob > 0 ? (afi / pob * 100) : 0;
-
-    var k = [
-      { n: mil(con.length), t: "Con presencia", d: con.length ? Math.round(con.length / f.length * 100) + "% del alcance" : "", c: "c" },
-      { n: mil(sin.length), t: "Sin presencia", d: mil(afiSin) + " afiliados sin punto", c: "b" },
-      { n: mil(afi), t: "Afiliados activos", d: "población afiliada total", c: "" },
-      { n: pen.toFixed(1) + "<small>%</small>", t: "Penetración", d: "afiliados sobre población DANE", c: "d" },
-      { n: mil(res), t: "Puntos resolutivos", d: con.length ? Math.round(res / con.length * 100) + "% de los puntos" : "", c: "c" },
-      { n: mil(eq), t: "Equipo en punto", d: "personas asignadas a la atención", c: "" }
-    ];
-    $("kpis").innerHTML = k.map(function (x) {
-      return '<div class="kpi ' + x.c + '"><div class="n">' + x.n + '</div><div class="t">' + x.t + '</div>' +
-             (x.d ? '<div class="d">' + esc(x.d) + '</div>' : '') + '</div>';
-    }).join("");
-  }
-
   /* ========================= MAPA ========================= */
-  function pintarMapa(f) {
-    var pts = f.filter(function (d) { return d.lat && d.lon && Math.abs(d.lat) < 90 && Math.abs(d.lon) < 180; });
-    var W = 620, H = 760, m = 18;
-    if (!pts.length) { $("mapa").innerHTML = '<p class="sub">Sin coordenadas para el alcance seleccionado.</p>'; return; }
-    var la = pts.map(function (d) { return d.lat; }), lo = pts.map(function (d) { return d.lon; });
-    var la0 = Math.min.apply(null, la), la1 = Math.max.apply(null, la);
-    var lo0 = Math.min.apply(null, lo), lo1 = Math.max.apply(null, lo);
-    var dla = Math.max(.5, la1 - la0), dlo = Math.max(.5, lo1 - lo0);
-    var k = Math.min((W - 2 * m) / dlo, (H - 2 * m) / dla);
-    var ox = (W - dlo * k) / 2, oy = (H - dla * k) / 2;
-    var X = function (d) { return ox + (d.lon - lo0) * k; };
-    var Y = function (d) { return oy + (la1 - d.lat) * k; };
+  var ESCALA = ["#E8EDF9", "#C3CEEE", "#94A5DE", "#5F75C4", "#3B4C9E", "#22306E"];
 
-    var maxA = Math.max.apply(null, pts.map(function (d) { return d.afiliados; })) || 1;
-    var r = function (d) { return 2.1 + Math.sqrt(d.afiliados / maxA) * 7.5; };
+  function mapa(cont, valores, opt) {
+    opt = opt || {};
+    var M = window.MAPA_CO;
+    if (!M) { cont.innerHTML = '<p class="sub">No se pudo cargar el contorno del país.</p>'; return; }
+    var vals = Object.keys(valores).map(function (k) { return valores[k]; }).filter(function (v) { return v > 0; });
+    var max = vals.length ? Math.max.apply(null, vals) : 0;
+    var esc5 = opt.escala || ESCALA;
 
-    var rej = "";
-    for (var g = Math.ceil(lo0); g <= lo1; g += 2) { var x = ox + (g - lo0) * k; rej += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + H + '"/>'; }
-    for (var h = Math.ceil(la0); h <= la1; h += 2) { var y = oy + (la1 - h) * k; rej += '<line x1="0" y1="' + y + '" x2="' + W + '" y2="' + y + '"/>'; }
+    function tono(v) {
+      if (!v) return "#F4F6FA";
+      if (opt.max100) return esc5[Math.min(esc5.length - 1, Math.floor(v / 100.0001 * esc5.length))];
+      var r = max > 0 ? v / max : 0;
+      return esc5[Math.min(esc5.length - 1, Math.floor(Math.pow(r, 0.55) * esc5.length))];
+    }
 
-    var orden = pts.slice().sort(function (a, b) { return b.afiliados - a.afiliados; });
-    var circ = orden.map(function (d, i) {
-      return '<circle class="pt" data-i="' + i + '" cx="' + X(d).toFixed(1) + '" cy="' + Y(d).toFixed(1) + '" r="' + r(d).toFixed(1) +
-             '" fill="' + color(d.modelo) + '" fill-opacity="' + (d.conPresencia ? ".82" : ".5") + '" stroke="#fff" stroke-width=".7"/>';
+    var paths = Object.keys(M.dep).map(function (d) {
+      var v = valores[d] || 0;
+      return '<path class="dp" data-d="' + esc(d) + '" data-v="' + v + '" d="' + M.dep[d] + '" fill="' + tono(v) +
+             '" stroke="#fff" stroke-width="1.1"/>';
     }).join("");
 
-    $("mapa").innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapa de municipios">' +
-      '<g stroke="#e4eaf4" stroke-width="1">' + rej + '</g>' + circ + '</svg>';
-    $("mapa-n").textContent = mil(pts.length) + " municipios ubicados · el tamaño es la población afiliada";
+    cont.innerHTML = '<svg viewBox="0 0 ' + M.w + ' ' + M.h + '" role="img" aria-label="Mapa de Colombia">' + paths + "</svg>";
 
-    var svg = $("mapa").querySelector("svg"), tip = $("tip");
+    /* leyenda graduada */
+    var ley = esc5.map(function (c, i) {
+      var lo = opt.max100 ? Math.round(i / esc5.length * 100) : Math.round(Math.pow(i / esc5.length, 1 / 0.55) * max);
+      return '<span><i style="background:' + c + '"></i>' + (opt.fmt ? opt.fmt(lo) : mil(lo)) + "+</span>";
+    }).join("");
+    var elLey = document.getElementById(cont.id + "-ley");
+    if (elLey) elLey.innerHTML = '<span><i style="background:#F4F6FA;border:1px solid #d8e0ec"></i>sin dato</span>' + ley;
+
+    var tip = $("tip");
+    var svg = cont.querySelector("svg");
     svg.addEventListener("mousemove", function (e) {
       var t = e.target;
-      if (t.classList && t.classList.contains("pt")) {
-        var d = orden[+t.getAttribute("data-i")];
-        tip.innerHTML = "<b>" + esc(d.muni) + "</b>" + esc(d.depto) + " · " + esc(d.regional) +
-          "<br>" + esc(d.modelo) + (d.conPresencia ? "" : " · sin presencia") +
-          "<br>" + mil(d.afiliados) + " afiliados" + (d.equipo ? " · " + mil(d.equipo) + " en equipo" : "");
+      if (t.classList && t.classList.contains("dp")) {
+        var d = t.getAttribute("data-d"), v = +t.getAttribute("data-v");
+        tip.innerHTML = "<b>" + esc(titulo(d)) + "</b>" + (opt.etiqueta ? opt.etiqueta(v, d) : mil(v));
         tip.classList.add("on");
         tip.style.left = Math.min(window.innerWidth - 265, e.clientX + 14) + "px";
         tip.style.top = (e.clientY + 14) + "px";
       } else tip.classList.remove("on");
     });
     svg.addEventListener("mouseleave", function () { tip.classList.remove("on"); });
+    svg.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.classList && t.classList.contains("dp")) {
+        var d = t.getAttribute("data-d");
+        var real = null;
+        DATOS.forEach(function (x) { if (x.depMapa === d) real = x.depto; });
+        if (real) { FILTRO.depto = FILTRO.depto === real ? "" : real; $("f-depto").value = FILTRO.depto || ""; render(); }
+      }
+    });
+  }
+
+  function porDepto(f, fn) {
+    var m = {};
+    f.forEach(function (d) { if (d.depMapa) m[d.depMapa] = (m[d.depMapa] || 0) + fn(d); });
+    return m;
   }
 
   /* ========================= BARRAS ========================= */
-  function agrupar(f, campo, valor) {
-    var m = {};
-    f.forEach(function (d) {
-      var k = String(d[campo] || "SIN DATO").trim() || "SIN DATO";
-      m[k] = (m[k] || 0) + (valor ? d[valor] : 1);
-    });
-    return Object.keys(m).map(function (k) { return { k: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; });
-  }
-  function barras(cont, datos, tono, sufijo) {
+  function barras(cont, datos, tono, fmt) {
+    if (!datos.length) { cont.innerHTML = '<p class="sub">Sin datos para esta selección.</p>'; return; }
     var max = Math.max.apply(null, datos.map(function (d) { return d.v; })) || 1;
     cont.innerHTML = datos.map(function (d) {
       return '<div class="bar"><span class="et" title="' + esc(d.k) + '">' + esc(d.k) + '</span>' +
-             '<span class="tr"><i class="fi" style="width:' + (d.v / max * 100) + '%;background:' + (tono === "modelo" ? color(d.k) : tono) + '"></i></span>' +
-             '<span class="vl">' + mil(d.v) + (sufijo || "") + '</span></div>';
+             '<span class="tr"><i class="fi" style="width:' + Math.max(1, d.v / max * 100) + '%;background:' +
+             (tono === "modelo" ? color(d.kk || d.k) : tono) + '"></i></span>' +
+             '<span class="vl">' + (fmt ? fmt(d.v) : mil(d.v)) + "</span></div>";
+    }).join("");
+  }
+  function agrupar(f, campo, valor) {
+    var m = {};
+    f.forEach(function (d) {
+      var k = String(d[campo] || "Sin dato").trim() || "Sin dato";
+      m[k] = (m[k] || 0) + (valor ? valor(d) : 1);
+    });
+    return Object.keys(m).map(function (k) { return { k: k, v: m[k] }; })
+      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+  }
+
+  /* ========================= KPIs ========================= */
+  function kpis(cont, lista) {
+    cont.innerHTML = lista.map(function (x) {
+      return '<div class="kpi ' + (x.c || "") + '"><div class="n">' + x.n + "</div><div class=\"t\">" + esc(x.t) + "</div>" +
+             (x.d ? '<div class="d">' + esc(x.d) + "</div>" : "") + "</div>";
     }).join("");
   }
 
-  /* ========================= TABLA ========================= */
-  var COLUMNAS = [
-    { k: "muni", t: "Municipio" }, { k: "depto", t: "Departamento" }, { k: "regional", t: "Regional" },
-    { k: "modelo", t: "Modelo", etq: true }, { k: "afiliados", t: "Afiliados", n: true },
-    { k: "poblacion", t: "Población", n: true }, { k: "equipo", t: "Equipo", n: true },
-    { k: "horario", t: "Horario" }, { k: "direccion", t: "Dirección" }, { k: "analista", t: "Analista referente" }
+  /* ===================== PESTAÑA 1 ===================== */
+  function tab1(f) {
+    var con = f.filter(function (d) { return d.hay; }), sin = f.filter(function (d) { return !d.hay; });
+    var afiSin = sin.reduce(function (s, d) { return s + d.afiliados; }, 0);
+    kpis($("k1"), [
+      { n: mil(con.length), t: "Municipios con punto", d: "ahí el afiliado tiene dónde ir", c: "c" },
+      { n: mil(sin.length), t: "Municipios sin punto", d: "tienen que desplazarse a otro lado", c: "b" },
+      { n: mil(afiSin), t: "Afiliados sin punto propio", d: "viven donde no hay atención presencial", c: "b" },
+      { n: pct(con.length, f.length) + "<small>%</small>", t: "Del territorio cubierto", d: "municipios con punto sobre el total" }
+    ]);
+    var tot = {}, hay = {};
+    f.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.hay) hay[d.depMapa] = (hay[d.depMapa] || 0) + 1; });
+    var v = {};
+    Object.keys(tot).forEach(function (k) { v[k] = Math.round((hay[k] || 0) / tot[k] * 100); });
+    mapa($("m1"), v, {
+      max100: true, fmt: function (x) { return x + "%"; },
+      etiqueta: function (val, d) { return (hay[d] || 0) + " de " + (tot[d] || 0) + " municipios con punto<br>" + val + "% cubierto"; }
+    });
+    $("m1-t").textContent = "Entre más oscuro, mayor porcentaje de municipios con punto de atención.";
+    barras($("b1"), agrupar(con, "modelo").map(function (x) { return { k: (QUEBAR[x.k] || x.k), kk: x.k, v: x.v }; }), "modelo");
+    var br = sin.filter(function (d) { return d.afiliados > 0; }).sort(function (a, b) { return b.afiliados - a.afiliados; }).slice(0, 9);
+    $("br1").innerHTML = br.length ? br.map(function (d) {
+      return '<div class="br"><div class="m">' + esc(d.muni) + '</div><div class="d">' + esc(titulo(d.depto)) + " · " + esc(d.regional) +
+             '</div><div class="n">' + mil(d.afiliados) + "<small>afiliados</small></div></div>";
+    }).join("") : '<p class="sub">No hay municipios sin punto en esta selección.</p>';
+  }
+
+  /* ===================== PESTAÑA 2 ===================== */
+  function tab2(f) {
+    var afi = f.reduce(function (s, d) { return s + d.afiliados; }, 0);
+    var pob = f.reduce(function (s, d) { return s + d.poblacion; }, 0);
+    var rc = f.reduce(function (s, d) { return s + d.rc; }, 0);
+    var rs = f.reduce(function (s, d) { return s + d.rs; }, 0);
+    var ind = f.reduce(function (s, d) { return s + d.indigena; }, 0);
+    kpis($("k2"), [
+      { n: mil(afi), t: "Afiliados activos", d: "personas que hoy atendemos" },
+      { n: (pob ? (afi / pob * 100).toFixed(1) : "0") + "<small>%</small>", t: "De cada 100 habitantes", d: "cuántos están afiliados a Nueva EPS", c: "d" },
+      { n: mil(rc), t: "Régimen contributivo", d: pct(rc, afi) + "% de los afiliados", c: "c" },
+      { n: mil(rs), t: "Régimen subsidiado", d: pct(rs, afi) + "% de los afiliados", c: "b" },
+      { n: mil(ind), t: "Población indígena", d: pct(ind, afi) + "% de los afiliados", c: "d" }
+    ]);
+    mapa($("m2"), porDepto(f, function (d) { return d.afiliados; }), {
+      etiqueta: function (v) { return mil(v) + " afiliados"; }
+    });
+    $("m2-t").textContent = "Entre más oscuro, más afiliados viven en ese departamento.";
+    barras($("b2"), agrupar(f, "regional", function (d) { return d.afiliados; }), "#3B4C9E");
+    barras($("b2b"), agrupar(f, "depto", function (d) { return d.afiliados; }).slice(0, 10)
+      .map(function (x) { return { k: titulo(x.k), v: x.v }; }), "#2E8B8B");
+  }
+
+  /* ===================== PESTAÑA 3 ===================== */
+  function tab3(f) {
+    var con = f.filter(function (d) { return d.hay; });
+    var res = con.filter(function (d) { return d.resuelve; });
+    kpis($("k3"), [
+      { n: mil(con.length), t: "Puntos de atención", d: "en la selección actual" },
+      { n: mil(res.length), t: "Resuelven en el sitio", d: pct(res.length, con.length) + "% de los puntos", c: "c" },
+      { n: mil(new Set(con.map(function (d) { return d.regional; })).size), t: "Regionales", d: "con al menos un punto" },
+      { n: mil(new Set(con.map(function (d) { return d.depto; })).size), t: "Departamentos", d: "con al menos un punto", c: "d" }
+    ]);
+    mapa($("m3"), porDepto(con, function () { return 1; }), {
+      etiqueta: function (v) { return v + (v === 1 ? " punto de atención" : " puntos de atención"); }
+    });
+    $("m3-t").textContent = "Entre más oscuro, más puntos de atención hay en ese departamento.";
+    barras($("b3"), agrupar(con, "modelo").map(function (x) { return { k: (QUEBAR[x.k] || x.k), kk: x.k, v: x.v }; }), "modelo");
+    barras($("b3b"), agrupar(con, "regional"), "#6B8E23");
+    $("leyenda-modelos").innerHTML = Object.keys(QUEES).map(function (k) {
+      return '<span><i style="background:' + color(k) + '"></i><b>' + k + "</b> " + QUEES[k] + "</span>";
+    }).join("");
+  }
+
+  /* ===================== PESTAÑA 4 ===================== */
+  function tab4(f) {
+    var con = f.filter(function (d) { return d.hay; });
+    var porAna = {};
+    f.forEach(function (d) {
+      var a = String(d.analista || "").trim() || "Sin analista asignado";
+      porAna[a] = porAna[a] || { muni: 0, puntos: 0, afi: 0, regs: {} };
+      porAna[a].muni++; if (d.hay) porAna[a].puntos++;
+      porAna[a].afi += d.afiliados; porAna[a].regs[d.regional] = 1;
+    });
+    var lista = Object.keys(porAna).map(function (a) { return { a: a, d: porAna[a] }; })
+      .sort(function (x, y) { return y.d.muni - x.d.muni; });
+    var sinA = (porAna["Sin analista asignado"] || { muni: 0 }).muni;
+    kpis($("k4"), [
+      { n: mil(lista.filter(function (x) { return x.a !== "Sin analista asignado"; }).length), t: "Analistas con zona", d: "personas con municipios a cargo" },
+      { n: mil(f.length), t: "Municipios asignados", d: "en la selección actual", c: "c" },
+      { n: mil(sinA), t: "Municipios sin analista", d: sinA ? "quedan sin responsable visible" : "todos tienen responsable", c: sinA ? "b" : "c" },
+      { n: mil(con.length ? Math.round(con.length / Math.max(1, lista.length)) : 0), t: "Puntos por analista", d: "promedio en la selección", c: "d" }
+    ]);
+    barras($("b4"), lista.slice(0, 14).map(function (x) { return { k: titulo(x.a), v: x.d.muni }; }), "#8E5BA6");
+    $("t4").innerHTML = "<tr><th>Analista</th><th>Regionales</th><th class=\"num\">Municipios</th><th class=\"num\">Puntos</th><th class=\"num\">Afiliados</th></tr>" +
+      lista.map(function (x) {
+        return "<tr><td>" + esc(titulo(x.a)) + "</td><td>" + esc(Object.keys(x.d.regs).join(", ")) +
+          '</td><td class="num">' + mil(x.d.muni) + '</td><td class="num">' + mil(x.d.puntos) +
+          '</td><td class="num">' + mil(x.d.afi) + "</td></tr>";
+      }).join("");
+  }
+
+  /* ===================== PESTAÑA 5 ===================== */
+  function tab5(f) {
+    var con = f.filter(function (d) { return d.hay; });
+    var eq = f.reduce(function (s, d) { return s + d.equipo; }, 0);
+    var afi = f.reduce(function (s, d) { return s + d.afiliados; }, 0);
+    var sinEq = con.filter(function (d) { return d.equipo === 0; });
+    kpis($("k5"), [
+      { n: mil(eq), t: "Personas en los puntos", d: "equipo asignado a la atención" },
+      { n: eq ? mil(Math.round(afi / eq)) : "0", t: "Afiliados por persona", d: "cuánta gente le toca a cada una", c: "d" },
+      { n: con.length ? (eq / con.length).toFixed(1) : "0", t: "Personas por punto", d: "promedio en la selección", c: "c" },
+      { n: mil(sinEq.length), t: "Puntos sin equipo registrado", d: sinEq.length ? "revisar si falta el dato" : "todos tienen equipo", c: sinEq.length ? "b" : "c" }
+    ]);
+    mapa($("m5"), porDepto(f, function (d) { return d.equipo; }), {
+      escala: ["#E9F3F3", "#C0DEDE", "#8FC6C6", "#5EADAD", "#2E8B8B", "#1B5C5C"],
+      etiqueta: function (v) { return v + (v === 1 ? " persona" : " personas") + " en los puntos"; }
+    });
+    $("m5-t").textContent = "Entre más oscuro, más personas trabajan en los puntos de ese departamento.";
+    var roles = {};
+    f.forEach(function (d) { Object.keys(d.roles || {}).forEach(function (r) { roles[r] = (roles[r] || 0) + d.roles[r]; }); });
+    barras($("b5"), Object.keys(roles).map(function (r) { return { k: r, v: roles[r] }; })
+      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }), "#2E8B8B");
+    barras($("b5b"), agrupar(f, "regional", function (d) { return d.equipo; }), "#3B4C9E");
+  }
+
+  /* ===================== PESTAÑA 6 ===================== */
+  var COLU = [
+    { k: "muni", t: "Municipio" }, { k: "depto", t: "Departamento", tit: true }, { k: "regional", t: "Regional" },
+    { k: "modelo", t: "Tipo de punto", etq: true }, { k: "direccion", t: "Dirección" }, { k: "horario", t: "Horario" },
+    { k: "estado", t: "Estado" }, { k: "equipo", t: "Equipo", n: true }, { k: "afiliados", t: "Afiliados", n: true },
+    { k: "analista", t: "Analista", tit: true }
   ];
-  function pintarTabla(f) {
+  function tab6(f) {
     var b = norm(BUSCA);
-    var rows = b ? f.filter(function (d) {
+    var rows = f.filter(function (d) { return d.hay || !FILTRO.soloPuntos; });
+    if (b) rows = rows.filter(function (d) {
       return norm(d.muni).indexOf(b) >= 0 || norm(d.depto).indexOf(b) >= 0 ||
-             norm(d.regional).indexOf(b) >= 0 || norm(d.analista).indexOf(b) >= 0;
-    }) : f;
-    rows = rows.slice().sort(function (a, b2) {
-      var x = a[ORDEN.col], y = b2[ORDEN.col], r;
+             norm(d.regional).indexOf(b) >= 0 || norm(d.analista).indexOf(b) >= 0 || norm(d.direccion).indexOf(b) >= 0;
+    });
+    rows = rows.slice().sort(function (a, c) {
+      var x = a[ORDEN.c], y = c[ORDEN.c], r;
       if (typeof x === "number" || typeof y === "number") r = (x || 0) - (y || 0);
       else r = String(x || "").localeCompare(String(y || ""), "es");
       return ORDEN.asc ? r : -r;
     });
     var ver = rows.slice(0, 300);
-    $("thead").innerHTML = "<tr>" + COLUMNAS.map(function (c) {
+    $("th6").innerHTML = "<tr>" + COLU.map(function (c) {
       return '<th data-k="' + c.k + '" class="' + (c.n ? "num" : "") + '">' + c.t +
-             (ORDEN.col === c.k ? '<span class="fl">' + (ORDEN.asc ? "▲" : "▼") + "</span>" : "") + "</th>";
+        (ORDEN.c === c.k ? '<span class="fl">' + (ORDEN.asc ? "▲" : "▼") + "</span>" : "") + "</th>";
     }).join("") + "</tr>";
-    $("tbody").innerHTML = ver.map(function (d) {
-      return "<tr>" + COLUMNAS.map(function (c) {
+    $("tb6").innerHTML = ver.map(function (d) {
+      return "<tr>" + COLU.map(function (c) {
         var v = d[c.k];
-        if (c.etq) return '<td><span class="etq" style="background:' + color(v) + '">' + esc(v) + "</span></td>";
+        if (c.etq) return '<td><span class="etq" title="' + esc(QUEES[v] || "") + '" style="background:' + color(v) + '">' + esc(v) + "</span></td>";
         if (c.n) return '<td class="num">' + mil(num(v)) + "</td>";
-        return "<td>" + esc(v || "—") + "</td>";
+        return "<td>" + esc(c.tit ? titulo(v) : (v || "—")) + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    $("tb-pie").textContent = "Mostrando " + mil(ver.length) + " de " + mil(rows.length) + " municipios" +
-      (rows.length > 300 ? " · use el buscador o los filtros para acotar" : "");
-    Array.prototype.forEach.call($("thead").querySelectorAll("th"), function (th) {
+    $("pie6").textContent = "Mostrando " + mil(ver.length) + " de " + mil(rows.length) + " municipios" +
+      (rows.length > 300 ? " · acote con el buscador o los filtros" : "");
+    Array.prototype.forEach.call($("th6").querySelectorAll("th"), function (th) {
       th.addEventListener("click", function () {
         var k = th.getAttribute("data-k");
-        if (ORDEN.col === k) ORDEN.asc = !ORDEN.asc; else { ORDEN.col = k; ORDEN.asc = false; }
-        pintarTabla(filtrados());
+        if (ORDEN.c === k) ORDEN.asc = !ORDEN.asc; else { ORDEN.c = k; ORDEN.asc = false; }
+        tab6(base());
       });
     });
-  }
-
-  /* ========================= BRECHAS ========================= */
-  function pintarBrechas(f) {
-    var sin = f.filter(function (d) { return !d.conPresencia && d.afiliados > 0; })
-               .sort(function (a, b) { return b.afiliados - a.afiliados; }).slice(0, 8);
-    $("brechas").innerHTML = sin.length ? sin.map(function (d) {
-      return '<div class="br"><div class="m">' + esc(d.muni) + '</div><div class="d">' + esc(d.depto) + " · " + esc(d.regional) +
-             '</div><div class="n">' + mil(d.afiliados) + "<small>afiliados sin punto</small></div></div>";
-    }).join("") : '<p class="sub">No hay municipios sin presencia en el alcance seleccionado.</p>';
-  }
-
-  /* ========================= EXPORTAR ========================= */
-  function exportar() {
-    var f = filtrados();
-    var cols = COLUMNAS.map(function (c) { return c.k; });
-    var csv = [COLUMNAS.map(function (c) { return c.t; }).join(";")]
-      .concat(f.map(function (d) {
-        return cols.map(function (k) { return '"' + String(d[k] == null ? "" : d[k]).replace(/"/g, '""') + '"'; }).join(";");
-      })).join("\r\n");
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "portafolio-canal-presencial.csv";
-    a.click();
   }
 
   /* ========================= RENDER ========================= */
   function render() {
-    var f = filtrados();
-    pintarKpis(f);
-    pintarMapa(f);
-    barras($("g-modelo"), agrupar(f.filter(function (d) { return d.conPresencia; }), "modelo"), "modelo");
-    barras($("g-regional"), agrupar(f, "regional", "afiliados"), "#3B4C9E");
-    barras($("g-depto"), agrupar(f, "depto", "afiliados").slice(0, 10), "#2E8B8B");
-    pintarTabla(f);
-    pintarBrechas(f);
+    var f = base();
+    $("alcance").textContent = (FILTRO.regional || FILTRO.depto || FILTRO.modelo || FILTRO.regimen)
+      ? "Viendo " + mil(f.length) + " de " + mil(DATOS.length) + " municipios"
+      : "Viendo los " + mil(DATOS.length) + " municipios del país";
+    if (TAB === 1) tab1(f); else if (TAB === 2) tab2(f); else if (TAB === 3) tab3(f);
+    else if (TAB === 4) tab4(f); else if (TAB === 5) tab5(f); else tab6(f);
   }
 
-  function opciones(sel, lista, etiqueta) {
-    sel.innerHTML = '<option value="">' + etiqueta + "</option>" +
-      lista.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("");
-  }
-
-  function leyenda() {
-    var ms = {};
-    DATOS.forEach(function (d) { ms[d.modelo] = (ms[d.modelo] || 0) + 1; });
-    $("leyenda").innerHTML = Object.keys(ms).sort().map(function (m) {
-      return '<span data-m="' + esc(m) + '" class="' + (OCULTOS[m] ? "off" : "") + '"><i style="background:' + color(m) + '"></i>' +
-             esc(m) + " (" + mil(ms[m]) + ")</span>";
-    }).join("");
-    Array.prototype.forEach.call($("leyenda").querySelectorAll("span"), function (s) {
-      s.addEventListener("click", function () {
-        var m = s.getAttribute("data-m");
-        OCULTOS[m] = !OCULTOS[m];
-        leyenda(); render();
-      });
+  function irA(n) {
+    TAB = n;
+    Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
+      b.classList.toggle("on", +b.getAttribute("data-t") === n);
     });
-  }
-
-  function arrancar() {
-    $("vacio").classList.add("oculto");
-    $("panelones").classList.remove("oculto");
-    $("corte").innerHTML = "Datos al <b>" + esc(CORTE) + "</b> · " + mil(DATOS.length) + " municipios";
-    opciones($("f-regional"), unicos("regional"), "Todas las regionales");
-    opciones($("f-depto"), unicos("depto"), "Todos los departamentos");
-    opciones($("f-modelo"), unicos("modelo"), "Todos los modelos");
-    opciones($("f-regimen"), unicos("regimen"), "Todos los regímenes");
-    leyenda();
+    Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) {
+      s.classList.toggle("oculto", +s.getAttribute("data-t") !== n);
+    });
     render();
   }
 
-  /* ========================= EVENTOS ========================= */
-  function pedirArchivo() { $("file").click(); }
-
-  function manejar(file) {
-    if (!file) return;
-    $("estado-carga").textContent = "Leyendo " + file.name + "…";
-    var fr = new FileReader();
-    fr.onload = function () {
-      procesar(fr.result, file.name, new Date(file.lastModified).toLocaleDateString("es-CO"))
-        .then(function () { $("estado-carga").textContent = ""; })
-        .catch(function (e) { $("estado-carga").textContent = "No se pudo leer el archivo: " + e.message; });
-    };
-    fr.readAsArrayBuffer(file);
+  function opciones(sel, lista, etiqueta, bonito) {
+    sel.innerHTML = '<option value="">' + etiqueta + "</option>" +
+      lista.map(function (v) { return '<option value="' + esc(v) + '">' + esc(bonito ? titulo(v) : v) + "</option>"; }).join("");
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    $("file").addEventListener("change", function (e) { manejar(e.target.files[0]); });
-    $("btn-cargar").addEventListener("click", pedirArchivo);
-    $("btn-actualizar").addEventListener("click", pedirArchivo);
-    $("btn-exportar").addEventListener("click", exportar);
-    ["regional", "depto", "modelo", "regimen", "presencia", "resolutivo"].forEach(function (c) {
+  function arrancar(filas, meta) {
+    DATOS = mapear(filas);
+    META = meta;
+    $("vacio").classList.add("oculto");
+    $("cuerpo").classList.remove("oculto");
+    $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
+    $("origen").textContent = (meta.enlazado ? "Enlazado · " : "") + meta.nombre.replace(/\.xlsx$/i, "").slice(0, 34);
+    opciones($("f-regional"), unicos("regional"), "Todo el país");
+    opciones($("f-depto"), unicos("depto"), "Todos los departamentos", true);
+    opciones($("f-modelo"), unicos("modelo"), "Todos los tipos de punto");
+    opciones($("f-regimen"), unicos("regimen"), "Todos los regímenes");
+    $("aviso-dep").innerHTML = SIN_MAPA.length
+      ? "Estos departamentos del archivo no coinciden con el mapa y no se pintan: <b>" + esc(SIN_MAPA.join(", ")) + "</b>."
+      : "";
+    $("aviso-dep").classList.toggle("oculto", !SIN_MAPA.length);
+    irA(TAB);
+  }
+
+  /* ========================= EXPORTAR ========================= */
+  function exportar() {
+    var f = base();
+    var csv = [COLU.map(function (c) { return c.t; }).join(";")].concat(f.map(function (d) {
+      return COLU.map(function (c) { return '"' + String(d[c.k] == null ? "" : d[c.k]).replace(/"/g, '""') + '"'; }).join(";");
+    })).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "portafolio-canal-presencial.csv"; a.click();
+  }
+
+  /* ========================= ARRANQUE ========================= */
+  function aviso(txt, malo) {
+    var e = $("estado"); e.textContent = txt || ""; e.classList.toggle("malo", !!malo);
+  }
+
+  document.addEventListener("DOMContentLoaded", async function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
+      b.addEventListener("click", function () { irA(+b.getAttribute("data-t")); });
+    });
+    ["regional", "depto", "modelo", "regimen"].forEach(function (c) {
       $("f-" + c).addEventListener("change", function (e) { FILTRO[c] = e.target.value; render(); });
     });
-    $("f-busca").addEventListener("input", function (e) { BUSCA = e.target.value; pintarTabla(filtrados()); });
     $("f-limpiar").addEventListener("click", function () {
-      FILTRO = {}; BUSCA = ""; OCULTOS = {};
-      ["regional", "depto", "modelo", "regimen", "presencia", "resolutivo"].forEach(function (c) { $("f-" + c).value = ""; });
-      $("f-busca").value = ""; leyenda(); render();
+      FILTRO = {}; ["regional", "depto", "modelo", "regimen"].forEach(function (c) { $("f-" + c).value = ""; }); render();
+    });
+    $("buscar6").addEventListener("input", function (e) { BUSCA = e.target.value; tab6(base()); });
+    $("btn-exportar").addEventListener("click", exportar);
+
+    async function cargar(fn) {
+      aviso("Leyendo el archivo…");
+      try { await fn(); aviso(""); }
+      catch (e) {
+        aviso(e && e.message === "permiso-denegado"
+          ? "Hay que permitir la lectura del archivo para actualizar."
+          : "No se pudo leer: " + (e && e.message ? e.message : e), true);
+      }
+    }
+    $("btn-enlazar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
+    $("btn-actualizar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.actualizar(); }); });
+    $("btn-reenlazar").addEventListener("click", async function () {
+      await window.DatosDEP.desenlazar(); cargar(function () { return window.DatosDEP.enlazar(); });
     });
 
-    var z = $("vacio");
-    ["dragenter", "dragover"].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.add("sobre"); }); });
-    ["dragleave", "drop"].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.remove("sobre"); }); });
-    z.addEventListener("drop", function (e) { manejar(e.dataTransfer.files[0]); });
+    if (!window.DatosDEP.soportaEnlace) {
+      $("txt-enlace").textContent = "Este navegador no permite recordar el archivo; habrá que elegirlo cada vez. En Chrome o Edge sí queda enlazado.";
+    }
 
-    if (recuperar()) arrancar();
+    var r = await window.DatosDEP.iniciar({ hoja: HOJA, alCargar: arrancar });
+    if (r.estado === "enlazado") {
+      $("vacio-t").textContent = "Su archivo ya está enlazado";
+      $("vacio-d").innerHTML = "Pulse <b>Actualizar</b> para leerlo con los últimos datos.";
+      $("btn-enlazar").textContent = "Actualizar";
+    }
   });
-
-  window.__procesarBuffer = procesar;   /* usado solo para pruebas */
 })();

@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero de portafolio · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=1">
+<link rel="stylesheet" href="tablero.css?v=2">
 </head>
 <body>
 <div id="bar"></div>
 <div id="tip"></div>
-<input type="file" id="file" accept=".xlsx" style="display:none">
 
 <header class="hdr">
   <div class="hdr-in">
@@ -31,94 +30,151 @@
 </div></div>
 
 <div class="tb-top"><div class="wrap">
-  <div>
-    <div class="tagline" style="margin:0 0 2px">Tablero 1</div>
-    <h1 style="font-size:1.35rem;margin:0">Portafolio del canal presencial</h1>
-  </div>
+  <h1 style="font-size:1.3rem;margin:0">Portafolio del canal presencial</h1>
   <span class="tb-sp"></span>
   <span class="tb-corte" id="corte"></span>
-  <span class="tb-corte" id="estado-carga"></span>
+  <span class="tb-origen"><span id="origen"></span><button id="btn-reenlazar" title="Elegir otro archivo">cambiar</button></span>
+  <span class="tb-corte" id="estado"></span>
   <button class="btn" id="btn-exportar">Exportar</button>
-  <button class="btn pri" id="btn-actualizar">Actualizar datos</button>
+  <button class="btn pri" id="btn-actualizar">Actualizar</button>
 </div></div>
 
 <main>
-  <section class="blk" style="padding-top:26px"><div class="wrap">
+<section class="blk" style="padding-top:24px"><div class="wrap">
 
-    <!-- pantalla inicial -->
-    <div class="tb-vacio" id="vacio">
-      <svg viewBox="0 0 24 24"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-      <h2>Cargue el archivo de datos</h2>
-      <p>Arrastre aquí el Excel <b>Datos - Información centralizada y tableros clave</b>, o elíjalo desde su equipo. El tablero se arma al instante.</p>
-      <button class="btn pri" id="btn-cargar">Elegir el archivo</button>
-      <p class="nota">El archivo no se envía a ningún servidor: se lee en su propio navegador y queda guardado solo en este equipo.</p>
+  <!-- pantalla inicial -->
+  <div class="tb-vacio" id="vacio">
+    <svg viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M8 7l4-4 4 4"/><path d="M12 3v13"/></svg>
+    <h2 id="vacio-t">Conecte el archivo de datos</h2>
+    <p id="vacio-d">Elija una sola vez el Excel <b>Datos - Información centralizada y tableros clave</b> de su carpeta sincronizada. De ahí en adelante basta con pulsar <b>Actualizar</b>.</p>
+    <button class="btn pri" id="btn-enlazar">Conectar el archivo</button>
+    <p class="nota" id="txt-enlace">El archivo no se envía a ningún servidor: se lee en su propio equipo y el tablero solo recuerda dónde está.</p>
+  </div>
+
+  <!-- tablero -->
+  <div id="cuerpo" class="oculto">
+
+    <div class="tb-tabs">
+      <button class="tb-tab on" data-t="1">Dónde estamos<small>municipios con y sin punto</small></button>
+      <button class="tb-tab" data-t="2">A cuánta gente atendemos<small>afiliados y cobertura</small></button>
+      <button class="tb-tab" data-t="3">Cuántos puntos tenemos<small>oficinas por territorio</small></button>
+      <button class="tb-tab" data-t="4">Quién responde por cada zona<small>analista asignado</small></button>
+      <button class="tb-tab" data-t="5">Con qué equipo contamos<small>personas en los puntos</small></button>
+      <button class="tb-tab" data-t="6">Ficha de cada punto<small>dirección, horario y estado</small></button>
     </div>
 
-    <!-- tablero -->
-    <div id="panelones" class="oculto">
+    <div class="tb-filtros">
+      <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+      <div class="tb-f"><label>Departamento</label><select id="f-depto"></select></div>
+      <div class="tb-f"><label>Tipo de punto</label><select id="f-modelo"></select></div>
+      <div class="tb-f"><label>Régimen</label><select id="f-regimen"></select></div>
+      <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
+    </div>
+    <p class="tb-alcance" id="alcance"></p>
+    <div class="tb-aviso oculto" id="aviso-dep"></div>
 
-      <div class="tb-filtros">
-        <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
-        <div class="tb-f"><label>Departamento</label><select id="f-depto"></select></div>
-        <div class="tb-f"><label>Modelo</label><select id="f-modelo"></select></div>
-        <div class="tb-f"><label>Régimen</label><select id="f-regimen"></select></div>
-        <div class="tb-f"><label>Presencia</label><select id="f-presencia">
-          <option value="">Con y sin presencia</option><option value="SI">Solo con presencia</option><option value="NO">Solo sin presencia</option></select></div>
-        <div class="tb-f"><label>Resolutivo</label><select id="f-resolutivo">
-          <option value="">Todos</option><option value="SI">Solo resolutivos</option><option value="NO">No resolutivos</option></select></div>
-        <button class="tb-limpiar" id="f-limpiar">Limpiar filtros</button>
-      </div>
-
-      <div class="tb-kpis" id="kpis"></div>
-
+    <!-- 1 -->
+    <section class="hoja" data-t="1">
+      <div class="hoja-h"><h2>¿Dónde tenemos atención y dónde no?</h2>
+        <p>Cada municipio del país está en una de dos situaciones: tiene un punto donde el afiliado puede ir, o no lo tiene y le toca desplazarse. Esto muestra cuáles son unos y cuáles otros.</p></div>
+      <div class="tb-kpis" id="k1"></div>
       <div class="tb-grid">
-        <div class="panelx">
-          <h3>Dónde está la red</h3>
-          <p class="sub" id="mapa-n"></p>
-          <div class="tb-mapa" id="mapa"></div>
-          <div class="tb-leyenda" id="leyenda"></div>
-        </div>
+        <div class="panelx"><h3>El mapa de la cobertura</h3><p class="sub" id="m1-t"></p>
+          <div class="mapa" id="m1"></div><div class="ley" id="m1-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
+        <div class="panelx"><h3>Qué tipo de punto hay</h3><p class="sub">Solo municipios que sí tienen atención.</p>
+          <div class="barras" id="b1"></div></div>
+      </div>
+      <div class="panelx" style="margin-top:16px"><h3>Los municipios que más hacen falta</h3>
+        <p class="sub">Sin punto propio y con mucha gente afiliada. Son los primeros candidatos a evaluar.</p>
+        <div class="brechas" id="br1"></div></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="hoja oculto" data-t="2">
+      <div class="hoja-h"><h2>¿A cuánta gente atendemos?</h2>
+        <p>Cuántas personas están afiliadas, dónde viven y qué parte de la población de cada territorio representan.</p></div>
+      <div class="tb-kpis" id="k2"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Dónde vive la gente afiliada</h3><p class="sub" id="m2-t"></p>
+          <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
-          <div class="panelx" style="margin-bottom:16px">
-            <h3>Puntos por modelo</h3>
-            <p class="sub">Solo municipios con presencia.</p>
-            <div class="barras" id="g-modelo"></div>
-          </div>
-          <div class="panelx" style="margin-bottom:16px">
-            <h3>Afiliados por regional</h3>
-            <p class="sub">Población afiliada activa.</p>
-            <div class="barras" id="g-regional"></div>
-          </div>
-          <div class="panelx">
-            <h3>Diez departamentos con más afiliados</h3>
-            <p class="sub">Dentro del alcance seleccionado.</p>
-            <div class="barras" id="g-depto"></div>
-          </div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Afiliados por regional</h3>
+            <p class="sub">Cómo se reparte la población entre las regionales.</p><div class="barras" id="b2"></div></div>
+          <div class="panelx"><h3>Los diez departamentos con más afiliados</h3>
+            <p class="sub">Dentro de lo que esté seleccionado arriba.</p><div class="barras" id="b2b"></div></div>
         </div>
       </div>
+    </section>
 
-      <div class="panelx" style="margin-bottom:16px">
-        <h3>Brechas de cobertura</h3>
-        <p class="sub">Municipios sin punto de atención, ordenados por población afiliada. Son los candidatos naturales para evaluar presencia.</p>
-        <div class="brechas" id="brechas"></div>
+    <!-- 3 -->
+    <section class="hoja oculto" data-t="3">
+      <div class="hoja-h"><h2>¿Cuántos puntos tenemos y de qué tipo?</h2>
+        <p>No todos los puntos son iguales: unos son oficinas completas, otros resuelven lo básico y otros llegan de forma itinerante. Esto muestra cuántos hay de cada clase y dónde están.</p></div>
+      <div class="tb-kpis" id="k3"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Cuántos puntos por departamento</h3><p class="sub" id="m3-t"></p>
+          <div class="mapa" id="m3"></div><div class="ley" id="m3-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Puntos por tipo</h3>
+            <p class="sub">Cuántos hay de cada clase.</p><div class="barras" id="b3"></div>
+            <div class="leymod" id="leyenda-modelos"></div></div>
+          <div class="panelx"><h3>Puntos por regional</h3>
+            <p class="sub">Cómo se distribuye la red.</p><div class="barras" id="b3b"></div></div>
+        </div>
       </div>
+    </section>
 
+    <!-- 4 -->
+    <section class="hoja oculto" data-t="4">
+      <div class="hoja-h"><h2>¿Quién responde por cada zona?</h2>
+        <p>Cada municipio tiene un analista de referencia. Aquí se ve quién lleva qué, cuánto territorio tiene a cargo y dónde la carga está desbalanceada.</p></div>
+      <div class="tb-kpis" id="k4"></div>
+      <div class="panelx" style="margin-bottom:16px"><h3>Municipios a cargo de cada analista</h3>
+        <p class="sub">Los catorce con más municipios asignados.</p><div class="barras" id="b4"></div></div>
+      <div class="tb-tabla"><div class="cab"><h3>Todos los analistas</h3></div>
+        <div class="tb-scroll"><table class="dt" id="t4"></table></div></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="hoja oculto" data-t="5">
+      <div class="hoja-h"><h2>¿Con qué equipo contamos?</h2>
+        <p>Cuántas personas trabajan en los puntos, qué papel cumplen y cuánta gente le corresponde atender a cada una.</p></div>
+      <div class="tb-kpis" id="k5"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Dónde está el equipo</h3><p class="sub" id="m5-t"></p>
+          <div class="mapa" id="m5"></div><div class="ley" id="m5-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Qué papel cumple cada quien</h3>
+            <p class="sub">Personas por rol en la selección actual.</p><div class="barras" id="b5"></div></div>
+          <div class="panelx"><h3>Equipo por regional</h3>
+            <p class="sub">Dónde está concentrado el personal.</p><div class="barras" id="b5b"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="hoja oculto" data-t="6">
+      <div class="hoja-h"><h2>La ficha de cada punto</h2>
+        <p>Dirección, horario, estado de operación y responsable, municipio por municipio. Busque por nombre o acote con los filtros de arriba.</p></div>
       <div class="tb-tabla">
-        <div class="cab">
-          <h3>Detalle por municipio</h3>
-          <input id="f-busca" type="search" placeholder="Buscar municipio, departamento o analista" autocomplete="off">
-        </div>
-        <div class="tb-scroll"><table class="dt"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-        <div class="tb-pie" id="tb-pie"></div>
+        <div class="cab"><h3>Detalle</h3>
+          <input id="buscar6" type="search" placeholder="Buscar municipio, departamento, dirección o analista" autocomplete="off"></div>
+        <div class="tb-scroll"><table class="dt"><thead id="th6"></thead><tbody id="tb6"></tbody></table></div>
+        <div class="tb-pie" id="pie6"></div>
       </div>
+    </section>
 
-      <div class="tb-aviso">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <span>El tablero refleja exactamente lo que trae el archivo cargado. Para ver datos nuevos, actualice el Excel con su consulta y vuelva a pulsar <b>Actualizar datos</b>: la fecha de corte que aparece arriba es la del archivo.</span>
-      </div>
-
+    <div class="tb-aviso">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>El tablero muestra exactamente lo que trae el archivo. Cuando actualice el Excel con su consulta, pulse <b>Actualizar</b> y vuelve a leerlo: la fecha de arriba es la del archivo, no la de hoy.</span>
     </div>
-  </div></section>
+
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
@@ -130,7 +186,9 @@
 document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
 window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
 </script>
+<script src="mapa-colombia.js?v=1"></script>
 <script src="lector-xlsx.js?v=1"></script>
-<script src="tablero-portafolio.js?v=1"></script>
+<script src="datos-dep.js?v=1"></script>
+<script src="tablero-portafolio.js?v=2"></script>
 </body>
 </html>
