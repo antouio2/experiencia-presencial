@@ -174,12 +174,60 @@
   margin:0;
 }
 
-/* figuras */
+/* ---- control segmentado (variabilidad) ---- */
+.sim-seg{ display:inline-flex; border:1px solid #d7e0ea; border-radius:9px; overflow:hidden; margin-top:4px; }
+.sim-seg button{
+  border:0; background:#fff; color:#5b7187;
+  font:600 12px/1 inherit; padding:9px 11px; cursor:pointer;
+}
+.sim-seg button+button{ border-left:1px solid #e6ecf3; }
+.sim-seg button.on{ background:var(--sim-p,#1D6FA6); color:#fff; }
+.sim-ctl-var{ grid-column:span 2; }
+@media (max-width:760px){ .sim-ctl-var{ grid-column:span 1; } }
+
+/* ---- figuras y efectos ---- */
 .sim-persona{ transition:none; }
 .sim-globo{ pointer-events:none; }
+
+@keyframes simSube{
+  0%{ opacity:0; transform:translateY(4px); }
+  18%{ opacity:1; transform:translateY(0); }
+  100%{ opacity:0; transform:translateY(-24px); }
+}
+.sim-plus{ animation:simSube 1.2s ease-out forwards; pointer-events:none; }
+
+@keyframes simPulso{
+  0%{ transform:scale(.55); opacity:.45; }
+  100%{ transform:scale(1.7); opacity:0; }
+}
+.sim-pulso{ transform-box:fill-box; transform-origin:center; animation:simPulso 1.8s ease-out infinite; }
+
+@keyframes simFlujo{ to{ stroke-dashoffset:-34; } }
+.sim-flujo{ animation:simFlujo 1.2s linear infinite; }
+
+@keyframes simLate{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+.sim-late{ animation:simLate 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce){
+  .sim-plus, .sim-pulso, .sim-flujo, .sim-late{ animation:none; }
+}
 
 @media (max-width:640px){
   .sim-top{ padding:12px; }
   .sim-kpi{ padding:10px 12px; }
   .sim-kpi b{ font-size:20px; }
 }
+
+/* ---- cabecera de las páginas de simulador ---- */
+.sim-h1{
+  font-size:clamp(26px,3.4vw,38px);
+  line-height:1.15; margin:0 0 4px; color:var(--deep,#0E3F60);
+}
+.sim-h2{
+  font-size:clamp(16px,1.9vw,20px);
+  margin:0 0 8px; color:var(--p,#1B4F7E); font-weight:600;
+}
+.sim-pie{
+  margin:18px 0 0; font-size:14px; color:#6c8097;
+}
+.sim-pie a{ color:var(--p,#1B4F7E); font-weight:600; }

@@ -94,9 +94,16 @@
     <tr><td><code>estilos.css</code></td><td>Diseño de todas las páginas: tipografía, colores base, tarjetas, espaciados.</td></tr>
     <tr><td><code>pagina.js</code></td><td>Arma las páginas de subproceso a partir de <code>contenido.js</code>.</td></tr>
     <tr><td><code>pagina-modelos.js</code></td><td>Arma las páginas de modelo a partir de <code>contenido-modelos.js</code>.</td></tr>
-    <tr><td><code>simulacion.js</code></td><td>Dibuja y anima las simulaciones. Tiene un bloque de parámetros editable al inicio.</td></tr>
-    <tr><td><code>simulacion.css</code></td><td>Diseño de los controles y contadores de la simulación.</td></tr>
+    <tr><td><code>pagina-simulador.js</code></td><td>Arma la cabecera y la navegación de las páginas <code>sim-*.html</code>.</td></tr>
+    <tr><td><code>simulacion.js</code></td><td>Construye y anima los simuladores. Tiene un bloque de parámetros editable al inicio.</td></tr>
+    <tr><td><code>simulacion.css</code></td><td>Diseño de los controles, indicadores y contadores del simulador.</td></tr>
   </table>
+
+  <div class="nota"><strong>Dos páginas por modelo.</strong> La descripción del modelo y el
+  simulador viven separados: <code>oaa.html</code> explica el modelo para cualquier lector, y
+  <code>sim-oaa.html</code> contiene el simulador, que es una herramienta técnica. La página de
+  modelo enlaza al simulador con un bloque al final; el simulador enlaza de vuelta. Así quien solo
+  quiere conocer el modelo no se topa con controles y métricas.</div>
 
   <h3>Contenido — aquí se edita el texto</h3>
   <table>
@@ -109,6 +116,7 @@
   <table>
     <tr><th>Archivo</th><th>Qué es</th></tr>
     <tr><td><code>oaa.html</code>, <code>paf.html</code>, <code>paa.html</code>,<br><code>pod.html</code>, <code>ait.html</code>, <code>abt.html</code></td><td>Una por modelo. Son plantillas casi vacías: solo declaran cuál modelo mostrar y cargan el motor.</td></tr>
+    <tr><td><code>sim-oaa.html</code>, <code>sim-paf.html</code>, …</td><td>Una por simulador, con la misma lógica: declaran el modelo y cargan el simulador.</td></tr>
     <tr><td><code>index.html</code>, <code>control.html</code>, <code>arquitectura.html</code>, <code>operativa.html</code>, <code>informacion.html</code></td><td>Una por subproceso.</td></tr>
     <tr><td><code>hero-*.svg</code></td><td>Ilustración del banner de cada modelo. Son vectores: se ven nítidos en cualquier pantalla y pesan muy poco.</td></tr>
     <tr><td><code>img-*.jpg</code></td><td>Fotografía del banner de cada subproceso.</td></tr>
@@ -278,6 +286,23 @@
     <code>max</code> del control <code>municipios</code>.</li>
   </ul>
 
+  <h3>Variabilidad de la atención</h3>
+  <p>Junto a los deslizadores hay un control con cuatro opciones que define cuánto se desvía cada
+  atención del promedio. No es un detalle menor: en una fila, la congestión no la produce solo el
+  promedio sino la dispersión — un caso que se alarga deja a varios esperando detrás.</p>
+  <table>
+    <tr><th>Opción</th><th>Coeficiente</th><th>Con un promedio de 9 min</th></tr>
+    <tr><td>Fija</td><td>0</td><td>todas duran exactamente 9 min. Irreal, pero útil para aislar el efecto de la demanda.</td></tr>
+    <tr><td>Baja</td><td>0,25</td><td>la mayoría entre 6 y 13 min</td></tr>
+    <tr><td>Media</td><td>0,50</td><td>la mayoría entre 4 y 18 min, con casos de 25</td></tr>
+    <tr><td>Alta</td><td>0,75</td><td>la mayoría entre 3 y 22 min, con casos sobre 30</td></tr>
+  </table>
+  <p>La duración se sortea con una distribución lognormal, que es la que se ajusta a tiempos de
+  atención reales: asimétrica, con piso y con cola larga hacia la derecha. El valor por defecto es
+  <em>Media</em>; también es una elección informada, no una medición. El dato real se obtiene
+  calculando el coeficiente de variación sobre los tiempos que ya registra el sistema de gestión
+  de filas.</p>
+
   <div class="nota ojo"><strong>Importante.</strong> El simulador es un modelo teórico: los
   resultados dependen únicamente de los parámetros que se ingresen, no de mediciones de la
   operación. Sirve para comparar escenarios entre sí —¿qué pasa con un puesto más?, ¿y si la
@@ -322,11 +347,11 @@
   <p>Los navegadores guardan en caché los archivos <code>.js</code> y <code>.css</code>. Si se
   reemplaza uno de ellos, quien ya visitó la página puede seguir viendo la versión anterior
   durante horas. Para evitarlo, cada página los llama con un número de versión al final:</p>
-<pre><code>&lt;link rel="stylesheet" href="estilos.css?v=2"&gt;
-&lt;script src="contenido-modelos.js?v=2"&gt;&lt;/script&gt;
-&lt;script src="simulacion.js?v=2"&gt;&lt;/script&gt;</code></pre>
+<pre><code>&lt;link rel="stylesheet" href="estilos.css?v=4"&gt;
+&lt;script src="contenido-modelos.js?v=4"&gt;&lt;/script&gt;
+&lt;script src="simulacion.js?v=4"&gt;&lt;/script&gt;</code></pre>
   <p>Después de modificar un <code>.js</code> o un <code>.css</code>, hay que <strong>subir ese número
-  en las páginas que lo usan</strong> (de <code>?v=2</code> a <code>?v=3</code>) y volver a subir también
+  en las páginas que lo usan</strong> (de <code>?v=4</code> a <code>?v=4</code>) y volver a subir también
   esas páginas. Así todos los navegadores descargan la versión nueva. Si solo se editan textos de
   <code>contenido-modelos.js</code>, basta con cambiar el número en esa línea.</p>
 </div></section>
@@ -389,6 +414,15 @@
 
   <div class="nota">Los requisitos técnicos de SharePoint cambian con el tiempo. Antes de tramitar la
   solicitud conviene confirmar con TI el estado actual de la configuración del tenant.</div>
+
+  <h3>Sobre restringir quién ve el simulador</h3>
+  <p>Separar el simulador en su propia página permite ocultar el botón que lleva a él, usando la
+  <strong>segmentación por audiencia</strong> de SharePoint: se asignan grupos de Microsoft 365 a
+  la sección o al elemento web, y solo esas personas lo ven.</p>
+  <div class="nota ojo">Eso controla <strong>quién lo encuentra</strong>, no quién puede entrar.
+  Mientras las páginas estén alojadas en un sitio público, cualquiera con el enlace puede abrirlas
+  aunque no vea el botón. Para restringir el acceso de verdad, las páginas tienen que estar detrás
+  de autenticación: dentro de SharePoint (opción B) o en un servidor interno (opción C).</div>
 </div></section>
 
 <section id="problemas"><div class="wrap">
