@@ -1,0 +1,125 @@
+/* ============================================================
+   COBERTURA TERRITORIAL - estilos propios del modulo
+   Se carga DESPUES de estilos.css y solo agrega lo nuevo.
+
+   LOS COLORES DEL MODULO SE CAMBIAN AQUI, en este bloque.
+   --p principal | --s claro | --a acento | --deep oscuro | --tint fondo suave
+   --m-* es el color de cada modelo dentro de la barra de composicion.
+   ============================================================ */
+:root{
+  --p:#146C7E;
+  --s:#6FB8C6;
+  --a:#E2703A;
+  --deep:#083F4C;
+  --tint:#EBF5F7;
+
+  --m-oaa:#146C7E;
+  --m-paa:#6FB8C6;
+  --m-paar:#083F4C;
+  --m-paf:#E2703A;
+}
+/* ---------- buscador publico ---------- */
+.cob-pub{display:grid;grid-template-columns:1fr 300px;gap:30px;align-items:center;
+  border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh);
+  padding:30px 32px;position:relative;overflow:hidden}
+.cob-pub::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--p)}
+.cob-pub h3{font-size:1.22rem;margin-bottom:9px}
+.cob-pub p{font-size:.97rem;color:var(--body);margin-bottom:18px}
+.cob-pub .btn{font-size:13.5px;padding:9px 16px}
+.cob-mapa{display:grid;place-items:center}
+.cob-mapa svg{width:100%;max-width:280px;height:auto;overflow:visible}
+@media(max-width:860px){.cob-pub{grid-template-columns:1fr;padding:24px}.cob-mapa{display:none}}
+
+/* ---------- filtros y buscador ---------- */
+.cob-tools{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:22px}
+.cob-chips{display:flex;flex-wrap:wrap;gap:7px}
+.cob-chip{border:1px solid var(--line);background:#fff;color:var(--body);border-radius:999px;
+  padding:7px 15px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.18s;white-space:nowrap}
+.cob-chip:hover{border-color:var(--p);color:var(--p)}
+.cob-chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.cob-chip small{opacity:.65;font-weight:600;margin-left:5px}
+.cob-find{flex:1;min-width:250px;display:flex;gap:8px}
+.cob-find input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-family:inherit;
+  font-size:13.5px;color:var(--ink);background:#fff;transition:.18s;min-width:0}
+.cob-find input:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px var(--tint)}
+.cob-find input::placeholder{color:var(--soft)}
+.cob-ayuda{font-size:12.5px;color:var(--soft);margin:-10px 0 24px}
+
+/* ---------- tarjetas de regional ---------- */
+.cob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.cob-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:22px;
+  transition:.25s;display:flex;flex-direction:column}
+.cob-card:hover{border-color:var(--p);box-shadow:var(--sh)}
+.cob-card-top{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.cob-card h3{font-size:1.06rem;flex:1}
+.cob-tot{font-size:1.5rem;font-weight:700;color:var(--p);line-height:1;letter-spacing:-.02em}
+.cob-tot small{font-size:11px;font-weight:700;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;margin-left:5px}
+
+.cob-bar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--line2);margin:14px 0 13px}
+.cob-bar i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+.cob-mods{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.cob-mod{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;
+  font-family:inherit;cursor:pointer;padding:7px 9px;border-radius:7px;transition:.16s}
+.cob-mod:hover{background:var(--tint)}
+.cob-mod .pt{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.cob-mod .ml{font-size:13px;font-weight:700;color:var(--ink);width:52px;flex-shrink:0}
+.cob-mod .md{font-size:12.5px;color:var(--soft);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cob-mod .mn{font-size:13px;font-weight:700;color:var(--body);flex-shrink:0}
+.cob-mod .ab{font-size:14px;color:var(--p);opacity:0;transform:translateX(-4px);transition:.18s;flex-shrink:0}
+.cob-mod:hover .ab{opacity:1;transform:none}
+.cob-mod.off{opacity:.35;cursor:default}
+.cob-mod.off:hover{background:none}
+.cob-mod.off .ab{display:none}
+
+.cob-dep{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line2)}
+.cob-dep span{font-size:11.5px;font-weight:600;color:var(--deep);background:var(--tint);border-radius:5px;padding:4px 9px}
+
+/* ---------- nota discreta ---------- */
+.cob-nota{display:flex;gap:11px;align-items:flex-start;margin-top:20px;padding:14px 16px;
+  border:1px dashed var(--line);border-radius:10px;background:var(--bg2);font-size:13px;color:var(--soft)}
+.cob-nota b{color:var(--body);font-weight:700}
+.cob-nota svg{width:16px;height:16px;stroke:var(--soft);fill:none;stroke-width:1.9;flex-shrink:0;margin-top:1px}
+
+/* ---------- sello de borrador ---------- */
+.cob-sello{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--a);background:#fff;
+  border:1px solid var(--a);border-radius:999px;padding:5px 13px;margin-bottom:16px}
+.cob-sello::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--a)}
+
+/* ---------- variables (grid de criterios) ---------- */
+.cob-vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px}
+.cob-var{border:1px solid var(--line);border-radius:10px;background:#fff;padding:18px 19px;transition:.22s}
+.cob-var:hover{border-color:var(--s);box-shadow:var(--sh)}
+.cob-var h4{font-size:.97rem;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+.cob-var h4 i{width:7px;height:7px;border-radius:50%;background:var(--a);flex-shrink:0;font-style:normal}
+.cob-var p{font-size:.9rem;color:var(--body)}
+
+/* ---------- decisiones (escalera) ---------- */
+.cob-dec{display:flex;flex-direction:column;gap:0;margin-top:30px;
+  border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden;box-shadow:var(--sh)}
+.cob-d{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:17px 22px;border-bottom:1px solid var(--line2);
+  align-items:baseline;transition:.18s}
+.cob-d:last-child{border-bottom:0}
+.cob-d:hover{background:var(--tint)}
+.cob-d b{font-size:.98rem;color:var(--deep);display:flex;align-items:center;gap:10px}
+.cob-d b::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--p);flex-shrink:0}
+.cob-d p{font-size:.93rem;color:var(--body)}
+@media(max-width:700px){.cob-d{grid-template-columns:1fr;gap:6px}}
+
+/* ---------- bloques de cierre ---------- */
+.cob-dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.cob-box{border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;background:var(--bg2)}
+.cob-box h4{font-size:1rem;margin-bottom:8px}
+.cob-box p{font-size:.93rem;color:var(--body)}
+@media(max-width:860px){.cob-dos{grid-template-columns:1fr}}
+
+/* ---------- continuidad ---------- */
+.cob-cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.cob-c{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:22px;position:relative;
+  padding-top:26px;transition:.22s}
+.cob-c:hover{border-color:var(--p);box-shadow:var(--sh)}
+.cob-c .n{position:absolute;top:-1px;left:22px;font-size:11px;font-weight:700;letter-spacing:.1em;
+  color:#fff;background:var(--p);border-radius:0 0 6px 6px;padding:3px 9px}
+.cob-c h4{font-size:.99rem;margin-bottom:7px}
+.cob-c p{font-size:.91rem;color:var(--body)}
