@@ -64,6 +64,7 @@
     <li><a href="#nuevo">Agregar un modelo nuevo</a></li>
     <li><a href="#publicar">Publicar los cambios</a></li>
     <li><a href="#sharepoint">Alojar el sitio en SharePoint</a></li>
+    <li><a href="#cobertura">El módulo de Cobertura territorial</a></li>
     <li><a href="#problemas">Problemas frecuentes</a></li>
   </ol>
 </div></nav>
@@ -427,8 +428,47 @@
   de autenticación: dentro de SharePoint (opción B) o en un servidor interno (opción C).</div>
 </div></section>
 
+<section id="cobertura"><div class="wrap">
+  <h2>10. El módulo de Cobertura territorial</h2>
+  <p>La página <code>cobertura.html</code> funciona igual que las de modelo, pero con archivos propios. Es el módulo 3 del sitio.</p>
+
+  <table>
+    <tr><th>Archivo</th><th>Para qué sirve</th><th>¿Se edita?</th></tr>
+    <tr><td><code>cobertura.html</code></td><td>Estructura de la página. Solo títulos de sección.</td><td>Casi nunca</td></tr>
+    <tr><td><code>contenido-cobertura.js</code></td><td>Todos los textos, las cifras por regional y los enlaces.</td><td><b>Sí, aquí se trabaja</b></td></tr>
+    <tr><td><code>cobertura.css</code></td><td>Estilos propios del módulo y los colores, en el bloque <code>:root</code> del inicio.</td><td>Solo para colores</td></tr>
+    <tr><td><code>pagina-cobertura.js</code></td><td>Motor que arma la página. No contiene texto.</td><td>No</td></tr>
+    <tr><td><code>hero-cobertura.svg</code></td><td>Ilustración del banner.</td><td>Opcional</td></tr>
+  </table>
+
+  <h3>Actualizar las cifras del registro visual</h3>
+  <p>En <code>contenido-cobertura.js</code>, dentro de <code>regionales</code>, cada regional tiene un bloque <code>c</code> con el número de catálogos por modelo y una lista <code>dep</code> con sus departamentos:</p>
+  <pre><code>{ id:"NORTE", l:"Norte",
+  c:{ "OAA":34, "PAA":32, "PAA-R":0, "PAF":48 },
+  dep:["Magdalena","Bolívar","Atlántico","Cesar","Sucre"] },</code></pre>
+  <p>El <code>id</code> debe coincidir exactamente con el nombre de la carpeta en SharePoint sin la palabra <em>REGIONAL</em>. El <code>l</code> es lo que se ve en pantalla. Las barras de composición y los totales se recalculan solos.</p>
+
+  <div class="nota ojo">
+    <b>Las cifras cuentan catálogos, no puntos activos.</b> Si se usan como inventario de la red van a estar mal: un punto sin catálogo no aparece y un catálogo viejo sigue contando. La página lo advierte y conviene no quitar esa advertencia.
+  </div>
+
+  <h3>Si el repositorio de catálogos se mueve</h3>
+  <p>Los enlaces a SharePoint no están escritos uno por uno: se arman solos a partir de tres datos que están juntos en <code>contenido-cobertura.js</code>, dentro de <code>registro</code>:</p>
+  <pre><code>sitio:       "https://nuevaeps.sharepoint.com/sites/..."
+biblioteca:  "/sites/.../Documentos compartidos"
+carpeta:     "/sites/.../REGISTRO FOTOGRÁFICO CANAL PRESENCIAL"</code></pre>
+  <p>Cambiando esas tres líneas se reubican los 32 enlaces y la búsqueda. No hay que tocar nada más.</p>
+
+  <h3>Agregar un modelo al registro</h3>
+  <p>Se añade una línea en <code>modelos</code> y una entrada en el bloque <code>c</code> de cada regional. Además hay que crear el color en <code>cobertura.css</code> con el nombre <code>--m-</code> seguido de la sigla en minúscula y sin guiones (por ejemplo <code>--m-pod</code>).</p>
+
+  <div class="nota">
+    <b>Quién ve los catálogos.</b> Los PDF viven en otro sitio de SharePoint, con sus propios permisos. Quien no tenga acceso a ese sitio verá la página completa pero, al abrir una carpeta, le aparecerá la pantalla de solicitud de acceso. Eso se resuelve dando permiso de lectura en el sitio donde están los archivos, no en esta página.
+  </div>
+</div></section>
+
 <section id="problemas"><div class="wrap">
-  <h2>10. Problemas frecuentes</h2>
+  <h2>11. Problemas frecuentes</h2>
   <table>
     <tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
     <tr><td>La página queda en blanco</td><td>Error de sintaxis en <code>contenido-modelos.js</code>: falta una coma, una comilla o una llave.</td><td>Abrir la página, pulsar <kbd>F12</kbd> y mirar la pestaña <em>Console</em>: indica la línea del error.</td></tr>
