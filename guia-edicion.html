@@ -99,11 +99,13 @@
     <tr><td><code>simulacion.css</code></td><td>Diseño de los controles, indicadores y contadores del simulador.</td></tr>
   </table>
 
-  <div class="nota"><strong>Dos páginas por modelo.</strong> La descripción del modelo y el
-  simulador viven separados: <code>oaa.html</code> explica el modelo para cualquier lector, y
-  <code>sim-oaa.html</code> contiene el simulador, que es una herramienta técnica. La página de
-  modelo enlaza al simulador con un bloque al final; el simulador enlaza de vuelta. Así quien solo
-  quiere conocer el modelo no se topa con controles y métricas.</div>
+  <div class="nota"><strong>Dos páginas por modelo, deliberadamente desconectadas.</strong>
+  <code>oaa.html</code> explica el modelo para cualquier lector; <code>sim-oaa.html</code> contiene
+  el simulador, que es una herramienta técnica. <strong>La página de modelo no enlaza al
+  simulador</strong>, y es intencional: el único acceso es el botón "Ver simulación" del portal,
+  cuya visibilidad se controla por audiencia. Si se agregara un enlace en la página de modelo,
+  cualquiera que llegue al modelo llegaría también al simulador y ese control se perdería.
+  El simulador sí enlaza de vuelta al modelo, que es público.</div>
 
   <h3>Contenido — aquí se edita el texto</h3>
   <table>
@@ -347,11 +349,11 @@
   <p>Los navegadores guardan en caché los archivos <code>.js</code> y <code>.css</code>. Si se
   reemplaza uno de ellos, quien ya visitó la página puede seguir viendo la versión anterior
   durante horas. Para evitarlo, cada página los llama con un número de versión al final:</p>
-<pre><code>&lt;link rel="stylesheet" href="estilos.css?v=4"&gt;
-&lt;script src="contenido-modelos.js?v=4"&gt;&lt;/script&gt;
-&lt;script src="simulacion.js?v=4"&gt;&lt;/script&gt;</code></pre>
+<pre><code>&lt;link rel="stylesheet" href="estilos.css?v=5"&gt;
+&lt;script src="contenido-modelos.js?v=5"&gt;&lt;/script&gt;
+&lt;script src="simulacion.js?v=5"&gt;&lt;/script&gt;</code></pre>
   <p>Después de modificar un <code>.js</code> o un <code>.css</code>, hay que <strong>subir ese número
-  en las páginas que lo usan</strong> (de <code>?v=4</code> a <code>?v=4</code>) y volver a subir también
+  en las páginas que lo usan</strong> (de <code>?v=5</code> a <code>?v=5</code>) y volver a subir también
   esas páginas. Así todos los navegadores descargan la versión nueva. Si solo se editan textos de
   <code>contenido-modelos.js</code>, basta con cambiar el número en esa línea.</p>
 </div></section>

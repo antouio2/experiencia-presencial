@@ -148,36 +148,3 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-con
 footer .fl{font-size:13px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* ============================================================
-   Bloque de enlace al simulador (páginas de modelo)
-   ============================================================ */
-.cta{
-  display:flex; align-items:center; gap:18px;
-  padding:20px 22px; text-decoration:none;
-  background:#fff; border:1px solid #e3e9f0; border-radius:16px;
-  box-shadow:0 1px 2px rgba(16,40,70,.04), 0 8px 24px rgba(16,40,70,.05);
-  transition:border-color .16s, transform .16s, box-shadow .16s;
-}
-.cta:hover{
-  border-color:var(--p); transform:translateY(-2px);
-  box-shadow:0 2px 4px rgba(16,40,70,.05), 0 14px 32px rgba(16,40,70,.09);
-}
-.cta-ic{
-  flex:0 0 auto; width:52px; height:52px; border-radius:13px;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--tint); color:var(--p);
-}
-.cta-ic svg{ width:26px; height:26px; }
-.cta-tx{ flex:1 1 auto; }
-.cta-tx b{ display:block; font-size:17px; color:var(--deep); margin-bottom:3px; }
-.cta-tx p{ margin:0; font-size:14.5px; color:#5b7187; line-height:1.5; }
-.cta-go{
-  flex:0 0 auto; align-self:center;
-  font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  color:#fff; background:var(--p); padding:11px 16px; border-radius:9px;
-  white-space:nowrap;
-}
-@media (max-width:640px){
-  .cta{ flex-wrap:wrap; gap:14px; }
-  .cta-go{ width:100%; text-align:center; }
-}
