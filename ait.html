@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencia Presencial · Nueva EPS</title>
 <link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="simulacion.css">
 </head>
 <body>
 <div id="bar"></div>
@@ -41,6 +42,7 @@
 <nav class="subnav"><div class="wrap">
   <a href="#que-hacemos" class="on">Qué hacemos</a>
   <a href="#detalle">Cómo fluye</a>
+  <a href="#simulacion">Simulación</a>
   <a href="#paso-a-paso">Características</a>
   <a href="#relacionados">Otros modelos</a>
 </div></nav>
@@ -67,7 +69,16 @@
     </div>
   </div></section>
 
-  <section class="blk" id="paso-a-paso"><div class="wrap">
+  <section class="blk" id="simulacion"><div class="wrap">
+    <div class="head rv">
+      <div class="eyebrow">Simulación</div>
+      <h2>La ruta del asesor</h2>
+      <p>El asesor sale de su base y recorre los municipios del territorio. En cada parada atiende a quienes lo esperan y continúa la ruta.</p>
+    </div>
+    <div class="rv" id="sim"></div>
+  </div></section>
+
+  <section class="blk alt" id="paso-a-paso"><div class="wrap">
     <div class="head rv">
       <div class="eyebrow">Características</div>
       <h2 id="pasos-t"></h2>
@@ -76,7 +87,7 @@
     <div class="pasos rv" id="pasos"></div>
   </div></section>
 
-  <section class="blk alt" id="relacionados"><div class="wrap">
+  <section class="blk" id="relacionados"><div class="wrap">
     <div class="head rv">
       <div class="eyebrow">Cómo se conecta</div>
       <h2>Los modelos de atención</h2>
@@ -94,5 +105,6 @@
 <script>window.CLAVE="ait";</script>
 <script src="contenido-modelos.js"></script>
 <script src="pagina-modelos.js"></script>
+<script src="simulacion.js"></script>
 </body>
 </html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de edición · Experiencia Presencial</title>
+<style>
+  :root{
+    --p:#1B4F7E; --s:#5d93c4; --a:#E8792B; --deep:#0E3F60; --tint:#EEF4FA;
+    --tx:#26384a; --mut:#6c8097; --bd:#dde6ef;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--tx); background:#fff;
+    font:16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:0 24px}
+  header{background:var(--deep); color:#fff; padding:40px 0 34px}
+  header .et{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#9fc2dc; font-weight:700}
+  header h1{margin:8px 0 10px; font-size:32px; line-height:1.2}
+  header p{margin:0; color:#cfe1ef; max-width:640px}
+  nav.toc{background:var(--tint); border-bottom:1px solid var(--bd); padding:16px 0}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:30px; font-size:14.5px}
+  nav.toc a{color:var(--p); text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  section{padding:38px 0 6px; border-bottom:1px solid #eef2f7}
+  section:last-of-type{border-bottom:0}
+  h2{font-size:23px; margin:0 0 6px; color:var(--deep); scroll-margin-top:16px}
+  h3{font-size:16.5px; margin:26px 0 6px; color:var(--p)}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0; padding-left:22px}
+  li{margin:5px 0}
+  code{background:#f2f6fa; border:1px solid #e3ebf3; border-radius:4px; padding:1px 5px; font-size:13.5px; font-family:Consolas,Menlo,monospace}
+  pre{background:#0f2b42; color:#dceaf6; padding:16px 18px; border-radius:10px; overflow:auto; font-size:13.5px; line-height:1.55}
+  pre code{background:none; border:0; padding:0; color:inherit}
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:14.5px}
+  th,td{border:1px solid var(--bd); padding:9px 11px; text-align:left; vertical-align:top}
+  th{background:var(--tint); color:var(--deep)}
+  .nota{background:var(--tint); border-left:4px solid var(--s); padding:13px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14.5px}
+  .ojo{background:#fff6ec; border-left:4px solid var(--a)}
+  .pedido{background:#fff; border:1px solid var(--bd); border-radius:10px; padding:18px 20px; margin:16px 0}
+  .pedido h4{margin:0 0 10px; font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut)}
+  footer{padding:30px 0 50px; color:var(--mut); font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="et">Dirección de Experiencia Presencial · Nueva EPS</div>
+    <h1>Guía de edición y mantenimiento</h1>
+    <p>Cómo modificar, publicar y alojar las páginas de subprocesos y modelos de atención sin depender de quien las construyó.</p>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <ol>
+    <li><a href="#que-es">Qué es este sitio</a></li>
+    <li><a href="#archivos">Qué archivo es cada cosa</a></li>
+    <li><a href="#textos">Cambiar textos</a></li>
+    <li><a href="#colores">Cambiar colores</a></li>
+    <li><a href="#banner">Cambiar la ilustración del banner</a></li>
+    <li><a href="#simulacion">Ajustar la simulación</a></li>
+    <li><a href="#nuevo">Agregar un modelo nuevo</a></li>
+    <li><a href="#publicar">Publicar los cambios</a></li>
+    <li><a href="#sharepoint">Alojar el sitio en SharePoint</a></li>
+    <li><a href="#problemas">Problemas frecuentes</a></li>
+  </ol>
+</div></nav>
+
+<main>
+
+<section id="que-es"><div class="wrap">
+  <h2>1. Qué es este sitio</h2>
+  <p>Son páginas web estáticas: archivos HTML, CSS y JavaScript planos. No hay base de datos,
+  ni servidor de aplicaciones, ni compilación, ni librerías externas. Se abren con doble clic
+  y se editan con cualquier editor de texto (incluido el Bloc de notas, aunque es más cómodo
+  usar Visual Studio Code, que es gratuito).</p>
+  <p>Esa decisión es deliberada: significa que el sitio se puede mover a cualquier servidor,
+  copiar a una carpeta o entregar a otro proveedor sin ataduras, y que seguirá funcionando
+  dentro de varios años sin mantenimiento técnico.</p>
+  <p>Hay dos familias de páginas que comparten el mismo diseño pero tienen motores separados:
+  los <strong>subprocesos</strong> (Arquitectura y Territorio, Control y Estabilidad,
+  Gestión Operativa, Información y Analítica) y los <strong>modelos de atención</strong>
+  (OAA, PAF, PAA y PAA-R, POD, A-IT, AB-T).</p>
+</div></section>
+
+<section id="archivos"><div class="wrap">
+  <h2>2. Qué archivo es cada cosa</h2>
+
+  <h3>Motor — normalmente no se toca</h3>
+  <table>
+    <tr><th>Archivo</th><th>Qué hace</th></tr>
+    <tr><td><code>estilos.css</code></td><td>Diseño de todas las páginas: tipografía, colores base, tarjetas, espaciados.</td></tr>
+    <tr><td><code>pagina.js</code></td><td>Arma las páginas de subproceso a partir de <code>contenido.js</code>.</td></tr>
+    <tr><td><code>pagina-modelos.js</code></td><td>Arma las páginas de modelo a partir de <code>contenido-modelos.js</code>.</td></tr>
+    <tr><td><code>simulacion.js</code></td><td>Dibuja y anima las simulaciones. Tiene un bloque de parámetros editable al inicio.</td></tr>
+    <tr><td><code>simulacion.css</code></td><td>Diseño de los controles y contadores de la simulación.</td></tr>
+  </table>
+
+  <h3>Contenido — aquí se edita el texto</h3>
+  <table>
+    <tr><th>Archivo</th><th>Qué contiene</th></tr>
+    <tr><td><code>contenido.js</code></td><td>Todos los textos y colores de los 4 subprocesos.</td></tr>
+    <tr><td><code>contenido-modelos.js</code></td><td>Todos los textos y colores de los 6 modelos de atención.</td></tr>
+  </table>
+
+  <h3>Páginas e imágenes</h3>
+  <table>
+    <tr><th>Archivo</th><th>Qué es</th></tr>
+    <tr><td><code>oaa.html</code>, <code>paf.html</code>, <code>paa.html</code>,<br><code>pod.html</code>, <code>ait.html</code>, <code>abt.html</code></td><td>Una por modelo. Son plantillas casi vacías: solo declaran cuál modelo mostrar y cargan el motor.</td></tr>
+    <tr><td><code>index.html</code>, <code>control.html</code>, <code>arquitectura.html</code>, <code>operativa.html</code>, <code>informacion.html</code></td><td>Una por subproceso.</td></tr>
+    <tr><td><code>hero-*.svg</code></td><td>Ilustración del banner de cada modelo. Son vectores: se ven nítidos en cualquier pantalla y pesan muy poco.</td></tr>
+    <tr><td><code>img-*.jpg</code></td><td>Fotografía del banner de cada subproceso.</td></tr>
+  </table>
+
+  <div class="nota">Cada página de modelo tiene una sola línea que la identifica:
+  <code>window.CLAVE="oaa";</code>. Esa clave es la que el motor busca dentro de
+  <code>contenido-modelos.js</code>. Si se cambia la clave, cambia todo el contenido de la página.</div>
+</div></section>
+
+<section id="textos"><div class="wrap">
+  <h2>3. Cambiar textos</h2>
+  <p>Abrir <code>contenido-modelos.js</code> y buscar el bloque del modelo. Cada bloque tiene esta forma:</p>
+<pre><code>"oaa": {
+  nombre:  "Oficina de Atención al Afiliado (OAA)",
+  resumen: "Oficina física con capacidad resolutiva en ciudades grandes.",
+  entrada: "Espacio físico destinado a brindar orientación...",
+  ficha:   ["Tradicional", "Ciudades grandes", "Más de 10.000 afiliados"],
+
+  frentes: [
+    { t: "Orientación y gestión directa", icono: "edificio",
+      d: "Orienta a los afiliados en sus trámites..." }
+  ],
+
+  pasosTitulo: "Características particulares",
+  pasosIntro:  "Así está dispuesta la oficina...",
+  pasos: [
+    { t: "Atención presencial", d: "Atención presencial al afiliado." }
+  ],
+
+  detalleTitulo: "Cómo fluye la atención",
+  detalleIntro:  "De la llegada del afiliado a la resolución...",
+  grafico: "ciclo",
+  items: [
+    { t: "Recepción y orientación", d: "El afiliado llega a la oficina..." }
+  ]
+}</code></pre>
+
+  <table>
+    <tr><th>Campo</th><th>Dónde aparece</th></tr>
+    <tr><td><code>nombre</code></td><td>Título grande del banner y nombre en las tarjetas de otros modelos.</td></tr>
+    <tr><td><code>resumen</code></td><td>Frase corta en la tarjeta "Otros modelos".</td></tr>
+    <tr><td><code>entrada</code></td><td>Párrafo de presentación bajo el título.</td></tr>
+    <tr><td><code>ficha</code></td><td>Las tres etiquetas pequeñas del banner.</td></tr>
+    <tr><td><code>frentes</code></td><td>Tarjetas desplegables de "Frentes de trabajo".</td></tr>
+    <tr><td><code>pasos</code></td><td>Grilla numerada de "Características particulares".</td></tr>
+    <tr><td><code>items</code></td><td>Etapas del panel interactivo "Cómo fluye la atención".</td></tr>
+  </table>
+
+  <h3>Reglas al editar</h3>
+  <ul>
+    <li>No borrar las comillas ni las comas que separan los elementos.</li>
+    <li>Si el texto lleva comillas dobles por dentro, usar comillas simples o escribirlas como <code>\"</code>.</li>
+    <li>Se pueden agregar o quitar elementos de las listas: la página se adapta sola.</li>
+    <li>Guardar el archivo con codificación <strong>UTF-8</strong> para que las tildes y la ñ se vean bien.</li>
+  </ul>
+
+  <p>Iconos disponibles en <code>frentes</code>: <code>plano</code>, <code>pin</code>, <code>ciclo</code>,
+  <code>escudo</code>, <code>edificio</code>, <code>pantalla</code>, <code>personas</code>,
+  <code>chip</code>, <code>grafica</code>.</p>
+</div></section>
+
+<section id="colores"><div class="wrap">
+  <h2>4. Cambiar colores</h2>
+  <p>Al final de <code>contenido-modelos.js</code> está la paleta. Cada modelo tiene cinco colores:</p>
+<pre><code>window.COLORES = {
+  oaa: { p:"#1D6FA6", s:"#6FB4DD", a:"#E8792B", deep:"#0E3F60", tint:"#EEF6FC" }
+};</code></pre>
+  <table>
+    <tr><th>Clave</th><th>Para qué se usa</th></tr>
+    <tr><td><code>p</code></td><td>Color principal: botones, barras, títulos de sección.</td></tr>
+    <tr><td><code>s</code></td><td>Color claro: fondos suaves, detalles.</td></tr>
+    <tr><td><code>a</code></td><td>Acento: resalta el estado activo y la atención en curso.</td></tr>
+    <tr><td><code>deep</code></td><td>Azul oscuro de titulares y tablero.</td></tr>
+    <tr><td><code>tint</code></td><td>Fondo muy claro de las franjas alternas.</td></tr>
+  </table>
+  <div class="nota">La simulación toma estos mismos colores automáticamente, así que al cambiar
+  la paleta de un modelo cambia también su escena.</div>
+</div></section>
+
+<section id="banner"><div class="wrap">
+  <h2>5. Cambiar la ilustración del banner</h2>
+  <p>Cada modelo usa el archivo <code>hero-&lt;clave&gt;.svg</code> (por ejemplo <code>hero-oaa.svg</code>).
+  Hay tres formas de cambiarlo, de la más simple a la más técnica:</p>
+  <ol>
+    <li><strong>Reemplazar el archivo</strong> por otro SVG con el mismo nombre. Conviene que tenga
+    proporción aproximada 16:9 y que lo importante quede en la mitad derecha, porque el borde
+    izquierdo se difumina sobre el texto.</li>
+    <li><strong>Usar una fotografía</strong>: subir la imagen como <code>img-&lt;clave&gt;.jpg</code> y cambiar
+    en <code>pagina-modelos.js</code> la línea que arma el fondo del banner, reemplazando
+    <code>'hero-' + CLAVE + '.svg'</code> por <code>'img-' + CLAVE + '.jpg'</code>.</li>
+    <li><strong>Editar el vector</strong>: los SVG son texto plano, se pueden abrir en un editor y
+    cambiar colores o formas, o abrirlos en una herramienta de diseño vectorial.</li>
+  </ol>
+</div></section>
+
+<section id="simulacion"><div class="wrap">
+  <h2>6. Ajustar la simulación</h2>
+  <p>El simulador no solo ilustra el flujo: permite probar escenarios de dimensionamiento.
+  Quien consulta la página mueve los controles —demanda, puestos, duración de la atención,
+  frecuencia de visita— y ve cómo cambian la espera, la utilización y la cobertura.</p>
+
+  <p>Al inicio de <code>simulacion.js</code> hay un bloque llamado <code>ESCENARIOS</code>.
+  Cada modelo declara allí sus controles: rango, salto y valor inicial. Es el único lugar
+  que hay que tocar.</p>
+<pre><code>oaa: {
+  modo: 'oficina',
+  minPorSegundo: 1,        // 1 segundo real = 1 minuto simulado
+  controles: [
+    { id:'demanda',  l:'Afiliados que llegan',    min:4, max:40, paso:1, v:14, u:' /hora' },
+    { id:'puestos',  l:'Puestos de atención',     min:1, max:6,  paso:1, v:3,  u:'' },
+    { id:'duracion', l:'Duración de la atención', min:3, max:30, paso:1, v:9,  u:' min' },
+    { id:'sillas',   l:'Sillas en sala',          min:2, max:20, paso:1, v:10, u:'' }
+  ],
+  kiosko: true,            // muestra el sistema de gestión de filas
+  terceros: false          // dibuja el edificio de un tercero alrededor
+}</code></pre>
+
+  <p>En cada control: <code>id</code> es el nombre interno que usa el motor (no cambiarlo),
+  <code>l</code> es la etiqueta visible, <code>min</code> y <code>max</code> el rango,
+  <code>paso</code> el salto y <code>v</code> el valor con el que abre la página.
+  <code>u</code> es la unidad que se muestra junto al número.</p>
+
+  <h3>Qué indicadores devuelve</h3>
+  <table>
+    <tr><th>Indicador</th><th>Cómo se calcula</th></tr>
+    <tr><td>Espera promedio y máxima</td><td>Minutos simulados entre que el afiliado queda en sala y es llamado.</td></tr>
+    <tr><td>Utilización de puestos</td><td>Porcentaje del tiempo en que los puestos estuvieron ocupados.</td></tr>
+    <tr><td>Capacidad por jornada 8 h</td><td>Proyección del ritmo observado a una jornada completa.</td></tr>
+    <tr><td>Cobertura (A-IT)</td><td>Atendidos sobre el total de afiliados que llegaron durante la simulación.</td></tr>
+  </table>
+
+  <p>La franja de color bajo los indicadores es una <strong>lectura automática</strong>: compara la
+  demanda contra la capacidad y advierte si la operación es estable, está al límite o se satura.
+  El umbral se calcula como demanda × duración ÷ puestos.</p>
+
+  <h3>Los tres tipos de escena</h3>
+  <table>
+    <tr><th>Modo</th><th>Modelos</th><th>Qué representa</th></tr>
+    <tr><td><code>oficina</code></td><td>OAA, PAF, PAA, POD</td><td>El afiliado llega al punto, espera y es atendido.</td></tr>
+    <tr><td><code>ruta</code></td><td>A-IT</td><td>El asesor recorre municipios y atiende en cada parada.</td></tr>
+    <tr><td><code>remoto</code></td><td>AB-T</td><td>Gestión por canal digital con acompañamiento presencial.</td></tr>
+  </table>
+
+  <h3>Ejemplos de ajuste</h3>
+  <ul>
+    <li>Permitir más puestos en la OAA: subir el <code>max</code> del control <code>puestos</code>.</li>
+    <li>Abrir la página con más afluencia: subir la <code>v</code> del control <code>demanda</code>.</li>
+    <li>Cambiar la unidad de tiempo de la escena: ajustar <code>minPorSegundo</code>.</li>
+    <li>Municipios del A-IT: editar la lista <code>puntos</code> (coordenadas en el mapa) y el
+    <code>max</code> del control <code>municipios</code>.</li>
+  </ul>
+
+  <div class="nota ojo"><strong>Importante.</strong> El simulador es un modelo teórico: los
+  resultados dependen únicamente de los parámetros que se ingresen, no de mediciones de la
+  operación. Sirve para comparar escenarios entre sí —¿qué pasa con un puesto más?, ¿y si la
+  atención dura tres minutos menos?—, no para afirmar cuánto se espera hoy en una oficina
+  concreta. Por eso cada escena lleva esa advertencia al pie. Si más adelante se alimenta con
+  tiempos reales medidos, conviene cambiar esa nota para indicar de dónde salen los datos.</div>
+</div></section>
+
+<section id="nuevo"><div class="wrap">
+  <h2>7. Agregar un modelo nuevo</h2>
+  <ol>
+    <li><strong>Contenido:</strong> copiar un bloque completo dentro de <code>contenido-modelos.js</code>,
+    pegarlo al final y cambiarle la clave (por ejemplo <code>"nuevo"</code>) y todos los textos.</li>
+    <li><strong>Orden:</strong> agregar esa clave a la lista <code>window.ORDEN</code> del mismo archivo,
+    en la posición donde deba aparecer.</li>
+    <li><strong>Color:</strong> agregar su entrada en <code>window.COLORES</code>.</li>
+    <li><strong>Página:</strong> duplicar un archivo como <code>oaa.html</code>, renombrarlo a
+    <code>nuevo.html</code> y cambiar adentro la línea <code>window.CLAVE="oaa";</code> por
+    <code>window.CLAVE="nuevo";</code>.</li>
+    <li><strong>Banner:</strong> agregar <code>hero-nuevo.svg</code>.</li>
+    <li><strong>Simulación</strong> (opcional): agregar su bloque en <code>ESCENARIOS</code> dentro de
+    <code>simulacion.js</code>, reutilizando uno de los tres modos.</li>
+  </ol>
+  <p>Las tarjetas de "Otros modelos" de todas las páginas se actualizan solas, porque se construyen
+  a partir de <code>window.ORDEN</code>.</p>
+</div></section>
+
+<section id="publicar"><div class="wrap">
+  <h2>8. Publicar los cambios</h2>
+  <p>Mientras el sitio se sirva desde el repositorio actual:</p>
+  <ol>
+    <li>Editar y guardar el archivo en el computador.</li>
+    <li>Entrar al repositorio y usar <strong>Add file → Upload files</strong>.</li>
+    <li>Arrastrar el archivo modificado. Si tiene el mismo nombre, reemplaza al anterior.</li>
+    <li>Escribir una descripción corta del cambio y pulsar <strong>Commit changes</strong>.</li>
+    <li>Esperar uno o dos minutos y recargar la página con <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</li>
+  </ol>
+  <div class="nota">El historial guarda todas las versiones. Si un cambio sale mal, se puede volver
+  a la versión anterior desde la pestaña <strong>History</strong> del archivo.</div>
+</div></section>
+
+<section id="sharepoint"><div class="wrap">
+  <h2>9. Alojar el sitio en SharePoint</h2>
+  <p>SharePoint Online bloquea por defecto la ejecución de HTML y JavaScript propios. Por eso no
+  basta con subir los archivos a una biblioteca: hay que escoger una de estas tres rutas, cada una
+  con un requisito distinto para TI.</p>
+
+  <h3>Opción A — Mantener el sitio externo e insertarlo en una página de SharePoint <em>(la más estable)</em></h3>
+  <p>Los archivos se quedan donde están y en SharePoint se agrega un elemento web
+  <strong>Insertar</strong> que muestra la página dentro de un marco.</p>
+  <ul>
+    <li><strong>Lo que hay que pedir a TI:</strong> autorizar el dominio donde está alojado el sitio
+    en <em>Configuración del sitio → Seguridad de campos HTML</em> del sitio de SharePoint.</li>
+    <li><strong>Ventaja:</strong> no requiere habilitar scripts personalizados y no se revierte sola.</li>
+    <li><strong>Desventaja:</strong> el contenido sigue viviendo fuera de SharePoint.</li>
+  </ul>
+
+  <h3>Opción B — Subir los archivos a una biblioteca del sitio</h3>
+  <p>Se crea una carpeta (por ejemplo <code>SiteAssets/modelos</code>) y se suben todos los archivos
+  conservando los nombres, porque se referencian entre sí.</p>
+  <ul>
+    <li><strong>Lo que hay que pedir a TI:</strong> habilitar <em>scripts personalizados</em> en ese sitio.
+    Es la propiedad <code>DenyAddAndCustomizePages</code> (antes llamada <em>NoScriptSite</em>), que se
+    cambia desde el Centro de administración de SharePoint, en la configuración del sitio, o con
+    PowerShell: <code>Set-SPOSite -Identity &lt;url&gt; -DenyAddAndCustomizePages 0</code>.</li>
+    <li>El cambio puede tardar hasta <strong>24 horas</strong> en aplicarse.</li>
+    <li><strong>Advertencia importante:</strong> Microsoft trata esta habilitación como temporal y puede
+    revertirla automáticamente. Si eso ocurre, las páginas dejarían de funcionar hasta volver a
+    habilitarla. Conviene preguntarle a TI si en el tenant existe una excepción permanente para el sitio.</li>
+    <li>En algunos tenants los archivos <code>.html</code> se descargan en lugar de abrirse; en ese caso
+    se renombran a <code>.aspx</code> conservando el contenido.</li>
+  </ul>
+
+  <h3>Opción C — Publicarlo en un servidor web interno</h3>
+  <p>Copiar la carpeta completa a un servidor web de la organización y enlazarla desde SharePoint.</p>
+  <ul>
+    <li><strong>Lo que hay que pedir a TI:</strong> un espacio en el servidor web interno y una URL.</li>
+    <li><strong>Ventaja:</strong> control total, sin restricciones de SharePoint, y el contenido queda
+    dentro de la infraestructura de la organización.</li>
+  </ul>
+
+  <div class="pedido">
+    <h4>Texto listo para la solicitud a TI</h4>
+    <p>«La Dirección de Experiencia Presencial mantiene un conjunto de páginas informativas estáticas
+    (HTML, CSS y JavaScript, sin bases de datos ni componentes de servidor) que documentan los
+    subprocesos y los modelos de atención del canal presencial, y que se consultan desde el portal de
+    Gestión del Conocimiento.</p>
+    <p>Solicitamos la opción que la organización considere más adecuada:</p>
+    <p><strong>(A)</strong> autorizar el dominio de alojamiento en la Seguridad de campos HTML del sitio,
+    para insertarlas mediante el elemento web Insertar; <strong>(B)</strong> habilitar scripts
+    personalizados en el sitio (<code>DenyAddAndCustomizePages = 0</code>) para alojar los archivos en una
+    biblioteca, indicándonos si la habilitación puede mantenerse de forma permanente; o
+    <strong>(C)</strong> asignarnos espacio en un servidor web interno con una URL propia.</p>
+    <p>Los archivos no requieren permisos de escritura, no consumen servicios externos y no procesan
+    datos de afiliados.»</p>
+  </div>
+
+  <div class="nota">Los requisitos técnicos de SharePoint cambian con el tiempo. Antes de tramitar la
+  solicitud conviene confirmar con TI el estado actual de la configuración del tenant.</div>
+</div></section>
+
+<section id="problemas"><div class="wrap">
+  <h2>10. Problemas frecuentes</h2>
+  <table>
+    <tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
+    <tr><td>La página queda en blanco</td><td>Error de sintaxis en <code>contenido-modelos.js</code>: falta una coma, una comilla o una llave.</td><td>Abrir la página, pulsar <kbd>F12</kbd> y mirar la pestaña <em>Console</em>: indica la línea del error.</td></tr>
+    <tr><td>Se ven símbolos raros en vez de tildes</td><td>El archivo se guardó en otra codificación.</td><td>Volver a guardarlo como UTF-8.</td></tr>
+    <tr><td>El banner no aparece</td><td>El nombre del archivo no coincide con la clave de la página.</td><td>Verificar que exista <code>hero-&lt;clave&gt;.svg</code> escrito en minúsculas.</td></tr>
+    <tr><td>Los cambios no se ven</td><td>El navegador guardó la versión anterior.</td><td>Recargar con <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</td></tr>
+    <tr><td>La simulación no se mueve</td><td>Está fuera de la pantalla o el equipo tiene activada la reducción de movimiento.</td><td>Se inicia al entrar en pantalla; también se puede pulsar <em>Iniciar simulación</em>.</td></tr>
+    <tr><td>Una tarjeta de "Otros modelos" lleva a una página inexistente</td><td>La clave está en <code>window.ORDEN</code> pero falta el archivo HTML.</td><td>Crear el archivo o quitar la clave de la lista.</td></tr>
+  </table>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  Dirección de Experiencia Presencial · Nueva EPS · Gestión del Conocimiento
+</div></footer>
+
+</body>
+</html>
