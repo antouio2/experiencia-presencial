@@ -179,13 +179,30 @@
       return esc5[Math.min(esc5.length - 1, Math.floor(Math.pow(r, 0.55) * esc5.length))];
     }
 
-    var paths = Object.keys(M.dep).map(function (d) {
+    var nIsla = M.isla ? M.isla.n : null;
+    var paths = Object.keys(M.dep).filter(function (d) { return d !== nIsla; }).map(function (d) {
       var v = valores[d] || 0;
       return '<path class="dp" data-d="' + esc(d) + '" data-v="' + v + '" d="' + M.dep[d] + '" fill="' + tono(v) +
              '" stroke="#fff" stroke-width="1.1"/>';
     }).join("");
 
-    cont.innerHTML = '<svg viewBox="0 0 ' + M.w + ' ' + M.h + '" role="img" aria-label="Mapa de Colombia">' + paths + "</svg>";
+    /* el archipiélago va en un recuadro aparte: está tan al noroeste
+       que, dibujado en su sitio, descuadra todo el mapa */
+    var vb = M.vb || [0, 0, M.w, M.h], inset = "";
+    if (M.isla && M.dep[nIsla]) {
+      var c = M.isla.caja, iw = c[2] - c[0], ih = c[3] - c[1];
+      var lado = vb[3] * 0.12, k = Math.min(lado / Math.max(iw, 1), lado / Math.max(ih, 1)) * 0.62;
+      var bx = vb[0] + vb[2] * 0.015, by = vb[1] + vb[3] * 0.015;
+      var v = valores[nIsla] || 0;
+      inset = '<g><rect x="' + bx + '" y="' + by + '" width="' + lado + '" height="' + lado +
+        '" rx="5" fill="#fff" stroke="#dde5f0" stroke-width="1.4"/>' +
+        '<g transform="translate(' + (bx + lado / 2 - (c[0] + iw / 2) * k) + "," + (by + lado / 2 - (c[1] + ih / 2) * k) +
+        ") scale(" + k.toFixed(3) + ')"><path class="dp" data-d="' + esc(nIsla) + '" data-v="' + v +
+        '" d="' + M.dep[nIsla] + '" fill="' + tono(v) + '" stroke="#fff" stroke-width="' + (1.1 / k).toFixed(1) + '"/></g>' +
+        '<text x="' + (bx + lado / 2) + '" y="' + (by + lado + 13) + '" class="isl">San Andrés</text></g>';
+    }
+
+    cont.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Mapa de Colombia">' + paths + inset + "</svg>";
 
     /* leyenda graduada */
     var ley = esc5.map(function (c, i) {
@@ -309,7 +326,7 @@
     cont.innerHTML = '<svg viewBox="0 0 200 118" class="med">' +
       '<path d="M' + ini[0] + " " + ini[1] + "A" + R + " " + R + " 0 0 1 " + pt(100)[0] + " " + pt(100)[1] +
       '" fill="none" stroke="#E7ECF4" stroke-width="20" stroke-linecap="round"/>' +
-      '<path d="M' + ini[0] + " " + ini[1] + "A" + R + " " + R + " 0 " + (v > 50 ? 1 : 0) + " 1 " + fin[0].toFixed(1) + " " + fin[1].toFixed(1) +
+      '<path d="M' + ini[0] + " " + ini[1] + "A" + R + " " + R + " 0 0 1 " + fin[0].toFixed(1) + " " + fin[1].toFixed(1) +
       '" fill="none" stroke="' + tono + '" stroke-width="20" stroke-linecap="round"/>' +
       '<text x="100" y="88" class="mv">' + Math.round(v) + "%</text></svg>" +
       '<p class="mn">' + esc(texto) + "</p>";
