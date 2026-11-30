@@ -247,33 +247,111 @@
   }
 
   /* ===================== COLOR DE CADA PESTAÑA ===================== */
-  var TONOTAB = ["#3B4C9E", "#2E8B8B", "#6B8E23", "#8E5BA6", "#C77D2E", "#2F6FA8"];
+  var TONOTAB = [
+    { c: "#3B4C9E", t: "#F1F3FC" }, { c: "#2E8B8B", t: "#EDF7F7" }, { c: "#6B8E23", t: "#F4F7EC" },
+    { c: "#8E5BA6", t: "#F7F1FA" }, { c: "#C77D2E", t: "#FCF4EA" }, { c: "#2F6FA8", t: "#EFF5FB" }
+  ];
+  var PALETA = ["#3B4C9E", "#2E8B8B", "#6B8E23", "#C77D2E", "#8E5BA6", "#B04A6E", "#5F75C4", "#7E8CA0"];
 
-  /* ===================== PICTOGRAMAS ===================== */
-  var FIG = {
-    persona: '<path d="M8 4.6a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2Zm0 6.2c3 0 5.2 1.7 5.2 4.1V18H2.8v-3.1c0-2.4 2.2-4.1 5.2-4.1Z"/>',
-    casa:    '<path d="M8 2.2 1.6 7.4V18h4.6v-5.1h3.6V18h4.6V7.4L8 2.2Z"/>',
-    cara:    '<path d="M8 1.4a6.6 6.6 0 1 0 0 13.2A6.6 6.6 0 0 0 8 1.4Zm-2.4 5a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm4.8 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9ZM4.9 10.2h6.2a3.2 3.2 0 0 1-6.2 0Z"/>'
-  };
+  /* carita neutra para los analistas */
+  var FIG = { cara: '<path d="M8 1.4a6.6 6.6 0 1 0 0 13.2A6.6 6.6 0 0 0 8 1.4Zm-2.4 5a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm4.8 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9ZM4.9 10.2h6.2a3.2 3.2 0 0 1-6.2 0Z"/>' };
 
-  /* dibuja grupos como figuritas; elige solo cuántas caben */
-  function picto(cont, grupos, icono, nombrePlural) {
-    var total = grupos.reduce(function (s, g) { return s + g.v; }, 0);
-    if (!total) { cont.innerHTML = '<p class="sub">Sin datos para esta selección.</p>'; return; }
-    var tope = 110;
-    var unidad = 1;
-    var escalones = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 500000];
-    for (var i = 0; i < escalones.length; i++) { unidad = escalones[i]; if (total / unidad <= tope) break; }
+  /* ===================== GRÁFICOS ===================== */
 
-    cont.innerHTML = grupos.map(function (g) {
-      var n = Math.max(g.v > 0 ? 1 : 0, Math.round(g.v / unidad));
-      var figs = "";
-      for (var k = 0; k < n; k++) figs += '<svg viewBox="0 0 16 20" fill="' + g.c + '">' + FIG[icono] + "</svg>";
-      return '<div class="pg"><div class="pg-h"><span class="pg-l">' + esc(g.l) + '</span>' +
-             '<span class="pg-v">' + mil(g.v) + "</span></div><div class=\"pg-f\">" + figs + "</div></div>";
-    }).join("");
-    cont.insertAdjacentHTML("beforeend",
-      '<p class="pg-n">Cada figura equivale a ' + mil(unidad) + " " + esc(nombrePlural) + ".</p>");
+  /* anillo con el total en el centro */
+  function dona(cont, datos, centroTitulo) {
+    datos = datos.filter(function (d) { return d.v > 0; });
+    var tot = datos.reduce(function (s, d) { return s + d.v; }, 0);
+    if (!tot) { cont.innerHTML = '<p class="sub">Sin datos para esta selección.</p>'; return; }
+    var R = 86, r = 60, cx = 100, cy = 100, a = -Math.PI / 2, gajos = "";
+    datos.forEach(function (d, k) {
+      var ang = d.v / tot * Math.PI * 2, b = a + ang;
+      var x1 = cx + R * Math.cos(a), y1 = cy + R * Math.sin(a), x2 = cx + R * Math.cos(b), y2 = cy + R * Math.sin(b);
+      var x3 = cx + r * Math.cos(b), y3 = cy + r * Math.sin(b), x4 = cx + r * Math.cos(a), y4 = cy + r * Math.sin(a);
+      var g = ang > Math.PI ? 1 : 0;
+      gajos += '<path class="gj" data-k="' + k + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+        "A" + R + " " + R + " 0 " + g + " 1 " + x2.toFixed(1) + " " + y2.toFixed(1) +
+        "L" + x3.toFixed(1) + " " + y3.toFixed(1) + "A" + r + " " + r + " 0 " + g + " 0 " + x4.toFixed(1) + " " + y4.toFixed(1) +
+        'Z" fill="' + d.c + '"/>';
+      a = b;
+    });
+    cont.innerHTML =
+      '<div class="dona"><svg viewBox="0 0 200 200">' + gajos +
+      '<text x="100" y="96" class="dt1" style="font-size:' + (mil(tot).length > 8 ? 17 : (mil(tot).length > 6 ? 20 : 25)) + 'px">' + mil(tot) + "</text>" +
+      '<text x="100" y="115" class="dt2">' + esc(centroTitulo || "") + "</text></svg>" +
+      '<div class="dleg">' + datos.map(function (d, k) {
+        return '<span data-k="' + k + '"><i style="background:' + d.c + '"></i><b>' + esc(d.l) +
+          "</b><em>" + mil(d.v) + " · " + Math.round(d.v / tot * 100) + "%</em></span>";
+      }).join("") + "</div></div>";
+    var svg = cont.querySelector("svg"), leg = cont.querySelector(".dleg");
+    function resalta(k) {
+      Array.prototype.forEach.call(svg.querySelectorAll(".gj"), function (g) {
+        g.style.opacity = (k === null || g.getAttribute("data-k") === k) ? 1 : .28;
+      });
+      Array.prototype.forEach.call(leg.children, function (g) {
+        g.classList.toggle("off", !(k === null || g.getAttribute("data-k") === k));
+      });
+    }
+    [svg, leg].forEach(function (el) {
+      el.addEventListener("mouseover", function (e) {
+        var t = e.target.closest("[data-k]"); if (t) resalta(t.getAttribute("data-k"));
+      });
+      el.addEventListener("mouseleave", function () { resalta(null); });
+    });
+  }
+
+  /* medidor de media luna */
+  function medidor(cont, valor, texto, tono) {
+    var v = Math.max(0, Math.min(100, valor));
+    var R = 78, cx = 100, cy = 96;
+    function pt(p) { var a = Math.PI * (1 - p / 100); return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; }
+    var fin = pt(v), ini = pt(0);
+    cont.innerHTML = '<svg viewBox="0 0 200 118" class="med">' +
+      '<path d="M' + ini[0] + " " + ini[1] + "A" + R + " " + R + " 0 0 1 " + pt(100)[0] + " " + pt(100)[1] +
+      '" fill="none" stroke="#E7ECF4" stroke-width="20" stroke-linecap="round"/>' +
+      '<path d="M' + ini[0] + " " + ini[1] + "A" + R + " " + R + " 0 " + (v > 50 ? 1 : 0) + " 1 " + fin[0].toFixed(1) + " " + fin[1].toFixed(1) +
+      '" fill="none" stroke="' + tono + '" stroke-width="20" stroke-linecap="round"/>' +
+      '<text x="100" y="88" class="mv">' + Math.round(v) + "%</text></svg>" +
+      '<p class="mn">' + esc(texto) + "</p>";
+  }
+
+  /* mapa de bloques proporcionales */
+  function bloques(cont, datos, alto) {
+    datos = datos.filter(function (d) { return d.v > 0; }).slice(0, 14);
+    var tot = datos.reduce(function (s, d) { return s + d.v; }, 0);
+    if (!tot) { cont.innerHTML = '<p class="sub">Sin datos para esta selección.</p>'; return; }
+    var W = 100, H = alto || 62, libres = { x: 0, y: 0, w: W, h: H }, out = [];
+    var resto = datos.slice();
+    while (resto.length) {
+      var d = resto.shift();
+      var area = d.v / tot * (W * H) * (tot / (d.v + resto.reduce(function (s, q) { return s + q.v; }, 0)));
+      var horizontal = libres.w >= libres.h;
+      var lado = Math.min(horizontal ? libres.w : libres.h, area / (horizontal ? libres.h : libres.w));
+      if (!resto.length) lado = horizontal ? libres.w : libres.h;
+      var caja = horizontal ? { x: libres.x, y: libres.y, w: lado, h: libres.h } : { x: libres.x, y: libres.y, w: libres.w, h: lado };
+      out.push({ d: d, b: caja });
+      if (horizontal) { libres.x += lado; libres.w -= lado; } else { libres.y += lado; libres.h -= lado; }
+      if (libres.w <= .5 || libres.h <= .5) break;
+    }
+    cont.innerHTML = '<div class="blk-map">' + out.map(function (o, k) {
+      var grande = o.b.w > 13 && o.b.h > 11;
+      return '<div class="bq" style="left:' + o.b.x + "%;top:" + (o.b.y / H * 100) + "%;width:" + o.b.w + "%;height:" + (o.b.h / H * 100) +
+        "%;background:" + PALETA[k % PALETA.length] + '" title="' + esc(o.d.l) + ": " + mil(o.d.v) + '">' +
+        (grande ? '<span class="bq-l">' + esc(o.d.l) + '</span><span class="bq-v">' + mil(o.d.v) + "</span>" : "") + "</div>";
+    }).join("") + "</div>";
+  }
+
+  /* puntos sobre una línea */
+  function puntos(cont, datos, tono, fmt) {
+    if (!datos.length) { cont.innerHTML = '<p class="sub">Sin datos para esta selección.</p>'; return; }
+    var max = Math.max.apply(null, datos.map(function (d) { return d.v; })) || 1;
+    cont.innerHTML = '<div class="lolly">' + datos.map(function (d) {
+      var p = Math.max(2, d.v / max * 100);
+      return '<div class="lp"><span class="lp-l" title="' + esc(d.k) + '">' + esc(d.k) + "</span>" +
+        '<span class="lp-t"><i class="lp-i" style="width:' + p + "%;background:" + tono + '"></i>' +
+        '<b class="lp-d" style="left:calc(' + p + '% - 6px);background:' + tono + '"></b></span>' +
+        '<span class="lp-v">' + (fmt ? fmt(d.v) : mil(d.v)) + "</span></div>";
+    }).join("") + "</div>";
   }
 
   /* ========================= KPIs ========================= */
@@ -303,6 +381,8 @@
       etiqueta: function (val, d) { return (hay[d] || 0) + " de " + (tot[d] || 0) + " municipios con punto<br>" + val + "% cubierto"; }
     });
     $("m1-t").textContent = "Entre más oscuro, mayor porcentaje de municipios con punto de atención.";
+    medidor($("g1"), f.length ? con.length / f.length * 100 : 0,
+      mil(con.length) + " de " + mil(f.length) + " municipios tienen punto de atención", TONOTAB[0].c);
     barras($("b1"), agrupar(con, "modelo").map(function (x) { return { k: (QUEBAR[x.k] || x.k), kk: x.k, v: x.v }; }), "modelo");
     var br = sin.filter(function (d) { return d.afiliados > 0; }).sort(function (a, b) { return b.afiliados - a.afiliados; }).slice(0, 9);
     $("br1").innerHTML = br.length ? br.map(function (d) {
@@ -329,11 +409,12 @@
       etiqueta: function (v) { return mil(v) + " afiliados"; }
     });
     $("m2-t").textContent = "Entre más oscuro, más afiliados viven en ese departamento.";
-    picto($("p2"), [
-      { l: "Régimen contributivo", v: rc, c: "#2E8B8B" },
-      { l: "Régimen subsidiado", v: rs, c: "#3B4C9E" },
-      { l: "Población indígena", v: ind, c: "#C77D2E" }
-    ], "persona", "personas afiliadas");
+    dona($("p2"), [
+      { l: "Contributivo", v: rc, c: "#2E8B8B" },
+      { l: "Subsidiado", v: rs, c: "#3B4C9E" }
+    ], "afiliados");
+    bloques($("tm2"), agrupar(f, "depto", function (d) { return d.afiliados; })
+      .map(function (x) { return { l: titulo(x.k), v: x.v }; }), 62);
     barras($("b2"), agrupar(f, "regional", function (d) { return d.afiliados; }), "#3B4C9E");
     barras($("b2b"), agrupar(f, "depto", function (d) { return d.afiliados; }).slice(0, 10)
       .map(function (x) { return { k: titulo(x.k), v: x.v }; }), "#2E8B8B");
@@ -353,9 +434,9 @@
       etiqueta: function (v) { return v + (v === 1 ? " punto de atención" : " puntos de atención"); }
     });
     $("m3-t").textContent = "Entre más oscuro, más puntos de atención hay en ese departamento.";
-    picto($("p3"), agrupar(con, "modelo").map(function (x) {
+    dona($("p3"), agrupar(con, "modelo").map(function (x) {
       return { l: (QUEBAR[x.k] || x.k), v: x.v, c: color(x.k) };
-    }), "casa", "puntos de atención");
+    }), "puntos");
     barras($("b3"), agrupar(con, "modelo").map(function (x) { return { k: (QUEBAR[x.k] || x.k), kk: x.k, v: x.v }; }), "modelo");
     barras($("b3b"), agrupar(con, "regional"), "#6B8E23");
     $("leyenda-modelos").innerHTML = Object.keys(QUEES).map(function (k) {
@@ -386,13 +467,13 @@
     $("caras").innerHTML = lista.filter(function (x) { return x.a !== "Sin analista asignado"; }).slice(0, 24)
       .map(function (x) {
         var r = x.d.muni / maxM;
-        var tam = 42 + Math.round(r * 26);
-        var tono = r > .75 ? "#B04A6E" : (r > .45 ? "#C77D2E" : "#8E5BA6");
+        var tam = 40 + Math.round(r * 28);
+        var tono = TONOTAB[3].c;
         return '<div class="cara" title="' + esc(titulo(x.a)) + ": " + x.d.muni + ' municipios">' +
           '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 16 16" fill="' + tono + '">' + FIG.cara + "</svg>" +
           '<span class="cn">' + esc(titulo(x.a)) + '</span><span class="cm">' + x.d.muni + " mpios</span></div>";
       }).join("");
-    barras($("b4"), lista.slice(0, 14).map(function (x) { return { k: titulo(x.a), v: x.d.muni }; }), "#8E5BA6");
+    puntos($("b4"), lista.slice(0, 14).map(function (x) { return { k: titulo(x.a), v: x.d.muni }; }), TONOTAB[3].c);
     $("t4").innerHTML = "<tr><th>Analista</th><th>Regionales</th><th class=\"num\">Municipios</th><th class=\"num\">Puntos</th><th class=\"num\">Afiliados</th></tr>" +
       lista.map(function (x) {
         return "<tr><td>" + esc(titulo(x.a)) + "</td><td>" + esc(Object.keys(x.d.regs).join(", ")) +
@@ -420,9 +501,8 @@
     $("m5-t").textContent = "Entre más oscuro, más personas trabajan en los puntos de ese departamento.";
     var roles = {};
     f.forEach(function (d) { Object.keys(d.roles || {}).forEach(function (r) { roles[r] = (roles[r] || 0) + d.roles[r]; }); });
-    var TONOROL = ["#2E8B8B", "#3B4C9E", "#6B8E23", "#C77D2E", "#8E5BA6", "#B04A6E"];
-    picto($("p5"), Object.keys(roles).filter(function (r) { return roles[r] > 0; })
-      .map(function (r, i) { return { l: r, v: roles[r], c: TONOROL[i % 6] }; }), "persona", "personas");
+    dona($("p5"), Object.keys(roles).filter(function (r) { return roles[r] > 0; })
+      .map(function (r, i) { return { l: r, v: roles[r], c: PALETA[i % PALETA.length] }; }), "personas");
     barras($("b5"), Object.keys(roles).map(function (r) { return { k: r, v: roles[r] }; })
       .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }), "#2E8B8B");
     barras($("b5b"), agrupar(f, "regional", function (d) { return d.equipo; }), "#3B4C9E");
@@ -484,7 +564,9 @@
 
   function irA(n) {
     TAB = n;
-    document.documentElement.style.setProperty("--tabc", TONOTAB[n - 1] || TONOTAB[0]);
+    var tn = TONOTAB[n - 1] || TONOTAB[0];
+    document.documentElement.style.setProperty("--tabc", tn.c);
+    document.documentElement.style.setProperty("--tabt", tn.t);
     Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
       b.classList.toggle("on", +b.getAttribute("data-t") === n);
     });

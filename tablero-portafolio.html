@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero de portafolio · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=6">
 </head>
 <body>
 <div id="bar"></div>
@@ -102,8 +102,13 @@
         <div class="panelx"><h3>El mapa de la cobertura</h3><p class="sub" id="m1-t"></p>
           <div class="mapa" id="m1"></div><div class="ley" id="m1-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
-        <div class="panelx"><h3>Qué tipo de punto hay</h3><p class="sub">Solo municipios que sí tienen atención.</p>
-          <div class="barras" id="b1"></div></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Cuánto del territorio está cubierto</h3>
+            <p class="sub">Municipios con punto sobre el total de la selección.</p>
+            <div class="medidor" id="g1"></div></div>
+          <div class="panelx"><h3>Qué tipo de punto hay</h3><p class="sub">Solo municipios que sí tienen atención.</p>
+            <div class="barras" id="b1"></div></div>
+        </div>
       </div>
       <div class="panelx" style="margin-top:16px"><h3>Los municipios que más hacen falta</h3>
         <p class="sub">Sin punto propio y con mucha gente afiliada. Son los primeros candidatos a evaluar.</p>
@@ -120,12 +125,13 @@
           <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
-          <div class="panelx" style="margin-bottom:16px"><h3>Así se reparte la gente</h3>
-            <p class="sub">Cada figura es un grupo de personas afiliadas.</p><div class="picto" id="p2"></div></div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Contributivo y subsidiado</h3>
+            <p class="sub">Cómo se reparte la población afiliada entre los dos regímenes.</p><div id="p2"></div></div>
           <div class="panelx" style="margin-bottom:16px"><h3>Afiliados por regional</h3>
-            <p class="sub">Cómo se reparte la población entre las regionales.</p><div class="barras" id="b2"></div></div>
-          <div class="panelx"><h3>Los diez departamentos con más afiliados</h3>
-            <p class="sub">Dentro de lo que esté seleccionado arriba.</p><div class="barras" id="b2b"></div></div>
+            <p class="sub">Cómo se reparte la población entre las regionales.</p><div class="barras" id="b2"></div>
+            <div class="oculto"><div class="barras" id="b2b"></div></div></div>
+          <div class="panelx"><h3>Peso de cada departamento</h3>
+            <p class="sub">El tamaño del bloque es la población afiliada.</p><div id="tm2"></div></div>
         </div>
       </div>
     </section>
@@ -140,8 +146,8 @@
           <div class="mapa" id="m3"></div><div class="ley" id="m3-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
-          <div class="panelx" style="margin-bottom:16px"><h3>La red, casita por casita</h3>
-            <p class="sub">Cada casa representa un grupo de puntos de atención.</p><div class="picto" id="p3"></div></div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Composición de la red</h3>
+            <p class="sub">Qué parte del total representa cada tipo de punto.</p><div id="p3"></div></div>
           <div class="panelx" style="margin-bottom:16px"><h3>Puntos por tipo</h3>
             <p class="sub">Cuántos hay de cada clase.</p><div class="barras" id="b3"></div>
             <div class="leymod" id="leyenda-modelos"></div></div>
@@ -157,7 +163,7 @@
         <p>Cada municipio tiene un analista de referencia. Aquí se ve quién lleva qué, cuánto territorio tiene a cargo y dónde la carga está desbalanceada.</p></div>
       <div class="tb-kpis" id="k4"></div>
       <div class="panelx" style="margin-bottom:16px"><h3>El equipo que responde</h3>
-        <p class="sub">Cada carita es un analista; el tamaño y el color indican cuánto territorio lleva.</p>
+        <p class="sub">Una carita por analista. El tamaño indica cuántos municipios lleva a cargo.</p>
         <div class="caras" id="caras"></div></div>
       <div class="panelx" style="margin-bottom:16px"><h3>Municipios a cargo de cada analista</h3>
         <p class="sub">Los catorce con más municipios asignados.</p><div class="barras" id="b4"></div></div>
@@ -176,7 +182,7 @@
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
           <div class="panelx" style="margin-bottom:16px"><h3>Quiénes están en los puntos</h3>
-            <p class="sub">Cada figura es un grupo de personas del equipo.</p><div class="picto" id="p5"></div></div>
+            <p class="sub">Composición del equipo por rol.</p><div id="p5"></div></div>
           <div class="panelx" style="margin-bottom:16px"><h3>Qué papel cumple cada quien</h3>
             <p class="sub">Personas por rol en la selección actual.</p><div class="barras" id="b5"></div></div>
           <div class="panelx"><h3>Equipo por regional</h3>
@@ -218,6 +224,6 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="mapa-colombia.js?v=1"></script>
 <script src="lector-xlsx.js?v=1"></script>
 <script src="datos-dep.js?v=3"></script>
-<script src="tablero-portafolio.js?v=5"></script>
+<script src="tablero-portafolio.js?v=6"></script>
 </body>
 </html>
