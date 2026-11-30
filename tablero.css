@@ -114,9 +114,10 @@ table.dt tr:hover td{background:var(--tint)}
 @media print{.tb-top,.hdr,.subnav{display:none}}
 
 /* ---------- pestañas ---------- */
-.tb-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:22px;padding-top:4px}
-.tb-tab{border:0;background:none;font-family:inherit;cursor:pointer;padding:11px 16px 13px;font-size:13.5px;font-weight:700;
-  color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;transition:.18s;text-align:left;line-height:1.3}
+.tb-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:22px;padding-top:4px}
+.tb-tab{border:1px solid var(--line2);border-bottom:3px solid transparent;background:var(--bg2);font-family:inherit;cursor:pointer;
+  padding:10px 15px 11px;font-size:13.5px;font-weight:700;color:var(--soft);margin-bottom:-1px;transition:.18s;
+  text-align:left;line-height:1.3;border-radius:10px 10px 0 0}
 .tb-tab:hover{color:var(--p)}
 .tb-tab.on{color:var(--deep);border-bottom-color:var(--p)}
 .tb-tab small{display:block;font-size:11px;font-weight:600;color:var(--soft);margin-top:2px}
@@ -126,7 +127,7 @@ table.dt tr:hover td{background:var(--tint)}
 .hoja-h p{font-size:.95rem;color:var(--body);max-width:760px}
 
 /* ---------- mapa coroplético ---------- */
-.mapa{max-width:520px;margin:0 auto}
+.mapa{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
 .mapa svg{width:100%;height:auto;display:block}
 .mapa .dp{cursor:pointer;transition:fill .2s,opacity .15s}
 .mapa .dp:hover{opacity:.78}
@@ -163,8 +164,8 @@ table.dt tr:hover td{background:var(--tint)}
 
 /* ---------- color propio de cada pestaña ---------- */
 .tb-tab{--c:var(--p)}
-.tb-tab:hover{color:var(--c)}
-.tb-tab.on{color:var(--c);border-bottom-color:var(--c)}
+.tb-tab:hover{color:var(--c);background:#fff;border-color:var(--line)}
+.tb-tab.on{color:var(--c);background:var(--ct,#fff);border-color:var(--line);border-bottom-color:var(--c);box-shadow:inset 0 -1px 0 var(--ct,#fff)}
 .tb-tab.on small{color:var(--c)}
 .hoja-h h2{color:var(--tabc,var(--deep))}
 .kpi::after{background:var(--tabc,var(--p))}
@@ -248,8 +249,6 @@ table.dt tr:hover td{background:var(--tint)}
 }
 
 /* ---------- sombreado por vista ---------- */
-.hoja{background:var(--tabt,#f7f9fc);border:1px solid var(--line2);border-radius:16px;padding:20px 20px 22px;margin-bottom:8px}
-.hoja .panelx{background:#fff}
 .hoja-h h2{color:var(--tabc,var(--deep))}
 .panelx{border-top:3px solid var(--tabc,var(--p))}
 
@@ -258,7 +257,7 @@ table.dt tr:hover td{background:var(--tint)}
 .tb-grid>div{display:flex;flex-direction:column;min-width:0}
 .tb-grid>div>.panelx:last-child{flex:1}
 .tb-grid>.panelx{display:flex;flex-direction:column}
-.tb-grid>.panelx .mapa{margin-top:auto;margin-bottom:auto}
+.tb-grid>.panelx .mapa{margin-top:auto;margin-bottom:auto;align-self:stretch;width:100%}
 
 /* ---------- anillo ---------- */
 .dona{display:grid;grid-template-columns:168px 1fr;gap:16px;align-items:center}
@@ -300,7 +299,6 @@ table.dt tr:hover td{background:var(--tint)}
 /* ---------- impresión vertical ---------- */
 @media print{
   @page{size:letter portrait;margin:8mm}
-  .hoja{background:#fff!important;border:0!important;padding:0!important}
   .panelx{border-top-width:2px}
   .tb-grid{grid-template-columns:1fr 1fr!important}
   .dona{grid-template-columns:120px 1fr}

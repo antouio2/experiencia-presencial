@@ -662,6 +662,17 @@
     });
     $("buscar6").addEventListener("input", function (e) { BUSCA = e.target.value; tab6(base()); });
     $("btn-exportar").addEventListener("click", exportar);
+
+    /* el menú de los tres puntos se cierra al hacer clic afuera, con Escape
+       o al elegir cualquier opción */
+    var menu = document.querySelector(".menu");
+    document.addEventListener("click", function (e) {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.open = false; });
+    Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { menu.open = false; });
+    });
     $("btn-pdf-vista").addEventListener("click", function () { imprimir(false); });
     $("btn-pdf-todo").addEventListener("click", function () { imprimir(true); });
 
