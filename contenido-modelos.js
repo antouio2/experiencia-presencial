@@ -286,4 +286,4 @@ window.COLORES = {
 };
 
 /* Enlace de regreso al sitio de SharePoint */
-window.VOLVER = "https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Modelos-2026.aspx";
+window.VOLVER = "https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Modelos.aspx";
