@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero de portafolio · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=3">
+<link rel="stylesheet" href="tablero.css?v=4">
 </head>
 <body>
 <div id="bar"></div>
@@ -33,7 +33,12 @@
   <h1 style="font-size:1.3rem;margin:0">Portafolio del canal presencial</h1>
   <span class="tb-sp"></span>
   <span class="tb-corte" id="corte"></span>
-  <span class="tb-origen"><span id="origen"></span><button id="btn-reenlazar" title="Elegir otro archivo">cambiar</button></span>
+  <span class="tb-origen" id="caja-origen">
+    <span id="origen"></span>
+    <button id="btn-cambiar" title="Enlazar otro archivo">cambiar archivo</button>
+    <button id="btn-desconectar" title="Dejar de usar este archivo">desconectar</button>
+  </span>
+  <span class="tb-f oculto" id="caja-hoja"><label>Hoja</label><select id="f-hoja"></select></span>
   <span class="tb-corte" id="estado"></span>
   <button class="btn" id="btn-exportar">Exportar</button>
   <button class="btn pri" id="btn-actualizar">Actualizar</button>
@@ -49,6 +54,14 @@
     <p id="vacio-d">Elija una sola vez el Excel <b>Datos - Información centralizada y tableros clave</b>. Está en la carpeta que OneDrive sincroniza con SharePoint, normalmente en <b>Nueva EPS</b> › <b>DEP - Centro de G &amp; C - Datos DEP</b>. De ahí en adelante basta con pulsar <b>Actualizar</b>.</p><details class="ayuda"><summary>No encuentro esa carpeta en mi equipo</summary><p>Significa que la biblioteca todavía no está sincronizada. Abra en SharePoint la biblioteca <b>Datos DEP</b>, pulse <b>Sincronizar</b> en la barra superior y espere a que termine. La carpeta aparecerá en el explorador de archivos, bajo <b>Nueva EPS</b>, y desde ese momento será el mismo archivo de SharePoint: cuando alguien lo actualice allá, su copia local se actualiza sola y este tablero lo lee al pulsar Actualizar.</p></details>
     <button class="btn pri" id="btn-enlazar">Conectar el archivo</button>
     <p class="nota" id="txt-enlace">El archivo no se envía a ningún servidor: se lee en su propio equipo y el tablero solo recuerda dónde está.</p>
+  </div>
+
+  <!-- el archivo no trae la hoja esperada -->
+  <div class="tb-vacio oculto" id="elegir-hoja">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    <h2>¿Cuál hoja alimenta este tablero?</h2>
+    <p>El archivo no trae una hoja con el nombre esperado. Elija la que contiene la base del portafolio; quedará recordada para la próxima vez.</p>
+    <div class="hojas" id="lista-hojas"></div>
   </div>
 
   <!-- tablero -->
@@ -188,7 +201,7 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 </script>
 <script src="mapa-colombia.js?v=1"></script>
 <script src="lector-xlsx.js?v=1"></script>
-<script src="datos-dep.js?v=1"></script>
-<script src="tablero-portafolio.js?v=3"></script>
+<script src="datos-dep.js?v=2"></script>
+<script src="tablero-portafolio.js?v=4"></script>
 </body>
 </html>

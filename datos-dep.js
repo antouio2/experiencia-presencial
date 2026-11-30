@@ -2,28 +2,40 @@
    CONEXIÓN AL ARCHIVO DE DATOS
    Dirección de Experiencia Presencial · Nueva EPS
 
-   Se enlaza UNA SOLA VEZ al Excel centralizado (el que está
-   sincronizado en el equipo desde SharePoint). A partir de ahí
-   basta pulsar "Actualizar" y vuelve a leerlo del disco con lo
-   último que haya dejado la consulta.
+   Se enlaza UNA SOLA VEZ al Excel centralizado (el que OneDrive
+   sincroniza desde SharePoint). A partir de ahí basta pulsar
+   "Actualizar" y vuelve a leerlo del disco con lo último que
+   haya dejado la consulta.
 
    El archivo NUNCA se envía a ningún servidor: se lee en el
-   propio navegador.
+   propio navegador, y lo único que se guarda es dónde está.
 
-   Cada tablero pide la hoja que le corresponde, así que un
-   mismo archivo con varias hojas alimenta todos los tableros.
+   Un mismo archivo con varias hojas alimenta todos los
+   tableros: cada tablero pide la hoja que le corresponde y,
+   si no la encuentra, deja elegirla de una lista.
+
+   El enlace es por equipo y por navegador: cada persona lo
+   hace una vez en el suyo.
 
    Uso:
      DatosDEP.iniciar({
-       hoja: "Base Portafolio Actual",
-       alCargar: function (filas, info) { ... }
+       clave: "portafolio",                 // identifica al tablero
+       hojaPorDefecto: "Base Portafolio Actual",
+       alCargar: function (filas, info) { ... },
+       alPedirHoja: function (hojas) { ... } // opcional
      });
    ============================================================ */
 window.DatosDEP = (function () {
   "use strict";
 
-  var BD = "dep-datos", ALM = "enlaces", CLAVE = "excel-central";
-  var cfg = null, handle = null, ultimoBuffer = null;
+  var BD = "dep-datos", ALM = "enlaces", CLAVE_ARCHIVO = "excel-central";
+  var cfg = null, handle = null, libro = null, infoArchivo = null, hojaActual = null;
+
+  function norm(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+  }
+  function llaveHoja() { return "dep-hoja-" + (cfg && cfg.clave ? cfg.clave : "x"); }
 
   /* ---------------- almacén del enlace ---------------- */
   function abrirBD() {
@@ -35,26 +47,27 @@ window.DatosDEP = (function () {
     });
   }
   async function guardarEnlace(h) {
-    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).put(h, CLAVE); } catch (e) {}
+    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).put(h, CLAVE_ARCHIVO); } catch (e) {}
   }
   async function leerEnlace() {
     try {
       var db = await abrirBD();
       return await new Promise(function (ok) {
-        var p = db.transaction(ALM, "readonly").objectStore(ALM).get(CLAVE);
+        var p = db.transaction(ALM, "readonly").objectStore(ALM).get(CLAVE_ARCHIVO);
         p.onsuccess = function () { ok(p.result || null); };
         p.onerror = function () { ok(null); };
       });
     } catch (e) { return null; }
   }
-  async function borrarEnlace() {
-    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).delete(CLAVE); } catch (e) {}
-    handle = null;
+  async function desconectar() {
+    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).delete(CLAVE_ARCHIVO); } catch (e) {}
+    try { localStorage.removeItem(llaveHoja()); } catch (e) {}
+    handle = null; libro = null; infoArchivo = null; hojaActual = null;
   }
 
   var soportaEnlace = typeof window.showOpenFilePicker === "function";
 
-  /* ---------------- lectura ---------------- */
+  /* ---------------- lectura del archivo ---------------- */
   async function leerDeHandle(h, pedirPermiso) {
     var opt = { mode: "read" };
     var p = await h.queryPermission(opt);
@@ -67,42 +80,51 @@ window.DatosDEP = (function () {
     return { buffer: await f.arrayBuffer(), nombre: f.name, fecha: new Date(f.lastModified) };
   }
 
-  async function usarArchivo(info) {
-    ultimoBuffer = info.buffer;
-    var libro = await window.LectorXLSX.abrir(info.buffer);
-    var i = libro.hojas.findIndex(function (h) { return norm(h) === norm(cfg.hoja); });
-    if (i < 0) {
-      throw new Error("El archivo no tiene la hoja «" + cfg.hoja + "». Tiene: " + libro.hojas.join(", ") + ".");
-    }
-    var filas = await libro.filas(i);
-    var meta = {
-      nombre: info.nombre,
-      fecha: info.fecha.toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" }),
-      hoja: libro.hojas[i],
-      hojas: libro.hojas,
+  function meta() {
+    return {
+      nombre: infoArchivo.nombre,
+      fecha: infoArchivo.fecha.toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" }),
+      hoja: hojaActual,
+      hojas: libro.hojas.slice(),
       enlazado: !!handle
     };
-    cfg.alCargar(filas, meta);
-    return meta;
   }
 
-  function norm(s) {
-    return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "")
-      .toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+  /* elige la hoja: la guardada, la del tablero, o pregunta */
+  async function entregar() {
+    var guardada = null;
+    try { guardada = localStorage.getItem(llaveHoja()); } catch (e) {}
+    var candidatas = [guardada, cfg.hojaPorDefecto].filter(Boolean);
+    var i = -1;
+    for (var k = 0; k < candidatas.length && i < 0; k++) {
+      i = libro.hojas.findIndex(function (h) { return norm(h) === norm(candidatas[k]); });
+    }
+    if (i < 0) {
+      if (cfg.alPedirHoja) { cfg.alPedirHoja(libro.hojas.slice()); return { estado: "elegir-hoja" }; }
+      throw new Error("El archivo no tiene la hoja «" + cfg.hojaPorDefecto + "». Tiene: " + libro.hojas.join(", ") + ".");
+    }
+    hojaActual = libro.hojas[i];
+    cfg.alCargar(await libro.filas(i), meta());
+    return { estado: "cargado" };
+  }
+
+  async function usarArchivo(info) {
+    infoArchivo = info;
+    libro = await window.LectorXLSX.abrir(info.buffer);
+    return entregar();
+  }
+
+  async function usarHoja(nombre) {
+    if (!libro) throw new Error("Primero hay que conectar el archivo.");
+    var i = libro.hojas.findIndex(function (h) { return norm(h) === norm(nombre); });
+    if (i < 0) throw new Error("Esa hoja ya no está en el archivo.");
+    hojaActual = libro.hojas[i];
+    try { localStorage.setItem(llaveHoja(), hojaActual); } catch (e) {}
+    cfg.alCargar(await libro.filas(i), meta());
+    return { estado: "cargado" };
   }
 
   /* ---------------- acciones públicas ---------------- */
-  async function enlazar() {
-    if (!soportaEnlace) { return elegirSuelto(); }
-    var h = (await window.showOpenFilePicker({
-      multiple: false,
-      types: [{ description: "Libro de Excel", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }]
-    }))[0];
-    handle = h;
-    await guardarEnlace(h);
-    return usarArchivo(await leerDeHandle(h, true));
-  }
-
   function elegirSuelto() {
     return new Promise(function (ok, no) {
       var i = document.createElement("input");
@@ -119,6 +141,18 @@ window.DatosDEP = (function () {
     });
   }
 
+  async function enlazar() {
+    if (!soportaEnlace) return elegirSuelto();
+    var h = (await window.showOpenFilePicker({
+      multiple: false,
+      types: [{ description: "Libro de Excel", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }]
+    }))[0];
+    handle = h;
+    await guardarEnlace(h);
+    try { localStorage.removeItem(llaveHoja()); } catch (e) {}   /* archivo nuevo, hoja nueva */
+    return usarArchivo(await leerDeHandle(h, true));
+  }
+
   async function actualizar() {
     if (handle) return usarArchivo(await leerDeHandle(handle, true));
     return enlazar();
@@ -132,7 +166,7 @@ window.DatosDEP = (function () {
         handle = h;
         try {
           var info = await leerDeHandle(h, false);   /* sin molestar: solo si ya hay permiso */
-          if (info) { await usarArchivo(info); return { estado: "cargado" }; }
+          if (info) return await usarArchivo(info);
           return { estado: "enlazado" };             /* hay enlace, falta un clic */
         } catch (e) { return { estado: "enlazado" }; }
       }
@@ -144,11 +178,10 @@ window.DatosDEP = (function () {
     iniciar: iniciar,
     enlazar: enlazar,
     actualizar: actualizar,
-    desenlazar: borrarEnlace,
+    usarHoja: usarHoja,
+    desconectar: desconectar,
     soportaEnlace: soportaEnlace,
-    hojasDelArchivo: async function () {
-      if (!ultimoBuffer) return [];
-      return (await window.LectorXLSX.abrir(ultimoBuffer)).hojas;
-    }
+    hojas: function () { return libro ? libro.hojas.slice() : []; },
+    hojaActual: function () { return hojaActual; }
   };
 })();

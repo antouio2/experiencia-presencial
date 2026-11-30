@@ -451,9 +451,14 @@
     DATOS = mapear(filas);
     META = meta;
     $("vacio").classList.add("oculto");
+    $("elegir-hoja").classList.add("oculto");
     $("cuerpo").classList.remove("oculto");
     $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
-    $("origen").textContent = (meta.enlazado ? "Enlazado · " : "") + meta.nombre.replace(/\.xlsx$/i, "").slice(0, 34);
+    $("origen").textContent = meta.nombre.replace(/\.xlsx$/i, "").slice(0, 30);
+    $("f-hoja").innerHTML = meta.hojas.map(function (h) {
+      return '<option value="' + esc(h) + '"' + (h === meta.hoja ? " selected" : "") + ">" + esc(h) + "</option>";
+    }).join("");
+    $("caja-hoja").classList.toggle("oculto", meta.hojas.length < 2);
     opciones($("f-regional"), unicos("regional"), "Todo el país");
     opciones($("f-depto"), unicos("depto"), "Todos los departamentos", true);
     opciones($("f-modelo"), unicos("modelo"), "Todos los tipos de punto");
@@ -463,6 +468,21 @@
       : "";
     $("aviso-dep").classList.toggle("oculto", !SIN_MAPA.length);
     irA(TAB);
+  }
+
+  /* el archivo no trae la hoja esperada: que la elija */
+  function pedirHoja(hojas) {
+    $("vacio").classList.add("oculto");
+    $("cuerpo").classList.add("oculto");
+    $("elegir-hoja").classList.remove("oculto");
+    $("lista-hojas").innerHTML = hojas.map(function (h) {
+      return '<button class="btn" data-h="' + esc(h) + '">' + esc(h) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("lista-hojas").querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () {
+        window.DatosDEP.usarHoja(b.getAttribute("data-h")).catch(function (e) { aviso(e.message, true); });
+      });
+    });
   }
 
   /* ========================= EXPORTAR ========================= */
@@ -506,16 +526,33 @@
     }
     $("btn-enlazar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
     $("btn-actualizar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.actualizar(); }); });
-    $("btn-reenlazar").addEventListener("click", async function () {
-      await window.DatosDEP.desenlazar(); cargar(function () { return window.DatosDEP.enlazar(); });
+    $("btn-cambiar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
+    $("f-hoja").addEventListener("change", function (e) {
+      cargar(function () { return window.DatosDEP.usarHoja(e.target.value); });
+    });
+    $("btn-desconectar").addEventListener("click", async function () {
+      if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que conecte otro. ¿Continuar?")) return;
+      await window.DatosDEP.desconectar();
+      DATOS = []; META = null;
+      $("cuerpo").classList.add("oculto");
+      $("elegir-hoja").classList.add("oculto");
+      $("vacio").classList.remove("oculto");
+      $("vacio-t").textContent = "Conecte el archivo de datos";
+      $("btn-enlazar").textContent = "Conectar el archivo";
+      $("corte").textContent = ""; $("origen").textContent = ""; aviso("");
     });
 
     if (!window.DatosDEP.soportaEnlace) {
-      $("txt-enlace").textContent = "Este navegador no permite recordar el archivo; habrá que elegirlo cada vez. En Chrome o Edge sí queda enlazado.";
+      $("txt-enlace").textContent = "Este navegador no recuerda el archivo; habrá que elegirlo cada vez. En Chrome o Edge sí queda enlazado.";
     }
 
-    var r = await window.DatosDEP.iniciar({ hoja: HOJA, alCargar: arrancar });
-    if (r.estado === "enlazado") {
+    var r = await window.DatosDEP.iniciar({
+      clave: "portafolio",
+      hojaPorDefecto: HOJA,
+      alCargar: arrancar,
+      alPedirHoja: pedirHoja
+    });
+    if (r && r.estado === "enlazado") {
       $("vacio-t").textContent = "Su archivo ya está enlazado";
       $("vacio-d").innerHTML = "Pulse <b>Actualizar</b> para leerlo con los últimos datos.";
       $("btn-enlazar").textContent = "Actualizar";
