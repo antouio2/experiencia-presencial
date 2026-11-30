@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero de portafolio · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=2">
+<link rel="stylesheet" href="tablero.css?v=3">
 </head>
 <body>
 <div id="bar"></div>
@@ -46,7 +46,7 @@
   <div class="tb-vacio" id="vacio">
     <svg viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M8 7l4-4 4 4"/><path d="M12 3v13"/></svg>
     <h2 id="vacio-t">Conecte el archivo de datos</h2>
-    <p id="vacio-d">Elija una sola vez el Excel <b>Datos - Información centralizada y tableros clave</b> de su carpeta sincronizada. De ahí en adelante basta con pulsar <b>Actualizar</b>.</p>
+    <p id="vacio-d">Elija una sola vez el Excel <b>Datos - Información centralizada y tableros clave</b>. Está en la carpeta que OneDrive sincroniza con SharePoint, normalmente en <b>Nueva EPS</b> › <b>DEP - Centro de G &amp; C - Datos DEP</b>. De ahí en adelante basta con pulsar <b>Actualizar</b>.</p><details class="ayuda"><summary>No encuentro esa carpeta en mi equipo</summary><p>Significa que la biblioteca todavía no está sincronizada. Abra en SharePoint la biblioteca <b>Datos DEP</b>, pulse <b>Sincronizar</b> en la barra superior y espere a que termine. La carpeta aparecerá en el explorador de archivos, bajo <b>Nueva EPS</b>, y desde ese momento será el mismo archivo de SharePoint: cuando alguien lo actualice allá, su copia local se actualiza sola y este tablero lo lee al pulsar Actualizar.</p></details>
     <button class="btn pri" id="btn-enlazar">Conectar el archivo</button>
     <p class="nota" id="txt-enlace">El archivo no se envía a ningún servidor: se lee en su propio equipo y el tablero solo recuerda dónde está.</p>
   </div>
@@ -189,6 +189,6 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="mapa-colombia.js?v=1"></script>
 <script src="lector-xlsx.js?v=1"></script>
 <script src="datos-dep.js?v=1"></script>
-<script src="tablero-portafolio.js?v=2"></script>
+<script src="tablero-portafolio.js?v=3"></script>
 </body>
 </html>

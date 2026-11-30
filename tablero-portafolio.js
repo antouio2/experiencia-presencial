@@ -498,9 +498,10 @@
       aviso("Leyendo el archivo…");
       try { await fn(); aviso(""); }
       catch (e) {
+        if (e && (e.name === "AbortError" || /abort/i.test(e.message || ""))) { aviso(""); return; }
         aviso(e && e.message === "permiso-denegado"
-          ? "Hay que permitir la lectura del archivo para actualizar."
-          : "No se pudo leer: " + (e && e.message ? e.message : e), true);
+          ? "Hay que permitir la lectura del archivo para poder actualizarlo."
+          : "No se pudo leer el archivo. " + (e && e.message ? e.message : ""), true);
       }
     }
     $("btn-enlazar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
