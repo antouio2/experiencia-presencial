@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero de portafolio · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=4">
+<link rel="stylesheet" href="tablero.css?v=5">
 </head>
 <body>
 <div id="bar"></div>
@@ -26,22 +26,27 @@
   <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a>
   <span>›</span>
   <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
-  <span>›</span><b>Portafolio del canal presencial</b>
+  <span>›</span><b>Tablero de portafolio</b>
 </div></div>
 
 <div class="tb-top"><div class="wrap">
-  <h1 style="font-size:1.3rem;margin:0">Portafolio del canal presencial</h1>
+  <h1 style="font-size:1.3rem;margin:0">Tablero de portafolio</h1>
   <span class="tb-sp"></span>
   <span class="tb-corte" id="corte"></span>
-  <span class="tb-origen" id="caja-origen">
-    <span id="origen"></span>
-    <button id="btn-cambiar" title="Enlazar otro archivo">cambiar archivo</button>
-    <button id="btn-desconectar" title="Dejar de usar este archivo">desconectar</button>
-  </span>
-  <span class="tb-f oculto" id="caja-hoja"><label>Hoja</label><select id="f-hoja"></select></span>
   <span class="tb-corte" id="estado"></span>
-  <button class="btn" id="btn-exportar">Exportar</button>
   <button class="btn pri" id="btn-actualizar">Actualizar</button>
+  <details class="menu"><summary aria-label="Más opciones">···</summary>
+    <div class="menu-caja">
+      <div class="menu-tit">Archivo</div>
+      <div class="menu-dato"><span id="origen"></span><span id="hoja-actual"></span></div>
+      <button id="btn-cambiar">Conectar otro archivo</button>
+      <button id="btn-desconectar">Desconectar</button>
+      <div class="menu-tit">Exportar</div>
+      <button id="btn-pdf-vista">PDF de esta vista</button>
+      <button id="btn-pdf-todo">PDF del tablero completo</button>
+      <button id="btn-exportar">Datos en Excel</button>
+    </div>
+  </details>
 </div></div>
 
 <main>
@@ -56,6 +61,8 @@
     <p class="nota" id="txt-enlace">El archivo no se envía a ningún servidor: se lee en su propio equipo y el tablero solo recuerda dónde está.</p>
   </div>
 
+  <div class="pr-cab" id="pr-cab"></div>
+
   <!-- el archivo no trae la hoja esperada -->
   <div class="tb-vacio oculto" id="elegir-hoja">
     <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
@@ -68,12 +75,12 @@
   <div id="cuerpo" class="oculto">
 
     <div class="tb-tabs">
-      <button class="tb-tab on" data-t="1">Dónde estamos<small>municipios con y sin punto</small></button>
-      <button class="tb-tab" data-t="2">A cuánta gente atendemos<small>afiliados y cobertura</small></button>
-      <button class="tb-tab" data-t="3">Cuántos puntos tenemos<small>oficinas por territorio</small></button>
-      <button class="tb-tab" data-t="4">Quién responde por cada zona<small>analista asignado</small></button>
-      <button class="tb-tab" data-t="5">Con qué equipo contamos<small>personas en los puntos</small></button>
-      <button class="tb-tab" data-t="6">Ficha de cada punto<small>dirección, horario y estado</small></button>
+      <button class="tb-tab on" data-t="1" style="--c:#3B4C9E">¿Dónde estamos?<small>municipios con y sin punto</small></button>
+      <button class="tb-tab" data-t="2" style="--c:#2E8B8B">¿A cuánta gente atendemos?<small>afiliados y cobertura</small></button>
+      <button class="tb-tab" data-t="3" style="--c:#6B8E23">¿Cuántos puntos tenemos?<small>oficinas por territorio</small></button>
+      <button class="tb-tab" data-t="4" style="--c:#8E5BA6">¿Quién responde por cada zona?<small>analista asignado</small></button>
+      <button class="tb-tab" data-t="5" style="--c:#C77D2E">¿Con qué equipo contamos?<small>personas en los puntos</small></button>
+      <button class="tb-tab" data-t="6" style="--c:#2F6FA8">¿Cómo es cada punto?<small>dirección, horario y estado</small></button>
     </div>
 
     <div class="tb-filtros">
@@ -113,6 +120,8 @@
           <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Así se reparte la gente</h3>
+            <p class="sub">Cada figura es un grupo de personas afiliadas.</p><div class="picto" id="p2"></div></div>
           <div class="panelx" style="margin-bottom:16px"><h3>Afiliados por regional</h3>
             <p class="sub">Cómo se reparte la población entre las regionales.</p><div class="barras" id="b2"></div></div>
           <div class="panelx"><h3>Los diez departamentos con más afiliados</h3>
@@ -131,6 +140,8 @@
           <div class="mapa" id="m3"></div><div class="ley" id="m3-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>La red, casita por casita</h3>
+            <p class="sub">Cada casa representa un grupo de puntos de atención.</p><div class="picto" id="p3"></div></div>
           <div class="panelx" style="margin-bottom:16px"><h3>Puntos por tipo</h3>
             <p class="sub">Cuántos hay de cada clase.</p><div class="barras" id="b3"></div>
             <div class="leymod" id="leyenda-modelos"></div></div>
@@ -145,6 +156,9 @@
       <div class="hoja-h"><h2>¿Quién responde por cada zona?</h2>
         <p>Cada municipio tiene un analista de referencia. Aquí se ve quién lleva qué, cuánto territorio tiene a cargo y dónde la carga está desbalanceada.</p></div>
       <div class="tb-kpis" id="k4"></div>
+      <div class="panelx" style="margin-bottom:16px"><h3>El equipo que responde</h3>
+        <p class="sub">Cada carita es un analista; el tamaño y el color indican cuánto territorio lleva.</p>
+        <div class="caras" id="caras"></div></div>
       <div class="panelx" style="margin-bottom:16px"><h3>Municipios a cargo de cada analista</h3>
         <p class="sub">Los catorce con más municipios asignados.</p><div class="barras" id="b4"></div></div>
       <div class="tb-tabla"><div class="cab"><h3>Todos los analistas</h3></div>
@@ -161,6 +175,8 @@
           <div class="mapa" id="m5"></div><div class="ley" id="m5-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Quiénes están en los puntos</h3>
+            <p class="sub">Cada figura es un grupo de personas del equipo.</p><div class="picto" id="p5"></div></div>
           <div class="panelx" style="margin-bottom:16px"><h3>Qué papel cumple cada quien</h3>
             <p class="sub">Personas por rol en la selección actual.</p><div class="barras" id="b5"></div></div>
           <div class="panelx"><h3>Equipo por regional</h3>
@@ -171,7 +187,7 @@
 
     <!-- 6 -->
     <section class="hoja oculto" data-t="6">
-      <div class="hoja-h"><h2>La ficha de cada punto</h2>
+      <div class="hoja-h"><h2>¿Cómo es cada punto?</h2>
         <p>Dirección, horario, estado de operación y responsable, municipio por municipio. Busque por nombre o acote con los filtros de arriba.</p></div>
       <div class="tb-tabla">
         <div class="cab"><h3>Detalle</h3>
@@ -201,7 +217,7 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 </script>
 <script src="mapa-colombia.js?v=1"></script>
 <script src="lector-xlsx.js?v=1"></script>
-<script src="datos-dep.js?v=2"></script>
-<script src="tablero-portafolio.js?v=4"></script>
+<script src="datos-dep.js?v=3"></script>
+<script src="tablero-portafolio.js?v=5"></script>
 </body>
 </html>

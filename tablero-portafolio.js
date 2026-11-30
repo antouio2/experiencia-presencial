@@ -246,6 +246,36 @@
       .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
   }
 
+  /* ===================== COLOR DE CADA PESTAÑA ===================== */
+  var TONOTAB = ["#3B4C9E", "#2E8B8B", "#6B8E23", "#8E5BA6", "#C77D2E", "#2F6FA8"];
+
+  /* ===================== PICTOGRAMAS ===================== */
+  var FIG = {
+    persona: '<path d="M8 4.6a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2Zm0 6.2c3 0 5.2 1.7 5.2 4.1V18H2.8v-3.1c0-2.4 2.2-4.1 5.2-4.1Z"/>',
+    casa:    '<path d="M8 2.2 1.6 7.4V18h4.6v-5.1h3.6V18h4.6V7.4L8 2.2Z"/>',
+    cara:    '<path d="M8 1.4a6.6 6.6 0 1 0 0 13.2A6.6 6.6 0 0 0 8 1.4Zm-2.4 5a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm4.8 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9ZM4.9 10.2h6.2a3.2 3.2 0 0 1-6.2 0Z"/>'
+  };
+
+  /* dibuja grupos como figuritas; elige solo cuántas caben */
+  function picto(cont, grupos, icono, nombrePlural) {
+    var total = grupos.reduce(function (s, g) { return s + g.v; }, 0);
+    if (!total) { cont.innerHTML = '<p class="sub">Sin datos para esta selección.</p>'; return; }
+    var tope = 110;
+    var unidad = 1;
+    var escalones = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 500000];
+    for (var i = 0; i < escalones.length; i++) { unidad = escalones[i]; if (total / unidad <= tope) break; }
+
+    cont.innerHTML = grupos.map(function (g) {
+      var n = Math.max(g.v > 0 ? 1 : 0, Math.round(g.v / unidad));
+      var figs = "";
+      for (var k = 0; k < n; k++) figs += '<svg viewBox="0 0 16 20" fill="' + g.c + '">' + FIG[icono] + "</svg>";
+      return '<div class="pg"><div class="pg-h"><span class="pg-l">' + esc(g.l) + '</span>' +
+             '<span class="pg-v">' + mil(g.v) + "</span></div><div class=\"pg-f\">" + figs + "</div></div>";
+    }).join("");
+    cont.insertAdjacentHTML("beforeend",
+      '<p class="pg-n">Cada figura equivale a ' + mil(unidad) + " " + esc(nombrePlural) + ".</p>");
+  }
+
   /* ========================= KPIs ========================= */
   function kpis(cont, lista) {
     cont.innerHTML = lista.map(function (x) {
@@ -299,6 +329,11 @@
       etiqueta: function (v) { return mil(v) + " afiliados"; }
     });
     $("m2-t").textContent = "Entre más oscuro, más afiliados viven en ese departamento.";
+    picto($("p2"), [
+      { l: "Régimen contributivo", v: rc, c: "#2E8B8B" },
+      { l: "Régimen subsidiado", v: rs, c: "#3B4C9E" },
+      { l: "Población indígena", v: ind, c: "#C77D2E" }
+    ], "persona", "personas afiliadas");
     barras($("b2"), agrupar(f, "regional", function (d) { return d.afiliados; }), "#3B4C9E");
     barras($("b2b"), agrupar(f, "depto", function (d) { return d.afiliados; }).slice(0, 10)
       .map(function (x) { return { k: titulo(x.k), v: x.v }; }), "#2E8B8B");
@@ -318,6 +353,9 @@
       etiqueta: function (v) { return v + (v === 1 ? " punto de atención" : " puntos de atención"); }
     });
     $("m3-t").textContent = "Entre más oscuro, más puntos de atención hay en ese departamento.";
+    picto($("p3"), agrupar(con, "modelo").map(function (x) {
+      return { l: (QUEBAR[x.k] || x.k), v: x.v, c: color(x.k) };
+    }), "casa", "puntos de atención");
     barras($("b3"), agrupar(con, "modelo").map(function (x) { return { k: (QUEBAR[x.k] || x.k), kk: x.k, v: x.v }; }), "modelo");
     barras($("b3b"), agrupar(con, "regional"), "#6B8E23");
     $("leyenda-modelos").innerHTML = Object.keys(QUEES).map(function (k) {
@@ -344,6 +382,16 @@
       { n: mil(sinA), t: "Municipios sin analista", d: sinA ? "quedan sin responsable visible" : "todos tienen responsable", c: sinA ? "b" : "c" },
       { n: mil(con.length ? Math.round(con.length / Math.max(1, lista.length)) : 0), t: "Puntos por analista", d: "promedio en la selección", c: "d" }
     ]);
+    var maxM = Math.max.apply(null, lista.map(function (x) { return x.d.muni; })) || 1;
+    $("caras").innerHTML = lista.filter(function (x) { return x.a !== "Sin analista asignado"; }).slice(0, 24)
+      .map(function (x) {
+        var r = x.d.muni / maxM;
+        var tam = 42 + Math.round(r * 26);
+        var tono = r > .75 ? "#B04A6E" : (r > .45 ? "#C77D2E" : "#8E5BA6");
+        return '<div class="cara" title="' + esc(titulo(x.a)) + ": " + x.d.muni + ' municipios">' +
+          '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 16 16" fill="' + tono + '">' + FIG.cara + "</svg>" +
+          '<span class="cn">' + esc(titulo(x.a)) + '</span><span class="cm">' + x.d.muni + " mpios</span></div>";
+      }).join("");
     barras($("b4"), lista.slice(0, 14).map(function (x) { return { k: titulo(x.a), v: x.d.muni }; }), "#8E5BA6");
     $("t4").innerHTML = "<tr><th>Analista</th><th>Regionales</th><th class=\"num\">Municipios</th><th class=\"num\">Puntos</th><th class=\"num\">Afiliados</th></tr>" +
       lista.map(function (x) {
@@ -372,6 +420,9 @@
     $("m5-t").textContent = "Entre más oscuro, más personas trabajan en los puntos de ese departamento.";
     var roles = {};
     f.forEach(function (d) { Object.keys(d.roles || {}).forEach(function (r) { roles[r] = (roles[r] || 0) + d.roles[r]; }); });
+    var TONOROL = ["#2E8B8B", "#3B4C9E", "#6B8E23", "#C77D2E", "#8E5BA6", "#B04A6E"];
+    picto($("p5"), Object.keys(roles).filter(function (r) { return roles[r] > 0; })
+      .map(function (r, i) { return { l: r, v: roles[r], c: TONOROL[i % 6] }; }), "persona", "personas");
     barras($("b5"), Object.keys(roles).map(function (r) { return { k: r, v: roles[r] }; })
       .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }), "#2E8B8B");
     barras($("b5b"), agrupar(f, "regional", function (d) { return d.equipo; }), "#3B4C9E");
@@ -433,6 +484,7 @@
 
   function irA(n) {
     TAB = n;
+    document.documentElement.style.setProperty("--tabc", TONOTAB[n - 1] || TONOTAB[0]);
     Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
       b.classList.toggle("on", +b.getAttribute("data-t") === n);
     });
@@ -455,10 +507,7 @@
     $("cuerpo").classList.remove("oculto");
     $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
     $("origen").textContent = meta.nombre.replace(/\.xlsx$/i, "").slice(0, 30);
-    $("f-hoja").innerHTML = meta.hojas.map(function (h) {
-      return '<option value="' + esc(h) + '"' + (h === meta.hoja ? " selected" : "") + ">" + esc(h) + "</option>";
-    }).join("");
-    $("caja-hoja").classList.toggle("oculto", meta.hojas.length < 2);
+    $("hoja-actual").textContent = meta.hojas.length > 1 ? meta.hoja : "";
     opciones($("f-regional"), unicos("regional"), "Todo el país");
     opciones($("f-depto"), unicos("depto"), "Todos los departamentos", true);
     opciones($("f-modelo"), unicos("modelo"), "Todos los tipos de punto");
@@ -471,12 +520,13 @@
   }
 
   /* el archivo no trae la hoja esperada: que la elija */
-  function pedirHoja(hojas) {
+  function pedirHoja(hojas, sugerida) {
     $("vacio").classList.add("oculto");
     $("cuerpo").classList.add("oculto");
     $("elegir-hoja").classList.remove("oculto");
     $("lista-hojas").innerHTML = hojas.map(function (h) {
-      return '<button class="btn" data-h="' + esc(h) + '">' + esc(h) + "</button>";
+      return '<button class="btn' + (h === sugerida ? " pri" : "") + '" data-h="' + esc(h) + '">' + esc(h) +
+             (h === sugerida ? " ✓" : "") + "</button>";
     }).join("");
     Array.prototype.forEach.call($("lista-hojas").querySelectorAll("button"), function (b) {
       b.addEventListener("click", function () {
@@ -496,6 +546,23 @@
     a.download = "portafolio-canal-presencial.csv"; a.click();
   }
 
+  /* ========================= IMPRESIÓN ========================= */
+  function imprimir(todo) {
+    var nombres = ["¿Dónde estamos?", "¿A cuánta gente atendemos?", "¿Cuántos puntos tenemos?",
+                   "¿Quién responde por cada zona?", "¿Con qué equipo contamos?", "¿Cómo es cada punto?"];
+    $("pr-cab").innerHTML = "<b>Tablero de portafolio</b>" +
+      "<span>" + (todo ? "Tablero completo" : nombres[TAB - 1]) + "</span>" +
+      "<span>" + ($("alcance").textContent || "") + "</span>" +
+      "<span>" + (META ? "Datos al " + esc(META.fecha) : "") + "</span>";
+    document.body.classList.add(todo ? "pr-todo" : "pr-vista");
+    if (todo) Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) { s.classList.remove("oculto"); });
+    window.print();
+  }
+  window.addEventListener("afterprint", function () {
+    document.body.classList.remove("pr-todo", "pr-vista");
+    irA(TAB);
+  });
+
   /* ========================= ARRANQUE ========================= */
   function aviso(txt, malo) {
     var e = $("estado"); e.textContent = txt || ""; e.classList.toggle("malo", !!malo);
@@ -513,6 +580,8 @@
     });
     $("buscar6").addEventListener("input", function (e) { BUSCA = e.target.value; tab6(base()); });
     $("btn-exportar").addEventListener("click", exportar);
+    $("btn-pdf-vista").addEventListener("click", function () { imprimir(false); });
+    $("btn-pdf-todo").addEventListener("click", function () { imprimir(true); });
 
     async function cargar(fn) {
       aviso("Leyendo el archivo…");
@@ -527,9 +596,6 @@
     $("btn-enlazar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
     $("btn-actualizar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.actualizar(); }); });
     $("btn-cambiar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
-    $("f-hoja").addEventListener("change", function (e) {
-      cargar(function () { return window.DatosDEP.usarHoja(e.target.value); });
-    });
     $("btn-desconectar").addEventListener("click", async function () {
       if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que conecte otro. ¿Continuar?")) return;
       await window.DatosDEP.desconectar();
@@ -537,6 +603,7 @@
       $("cuerpo").classList.add("oculto");
       $("elegir-hoja").classList.add("oculto");
       $("vacio").classList.remove("oculto");
+      $("hoja-actual").textContent = "";
       $("vacio-t").textContent = "Conecte el archivo de datos";
       $("btn-enlazar").textContent = "Conectar el archivo";
       $("corte").textContent = ""; $("origen").textContent = ""; aviso("");

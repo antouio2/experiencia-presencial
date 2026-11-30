@@ -160,3 +160,99 @@ table.dt tr:hover td{background:var(--tint)}
 #caja-hoja label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:700}
 #caja-hoja select{min-width:170px}
 .tb-origen button+button{margin-left:2px}
+
+/* ---------- color propio de cada pestaña ---------- */
+.tb-tab{--c:var(--p)}
+.tb-tab:hover{color:var(--c)}
+.tb-tab.on{color:var(--c);border-bottom-color:var(--c)}
+.tb-tab.on small{color:var(--c)}
+.hoja-h h2{color:var(--tabc,var(--deep))}
+.kpi::after{background:var(--tabc,var(--p))}
+
+/* ---------- menú discreto ---------- */
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;width:34px;height:32px;
+  display:grid;place-items:center;color:var(--soft);font-size:15px;letter-spacing:1px;line-height:1;background:#fff;transition:.16s}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{border-color:var(--p);color:var(--p)}
+.menu-caja{position:absolute;right:0;top:40px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 10px 30px rgba(20,35,70,.14);padding:8px;min-width:238px;z-index:70}
+.menu-tit{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:700;padding:7px 9px 4px}
+.menu-dato{font-size:11.5px;color:var(--soft);padding:0 9px 7px;line-height:1.4;word-break:break-word}
+.menu-dato span+span::before{content:" · "}
+.menu-caja button{display:block;width:100%;text-align:left;border:0;background:none;font-family:inherit;font-size:13px;
+  color:var(--ink);padding:8px 9px;border-radius:7px;cursor:pointer;transition:.14s}
+.menu-caja button:hover{background:var(--tint);color:var(--p)}
+
+/* ---------- pictogramas ---------- */
+.picto .pg{margin-bottom:13px}
+.pg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px}
+.pg-l{font-weight:700;color:var(--body)}
+.pg-v{font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums}
+.pg-f{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.pg-f svg{width:13px;height:16px;display:block;transition:transform .15s}
+.pg-f svg:hover{transform:translateY(-2px) scale(1.14)}
+.pg-n{font-size:11.5px;color:var(--soft);margin:2px 0 0}
+
+/* ---------- caritas de analistas ---------- */
+.caras{display:flex;flex-wrap:wrap;gap:16px 14px}
+.cara{display:flex;flex-direction:column;align-items:center;width:92px;text-align:center;cursor:default}
+.cara svg{transition:transform .18s}
+.cara:hover svg{transform:translateY(-3px) scale(1.06)}
+.cn{font-size:11px;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.25}
+.cm{font-size:10.5px;color:var(--soft);margin-top:1px}
+
+/* ---------- impresión ---------- */
+.pr-cab{display:none}
+@media print{
+  @page{size:letter landscape;margin:9mm}
+  .hdr,.crumb,.tb-top,.tb-tabs,.tb-filtros,.tb-alcance,.tb-aviso,.menu,footer,#bar,#tip,.pista,.ayuda{display:none!important}
+  body{background:#fff}
+  main,.blk{padding:0!important}
+  .pr-cab{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--p);
+    padding-bottom:7px;margin-bottom:12px;font-size:10.5px;color:#55657a}
+  .pr-cab b{font-size:14px;color:var(--deep)}
+  .panelx,.kpi,.tb-tabla,.br,.cara,.pg{break-inside:avoid}
+  .tb-scroll{max-height:none;overflow:visible}
+  .hoja{break-after:page}
+  .hoja:last-of-type{break-after:auto}
+  .hoja-h p{font-size:10.5px}
+  .tb-grid{gap:10px}
+  body.pr-vista .hoja.oculto{display:none!important}
+  body.pr-vista main{zoom:.66}
+  body.pr-todo main{zoom:.62}
+  table.dt{font-size:9px}
+  table.dt td,table.dt th{padding:3px 6px}
+}
+
+/* ---------- ajustes finos de impresión ---------- */
+@media print{
+  .tb-grid{grid-template-columns:1.15fr 1fr!important;gap:9px!important}
+  .tb-kpis{grid-template-columns:repeat(4,1fr)!important;gap:7px!important;margin-bottom:10px!important}
+  .mapa{max-width:250px}
+  .panelx{padding:10px 12px!important;margin-bottom:9px!important}
+  .kpi{padding:9px 11px!important}
+  .kpi .n{font-size:1.2rem!important}
+  .kpi .t{font-size:8.5px!important;margin-top:3px!important}
+  .kpi .d{font-size:8.5px!important;margin-top:2px!important}
+  .panelx h3{font-size:11.5px!important;margin-bottom:1px!important}
+  .panelx .sub{font-size:9px!important;margin-bottom:6px!important}
+  .hoja-h{margin-bottom:9px!important}
+  .hoja-h h2{font-size:15px!important}
+  .bar{font-size:9px!important;grid-template-columns:120px 1fr 54px!important}
+  .bar .tr{height:11px!important}
+  .ley{font-size:8px!important;gap:6px!important;margin-top:7px!important}
+  .brechas{gap:7px!important}
+  .br{padding:8px 10px!important}
+  .br .m{font-size:11px!important}.br .d{font-size:8.5px!important}.br .n{font-size:13px!important;margin-top:4px!important}
+  .pg-f svg{width:9px;height:11px}
+  .pg-h{font-size:9px!important}
+  .pg-n{font-size:8px!important}
+  .caras{gap:9px!important}
+  .cara{width:62px}
+  .cn{font-size:8px!important}.cm{font-size:7.5px!important}
+  .cara svg{width:30px!important;height:30px!important}
+  .leymod{font-size:8.5px!important;gap:5px 11px!important}
+  body.pr-vista main{zoom:.80}
+  body.pr-todo main{zoom:.78}
+}

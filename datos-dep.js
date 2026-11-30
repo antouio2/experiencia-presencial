@@ -29,7 +29,7 @@ window.DatosDEP = (function () {
   "use strict";
 
   var BD = "dep-datos", ALM = "enlaces", CLAVE_ARCHIVO = "excel-central";
-  var cfg = null, handle = null, libro = null, infoArchivo = null, hojaActual = null;
+  var cfg = null, handle = null, libro = null, infoArchivo = null, hojaActual = null, preguntar = false;
 
   function norm(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -90,7 +90,9 @@ window.DatosDEP = (function () {
     };
   }
 
-  /* elige la hoja: la guardada, la del tablero, o pregunta */
+  /* Elige la hoja. Al conectar un archivo nuevo SIEMPRE pregunta,
+     porque es el único momento en que tiene sentido hacerlo. Al
+     actualizar usa la que quedó guardada, sin molestar. */
   async function entregar() {
     var guardada = null;
     try { guardada = localStorage.getItem(llaveHoja()); } catch (e) {}
@@ -99,11 +101,15 @@ window.DatosDEP = (function () {
     for (var k = 0; k < candidatas.length && i < 0; k++) {
       i = libro.hojas.findIndex(function (h) { return norm(h) === norm(candidatas[k]); });
     }
-    if (i < 0) {
-      if (cfg.alPedirHoja) { cfg.alPedirHoja(libro.hojas.slice()); return { estado: "elegir-hoja" }; }
-      throw new Error("El archivo no tiene la hoja «" + cfg.hojaPorDefecto + "». Tiene: " + libro.hojas.join(", ") + ".");
+    var hayQuePreguntar = (preguntar && libro.hojas.length > 1) || i < 0;
+    preguntar = false;
+    if (hayQuePreguntar && cfg.alPedirHoja) {
+      cfg.alPedirHoja(libro.hojas.slice(), i >= 0 ? libro.hojas[i] : null);
+      return { estado: "elegir-hoja" };
     }
+    if (i < 0) throw new Error("El archivo no tiene la hoja «" + cfg.hojaPorDefecto + "». Tiene: " + libro.hojas.join(", ") + ".");
     hojaActual = libro.hojas[i];
+    try { localStorage.setItem(llaveHoja(), hojaActual); } catch (e) {}
     cfg.alCargar(await libro.filas(i), meta());
     return { estado: "cargado" };
   }
@@ -150,6 +156,7 @@ window.DatosDEP = (function () {
     handle = h;
     await guardarEnlace(h);
     try { localStorage.removeItem(llaveHoja()); } catch (e) {}   /* archivo nuevo, hoja nueva */
+    preguntar = true;
     return usarArchivo(await leerDeHandle(h, true));
   }
 
