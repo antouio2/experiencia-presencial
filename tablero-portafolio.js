@@ -186,23 +186,9 @@
              '" stroke="#fff" stroke-width="1.1"/>';
     }).join("");
 
-    /* el archipiélago va en un recuadro aparte: está tan al noroeste
-       que, dibujado en su sitio, descuadra todo el mapa */
-    var vb = M.vb || [0, 0, M.w, M.h], inset = "";
-    if (M.isla && M.dep[nIsla]) {
-      var c = M.isla.caja, iw = c[2] - c[0], ih = c[3] - c[1];
-      var lado = vb[3] * 0.12, k = Math.min(lado / Math.max(iw, 1), lado / Math.max(ih, 1)) * 0.62;
-      var bx = vb[0] + vb[2] * 0.015, by = vb[1] + vb[3] * 0.015;
-      var v = valores[nIsla] || 0;
-      inset = '<g><rect x="' + bx + '" y="' + by + '" width="' + lado + '" height="' + lado +
-        '" rx="5" fill="#fff" stroke="#dde5f0" stroke-width="1.4"/>' +
-        '<g transform="translate(' + (bx + lado / 2 - (c[0] + iw / 2) * k) + "," + (by + lado / 2 - (c[1] + ih / 2) * k) +
-        ") scale(" + k.toFixed(3) + ')"><path class="dp" data-d="' + esc(nIsla) + '" data-v="' + v +
-        '" d="' + M.dep[nIsla] + '" fill="' + tono(v) + '" stroke="#fff" stroke-width="' + (1.1 / k).toFixed(1) + '"/></g>' +
-        '<text x="' + (bx + lado / 2) + '" y="' + (by + lado + 13) + '" class="isl">San Andrés</text></g>';
-    }
+    var vb = M.vb || [0, 0, M.w, M.h];
 
-    cont.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Mapa de Colombia">' + paths + inset + "</svg>";
+    cont.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Mapa de Colombia">' + paths + "</svg>";
 
     /* leyenda graduada */
     var ley = esc5.map(function (c, i) {

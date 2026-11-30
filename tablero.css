@@ -312,5 +312,3 @@ table.dt tr:hover td{background:var(--tint)}
   body.pr-todo main{zoom:.70}
 }
 
-/* etiqueta del recuadro del archipiélago */
-.isl{text-anchor:middle;font-size:15px;fill:#7E8CA0;font-family:inherit;font-weight:600}
