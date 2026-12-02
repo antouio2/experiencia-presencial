@@ -312,3 +312,9 @@ table.dt tr:hover td{background:var(--tint)}
   body.pr-todo main{zoom:.70}
 }
 
+
+/* ---------- pestanas del tablero en una sola linea ---------- */
+.tb-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tb-tabs::-webkit-scrollbar{display:none}
+.tb-tab{flex:1 1 0;min-width:150px;padding:9px 12px 10px;font-size:13px}
+.tb-tab small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

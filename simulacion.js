@@ -288,7 +288,7 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
       var n = P.sillas, porFila = Math.min(5, Math.ceil(n / 2)), i;
       for (i = 0; i < n; i++) SILLAS.push({ x: 196 + (i % porFila) * 62, y: 206 + Math.floor(i / porFila) * 62 });
       PUESTOS = [];
-      var np = P.puestos, alto = Math.min(118, 400 / np);
+      var np = P.puestos, alto = Math.min(118, 330 / np);
       var y0 = Math.max(112, 262 - (np - 1) * alto / 2);
       for (i = 0; i < np; i++) PUESTOS.push({ x: 700, y: y0 + i * alto, n: i + 1 });
     }
@@ -341,12 +341,12 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
           '<rect x="' + (p.x + 10) + '" y="' + (p.y + 15) + '" width="4" height="7" rx="2" fill="#cdd9e6"/></g>';
       });
 
-      s += marcador(470, 152, 'esperando fuera de pantalla');
+      s += marcador(W - m - 86, H - m - 34, 'esperando adicionales');
 
       s += '<text x="640" y="72" font-size="12.5" fill="#5b7187" font-weight="700">' +
            (cfg.terceros ? 'Módulo de Nueva EPS' : 'Puestos de atención') + '</text>';
       PUESTOS.forEach(function (p, i) {
-        var h = Math.min(62, 400 / P.puestos - 18);
+        var h = Math.min(62, 330 / P.puestos - 18);
         s += '<g id="simPuesto' + i + '">' +
           '<circle class="simPulso" cx="' + (p.x - 54) + '" cy="' + p.y + '" r="16" fill="' + C.a + '" opacity="0"/>' +
           '<rect x="' + (p.x - 54) + '" y="' + (p.y - h / 2) + '" width="150" height="' + h + '" rx="12" fill="url(#simMueble)" stroke="#dbe4ee" stroke-width="2" filter="url(#simSombra)"/>' +
@@ -385,12 +385,19 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
       else {
         p.dePie = true; sinSilla++;
         var k = personas.filter(function (o) { return o.dePie; }).length;
-        p.destino = { x: 334 + (k % 6) * 32, y: 404 + Math.floor(k / 6) * 28 };
+        p.destino = { x: 334 + (k % 6) * 32, y: 400 + Math.floor(k / 6) * 36 };
       }
     }
 
+    /* cuantos estan esperando a la vista: sentados, de pie o tomando turno */
+    function enEspera() {
+      return personas.filter(function (p) { return /toKiosk|atKiosk|toSeat|seated/.test(p.estado); }).length;
+    }
+    /* se dibujan todas las sillas mas diez personas de pie (nunca menos de 12) */
+    function topeEspera() { return Math.max(12, P.sillas + 10); }
+
     function nace(manual, esperaPrevia) {
-      if (personas.length > TOPE_DIBUJO) {
+      if (enEspera() >= topeEspera()) {
         /* no cabe en pantalla: se guarda su hora de llegada y entra despues */
         colaOculta.push(tSim); llegados++; return;
       }
@@ -437,7 +444,7 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
 
         /* si se libero espacio en pantalla, entra el mas antiguo de la cola oculta */
         var hueco = 0;
-        while (colaOculta.length && personas.length <= TOPE_DIBUJO && hueco++ < 6) {
+        while (colaOculta.length && enEspera() < topeEspera() && hueco++ < 6) {
           nace(false, tSim - colaOculta.shift());
         }
         pintarMas(colaOculta.length);
@@ -519,7 +526,7 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
           { l: 'Tiempo simulado', v: reloj(tSim),
             d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a un minuto simulado.' },
           { l: 'En espera', v: cola,
-            d: 'Afiliados que ya están en el punto y todavía no han sido llamados a un puesto: incluye a quienes toman turno, están sentados o esperan de pie. En pantalla se dibujan hasta 27; si la demanda supera esa cifra, el resto se cuenta aquí y aparece en el marcador naranja, conservando su tiempo de espera.' },
+            d: 'Afiliados que ya están en el punto y todavía no han sido llamados a un puesto: incluye a quienes toman turno, están sentados o esperan de pie. En pantalla se dibujan todas las sillas ocupadas más diez personas de pie; si la demanda supera esa cifra, el resto se cuenta aquí y aparece como «esperando adicionales» en la esquina, conservando su tiempo de espera.' },
           { l: 'Espera promedio', v: Math.round(prom) + ' min',
             d: 'Minutos que pasan, en promedio, desde que el afiliado queda en la sala hasta que lo llaman a un puesto. No incluye la duración de la atención.' },
           { l: 'Espera máxima', v: Math.round(esperaMax) + ' min',
@@ -813,7 +820,7 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
       s += '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" rx="18" fill="url(#simPiso)" stroke="#dde6ef" stroke-width="2"/>';
       s += '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" rx="18" fill="url(#simBaldosa)"/>';
       s += '<text x="44" y="52" font-size="12.5" fill="#5b7187" font-weight="700">Zona dispersa · baja concentración de afiliados</text>';
-      s += marcador(545, 62, 'solicitudes fuera de pantalla');
+      s += marcador(W - 24 - 86, H - 24 - 34, 'solicitudes adicionales');
 
       var alto = 58 + P.asesores * 16;
       s += '<g filter="url(#simSombra)">' +
@@ -984,7 +991,7 @@ window.MONTAR_SIMULADOR = function (claveForzada) {
           { l: 'Tiempo simulado', v: reloj(tSim),
             d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a dos minutos simulados.' },
           { l: 'En cola', v: cola,
-            d: 'Solicitudes que ya entraron por WhatsApp o Call Center y que ningún asesor ha tomado todavía. En pantalla se dibujan hasta diez; el resto se cuenta aquí y aparece en el marcador naranja, conservando su tiempo de espera.' },
+            d: 'Solicitudes que ya entraron por WhatsApp o Call Center y que ningún asesor ha tomado todavía. En pantalla se dibujan hasta diez; el resto se cuenta aquí y aparece como «solicitudes adicionales» en la esquina, conservando su tiempo de espera.' },
           { l: 'En gestión digital', v: gest,
             d: 'Solicitudes que un asesor está atendiendo en este momento por canal digital.' },
           { l: 'Esperando visita', v: vis,
