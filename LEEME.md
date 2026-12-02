@@ -1,7 +1,7 @@
 # Experiencia Presencial · Páginas de conocimiento
 
-Sitio estático con las páginas de los **subprocesos** y los **modelos de atención**
-de la Dirección de Experiencia Presencial de Nueva EPS.
+Sitio estático de la Dirección de Experiencia Presencial de Nueva EPS: subprocesos,
+modelos de atención, simuladores y tableros de control, en tres páginas.
 
 No usa frameworks, ni compilación, ni dependencias externas: son archivos HTML, CSS
 y JavaScript planos. Cualquier persona con un editor de texto puede modificarlos y
@@ -15,37 +15,42 @@ volverlos a subir.
 
 ## Inventario de archivos
 
-### Motor compartido
+### Páginas
 
-| Archivo | Qué hace | ¿Se edita? |
+| Archivo | Qué es | Enlaces directos |
 |---|---|---|
-| `estilos.css` | Estilos de todas las páginas | Solo para cambios de diseño global |
-| `pagina.js` | Motor de las páginas de **subproceso** | No |
-| `pagina-modelos.js` | Motor de las páginas de **modelo** | No |
-| `simulacion.js` | Simulaciones animadas de los modelos | Solo el bloque `ESCENARIOS` del inicio |
-| `simulacion.css` | Estilos de las simulaciones | Solo para cambios de diseño |
+| `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
+| `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
+| `tableros.html` | Tableros de control | `#subprocesos` `#requerimientos` `#mejora` `#proyectos` `#filas` |
+| `tablero-portafolio.html` | Tablero de portafolio (con la misma barra de pestañas) | |
+| `app-presentaciones.html` | Entrada del generador de presentaciones | |
+| `guia-edicion.html` | Guía de mantenimiento | |
+| `index.html`, `404.html` | Redirigen la raíz y los enlaces antiguos a su pestaña nueva | |
 
 ### Contenido (aquí se edita el texto)
 
 | Archivo | Qué contiene |
 |---|---|
 | `contenido.js` | Textos y colores de los 4 subprocesos |
-| `contenido-modelos.js` | Textos y colores de los 6 modelos de atención |
+| `contenido-modelos.js` | Textos y colores de los 6 modelos, y el bloque `ENFOQUE_DIFERENCIAL` que se muestra en todos |
+| `tableros-lista.js` | Nombre, orden, color y destino de los 6 tableros |
 
-### Páginas
+### Motor (normalmente no se toca)
 
-| Archivo | Página |
+| Archivo | Qué hace |
 |---|---|
-| `index.html`, `control.html`, `arquitectura.html`, `operativa.html`, `informacion.html` | Subprocesos |
-| `oaa.html`, `paf.html`, `paa.html`, `pod.html`, `ait.html`, `abt.html` | Modelos de atención |
-| `guia-edicion.html` | Guía de mantenimiento |
+| `estilos.css`, `unificado.css` | Diseño general y barra de pestañas |
+| `pagina-conocimiento.js` | Arma `conocimiento.html` |
+| `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
+| `pagina-tableros.js` | Arma `tableros.html` |
+| `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
 
 ### Imágenes
 
 | Archivo | Uso |
 |---|---|
-| `img-*.jpg` | Banners de las páginas de subproceso |
-| `hero-*.svg` | Banners de las páginas de modelo (vectoriales, editables con cualquier editor SVG o de texto) |
+| `img-*.jpg` | Banners de los subprocesos |
+| `hero-*.svg` | Banners de los modelos (vectoriales) |
 
 ---
 

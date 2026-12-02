@@ -2,7 +2,7 @@
    CONTENIDO DE LAS PAGINAS DE MODELOS DE ATENCION
    Direccion de Experiencia Presencial - Nueva EPS
 
-   Mismo motor que las paginas de subproceso (pagina.js, estilos.css).
+   Los arma pagina-conocimiento.js, el mismo motor de los subprocesos.
    Este archivo reemplaza a contenido.js solo en las paginas de modelos.
    ============================================================ */
 

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Experiencia Presencial</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Las paginas antiguas se unificaron. Si alguien llega con un enlace viejo,
+   lo llevamos a la pestaña equivalente. */
+(function(){
+  var base = location.pathname.replace(/[^\/]*$/, '');
+  var arch = location.pathname.split('/').pop().replace(/\.html$/, '');
+  var q = new URLSearchParams(location.search);
+  var SUB = ['arquitectura','control','operativa','informacion'];
+  var MOD = ['oaa','paf','paa','pod','ait','abt'];
+  var destino = 'conocimiento.html';
+  var m = /^sim-(\w+)$/.exec(arch);
+  if (m && MOD.indexOf(m[1]) >= 0)                       destino = 'simulador.html#' + m[1];
+  else if (SUB.indexOf(arch) >= 0 || MOD.indexOf(arch) >= 0) destino = 'conocimiento.html#' + arch;
+  else if (arch === 'tablero-en-construccion')            destino = 'tableros.html#' + (q.get('t') || 'subprocesos');
+  location.replace(base + destino);
+})();
+</script></head>
+<body style="font-family:Segoe UI,Arial,sans-serif;padding:40px;color:#26405c">
+<p>Esta página cambió de lugar. Si no te redirige sola, entra a <a href="conocimiento.html">Experiencia Presencial</a>.</p>
+</body></html>

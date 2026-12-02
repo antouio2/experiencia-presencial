@@ -64,7 +64,6 @@
     <li><a href="#nuevo">Agregar un modelo nuevo</a></li>
     <li><a href="#publicar">Publicar los cambios</a></li>
     <li><a href="#sharepoint">Alojar el sitio en SharePoint</a></li>
-    <li><a href="#cobertura">El módulo de Cobertura territorial</a></li>
     <li><a href="#problemas">Problemas frecuentes</a></li>
   </ol>
 </div></nav>
@@ -80,10 +79,14 @@
   <p>Esa decisión es deliberada: significa que el sitio se puede mover a cualquier servidor,
   copiar a una carpeta o entregar a otro proveedor sin ataduras, y que seguirá funcionando
   dentro de varios años sin mantenimiento técnico.</p>
-  <p>Hay dos familias de páginas que comparten el mismo diseño pero tienen motores separados:
-  los <strong>subprocesos</strong> (Arquitectura y Territorio, Control y Estabilidad,
-  Gestión Operativa, Información y Analítica) y los <strong>modelos de atención</strong>
-  (OAA, PAF, PAA y PAA-R, POD, A-IT, AB-T).</p>
+  <p>El sitio son <strong>tres páginas</strong>, cada una con pestañas internas:</p>
+  <table>
+    <tr><th>Página</th><th>Qué contiene</th><th>Enlaces directos</th></tr>
+    <tr><td><code>conocimiento.html</code></td><td>Los 4 subprocesos y los 6 modelos de atención. Dentro de los subprocesos solo se navega entre subprocesos, y dentro de los modelos solo entre modelos.</td><td><code>#arquitectura</code> <code>#control</code> <code>#operativa</code> <code>#informacion</code><br><code>#oaa</code> <code>#paf</code> <code>#paa</code> <code>#pod</code> <code>#ait</code> <code>#abt</code></td></tr>
+    <tr><td><code>simulador.html</code></td><td>Los 6 simuladores en una sola vista, con selector de modelo.</td><td><code>#oaa</code> … <code>#abt</code></td></tr>
+    <tr><td><code>tableros.html</code></td><td>Los tableros de control. El de portafolio vive en su propia página (<code>tablero-portafolio.html</code>) con la misma barra de pestañas.</td><td><code>#subprocesos</code> <code>#requerimientos</code> <code>#mejora</code> <code>#proyectos</code> <code>#filas</code></td></tr>
+  </table>
+  <p>Cada tarjeta de SharePoint apunta a la página con su <code>#clave</code> al final, y así abre directamente en la pestaña que corresponde.</p>
 </div></section>
 
 <section id="archivos"><div class="wrap">
@@ -93,34 +96,33 @@
   <table>
     <tr><th>Archivo</th><th>Qué hace</th></tr>
     <tr><td><code>estilos.css</code></td><td>Diseño de todas las páginas: tipografía, colores base, tarjetas, espaciados.</td></tr>
-    <tr><td><code>pagina.js</code></td><td>Arma las páginas de subproceso a partir de <code>contenido.js</code>.</td></tr>
-    <tr><td><code>pagina-modelos.js</code></td><td>Arma las páginas de modelo a partir de <code>contenido-modelos.js</code>.</td></tr>
-    <tr><td><code>pagina-simulador.js</code></td><td>Arma la cabecera y la navegación de las páginas <code>sim-*.html</code>.</td></tr>
+    <tr><td><code>unificado.css</code></td><td>Barra de pestañas y bloques propios de las páginas unificadas (enfoque diferencial, por ejemplo).</td></tr>
+    <tr><td><code>pagina-conocimiento.js</code></td><td>Arma <code>conocimiento.html</code>: subprocesos a partir de <code>contenido.js</code> y modelos a partir de <code>contenido-modelos.js</code>.</td></tr>
+    <tr><td><code>pagina-simuladores.js</code></td><td>Arma <code>simulador.html</code>: pestañas, título e introducción de cada simulador.</td></tr>
+    <tr><td><code>pagina-tableros.js</code></td><td>Arma <code>tableros.html</code>.</td></tr>
+    <tr><td><code>tablero-portafolio.js</code>, <code>tablero.css</code>, <code>mapa-colombia.js</code>, <code>lector-xlsx.js</code>, <code>datos-dep.js</code></td><td>Tablero de portafolio: gráficos, diseño, mapa y lectura del Excel.</td></tr>
     <tr><td><code>simulacion.js</code></td><td>Construye y anima los simuladores. Tiene un bloque de parámetros editable al inicio.</td></tr>
     <tr><td><code>simulacion.css</code></td><td>Diseño de los controles, indicadores y contadores del simulador.</td></tr>
   </table>
 
-  <div class="nota"><strong>Dos páginas por modelo, deliberadamente desconectadas.</strong>
-  <code>oaa.html</code> explica el modelo para cualquier lector; <code>sim-oaa.html</code> contiene
-  el simulador, que es una herramienta técnica. <strong>La página de modelo no enlaza al
-  simulador</strong>, y es intencional: el único acceso es el botón "Ver simulación" del portal,
-  cuya visibilidad se controla por audiencia. Si se agregara un enlace en la página de modelo,
-  cualquiera que llegue al modelo llegaría también al simulador y ese control se perdería.
-  El simulador sí enlaza de vuelta al modelo, que es público.</div>
+  <div class="nota"><strong>La ficha del modelo no enlaza al simulador, a propósito.</strong>
+  El acceso al simulador es el banner "Simulador de capacidad" de la página Modelos en SharePoint.
+  El simulador sí enlaza de vuelta a la ficha de cada modelo.</div>
 
   <h3>Contenido — aquí se edita el texto</h3>
   <table>
     <tr><th>Archivo</th><th>Qué contiene</th></tr>
     <tr><td><code>contenido.js</code></td><td>Todos los textos y colores de los 4 subprocesos.</td></tr>
-    <tr><td><code>contenido-modelos.js</code></td><td>Todos los textos y colores de los 6 modelos de atención.</td></tr>
+    <tr><td><code>contenido-modelos.js</code></td><td>Todos los textos y colores de los 6 modelos de atención. Al final está el bloque <code>ENFOQUE_DIFERENCIAL</code>, que se muestra igual en los seis modelos.</td></tr>
+    <tr><td><code>tableros-lista.js</code></td><td>Nombre, orden, color y destino de los 6 tableros. Cuando un tablero esté listo, se escribe su archivo en <code>url</code> y deja de verse "en construcción".</td></tr>
   </table>
 
   <h3>Páginas e imágenes</h3>
   <table>
     <tr><th>Archivo</th><th>Qué es</th></tr>
-    <tr><td><code>oaa.html</code>, <code>paf.html</code>, <code>paa.html</code>,<br><code>pod.html</code>, <code>ait.html</code>, <code>abt.html</code></td><td>Una por modelo. Son plantillas casi vacías: solo declaran cuál modelo mostrar y cargan el motor.</td></tr>
-    <tr><td><code>sim-oaa.html</code>, <code>sim-paf.html</code>, …</td><td>Una por simulador, con la misma lógica: declaran el modelo y cargan el simulador.</td></tr>
-    <tr><td><code>index.html</code>, <code>control.html</code>, <code>arquitectura.html</code>, <code>operativa.html</code>, <code>informacion.html</code></td><td>Una por subproceso.</td></tr>
+    <tr><td><code>conocimiento.html</code>, <code>simulador.html</code>, <code>tableros.html</code>, <code>tablero-portafolio.html</code></td><td>Las páginas del sitio.</td></tr>
+    <tr><td><code>app-presentaciones.html</code></td><td>Entrada del generador de presentaciones (módulo Biblioteca).</td></tr>
+    <tr><td><code>index.html</code>, <code>404.html</code></td><td>Redirigen: la dirección raíz lleva a conocimiento, y cualquier enlace a una página antigua (por ejemplo <code>oaa.html</code> o <code>sim-paf.html</code>) lleva a su pestaña nueva.</td></tr>
     <tr><td><code>hero-*.svg</code></td><td>Ilustración del banner de cada modelo. Son vectores: se ven nítidos en cualquier pantalla y pesan muy poco.</td></tr>
     <tr><td><code>img-*.jpg</code></td><td>Fotografía del banner de cada subproceso.</td></tr>
   </table>
@@ -209,7 +211,7 @@
     proporción aproximada 16:9 y que lo importante quede en la mitad derecha, porque el borde
     izquierdo se difumina sobre el texto.</li>
     <li><strong>Usar una fotografía</strong>: subir la imagen como <code>img-&lt;clave&gt;.jpg</code> y cambiar
-    en <code>pagina-modelos.js</code> la línea que arma el fondo del banner, reemplazando
+    en <code>pagina-conocimiento.js</code> la línea que arma el fondo del banner de los modelos, reemplazando
     <code>'hero-' + CLAVE + '.svg'</code> por <code>'img-' + CLAVE + '.jpg'</code>.</li>
     <li><strong>Editar el vector</strong>: los SVG son texto plano, se pueden abrir en un editor y
     cambiar colores o formas, o abrirlos en una herramienta de diseño vectorial.</li>
@@ -322,12 +324,12 @@
     <li><strong>Orden:</strong> agregar esa clave a la lista <code>window.ORDEN</code> del mismo archivo,
     en la posición donde deba aparecer.</li>
     <li><strong>Color:</strong> agregar su entrada en <code>window.COLORES</code>.</li>
-    <li><strong>Página:</strong> duplicar un archivo como <code>oaa.html</code>, renombrarlo a
-    <code>nuevo.html</code> y cambiar adentro la línea <code>window.CLAVE="oaa";</code> por
-    <code>window.CLAVE="nuevo";</code>.</li>
+    <li><strong>Página:</strong> no hay que crear ninguna. El modelo aparece solo como pestaña en
+    <code>conocimiento.html</code>, y se enlaza desde SharePoint con <code>conocimiento.html#nuevo</code>.</li>
     <li><strong>Banner:</strong> agregar <code>hero-nuevo.svg</code>.</li>
     <li><strong>Simulación</strong> (opcional): agregar su bloque en <code>ESCENARIOS</code> dentro de
-    <code>simulacion.js</code>, reutilizando uno de los tres modos.</li>
+    <code>simulacion.js</code>, reutilizando uno de los tres modos, y su subtítulo e introducción
+    en el bloque <code>FICHA</code> de <code>pagina-simuladores.js</code>.</li>
   </ol>
   <p>Las tarjetas de "Otros modelos" de todas las páginas se actualizan solas, porque se construyen
   a partir de <code>window.ORDEN</code>.</p>
@@ -428,47 +430,8 @@
   de autenticación: dentro de SharePoint (opción B) o en un servidor interno (opción C).</div>
 </div></section>
 
-<section id="cobertura"><div class="wrap">
-  <h2>10. El módulo de Cobertura territorial</h2>
-  <p>La página <code>cobertura.html</code> funciona igual que las de modelo, pero con archivos propios. Es el módulo 3 del sitio.</p>
-
-  <table>
-    <tr><th>Archivo</th><th>Para qué sirve</th><th>¿Se edita?</th></tr>
-    <tr><td><code>cobertura.html</code></td><td>Estructura de la página. Solo títulos de sección.</td><td>Casi nunca</td></tr>
-    <tr><td><code>contenido-cobertura.js</code></td><td>Todos los textos, las cifras por regional y los enlaces.</td><td><b>Sí, aquí se trabaja</b></td></tr>
-    <tr><td><code>cobertura.css</code></td><td>Estilos propios del módulo y los colores, en el bloque <code>:root</code> del inicio.</td><td>Solo para colores</td></tr>
-    <tr><td><code>pagina-cobertura.js</code></td><td>Motor que arma la página. No contiene texto.</td><td>No</td></tr>
-    <tr><td><code>hero-cobertura.svg</code></td><td>Ilustración del banner.</td><td>Opcional</td></tr>
-  </table>
-
-  <h3>Actualizar las cifras del registro visual</h3>
-  <p>En <code>contenido-cobertura.js</code>, dentro de <code>regionales</code>, cada regional tiene un bloque <code>c</code> con el número de catálogos por modelo y una lista <code>dep</code> con sus departamentos:</p>
-  <pre><code>{ id:"NORTE", l:"Norte",
-  c:{ "OAA":34, "PAA":32, "PAA-R":0, "PAF":48 },
-  dep:["Magdalena","Bolívar","Atlántico","Cesar","Sucre"] },</code></pre>
-  <p>El <code>id</code> debe coincidir exactamente con el nombre de la carpeta en SharePoint sin la palabra <em>REGIONAL</em>. El <code>l</code> es lo que se ve en pantalla. Las barras de composición y los totales se recalculan solos.</p>
-
-  <div class="nota ojo">
-    <b>Las cifras cuentan catálogos, no puntos activos.</b> Si se usan como inventario de la red van a estar mal: un punto sin catálogo no aparece y un catálogo viejo sigue contando. La página lo advierte y conviene no quitar esa advertencia.
-  </div>
-
-  <h3>Si el repositorio de catálogos se mueve</h3>
-  <p>Los enlaces a SharePoint no están escritos uno por uno: se arman solos a partir de tres datos que están juntos en <code>contenido-cobertura.js</code>, dentro de <code>registro</code>:</p>
-  <pre><code>sitio:       "https://nuevaeps.sharepoint.com/sites/..."
-biblioteca:  "/sites/.../Documentos compartidos"
-carpeta:     "/sites/.../REGISTRO FOTOGRÁFICO CANAL PRESENCIAL"</code></pre>
-  <p>Cambiando esas tres líneas se reubican los 32 enlaces y la búsqueda. No hay que tocar nada más.</p>
-
-  <h3>Agregar un modelo al registro</h3>
-  <p>Se añade una línea en <code>modelos</code> y una entrada en el bloque <code>c</code> de cada regional. Además hay que crear el color en <code>cobertura.css</code> con el nombre <code>--m-</code> seguido de la sigla en minúscula y sin guiones (por ejemplo <code>--m-pod</code>).</p>
-
-  <div class="nota">
-    <b>Quién ve los catálogos.</b> Los PDF viven en otro sitio de SharePoint, con sus propios permisos. Quien no tenga acceso a ese sitio verá la página completa pero, al abrir una carpeta, le aparecerá la pantalla de solicitud de acceso. Eso se resuelve dando permiso de lectura en el sitio donde están los archivos, no en esta página.
-  </div>
-</div></section>
-
 <section id="problemas"><div class="wrap">
-  <h2>11. Problemas frecuentes</h2>
+  <h2>10. Problemas frecuentes</h2>
   <table>
     <tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
     <tr><td>La página queda en blanco</td><td>Error de sintaxis en <code>contenido-modelos.js</code>: falta una coma, una comilla o una llave.</td><td>Abrir la página, pulsar <kbd>F12</kbd> y mirar la pestaña <em>Console</em>: indica la línea del error.</td></tr>
