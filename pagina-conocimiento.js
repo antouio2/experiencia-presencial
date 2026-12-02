@@ -408,6 +408,26 @@ function render(CLAVE){
     if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
   })();
 
+  /* ---------- enfoque diferencial: solo en los modelos ---------- */
+  (function(){
+    var E = (U.id==='mod') ? F.ENFOQUE : null;
+    $('enfoque').hidden = !E;
+    $('sn-enfoque').hidden = !E;
+    if(!E) return;
+    $('enf-t').textContent = E.titulo;
+    $('enf-i').textContent = E.intro;
+    var g = $('enf-grid'); g.innerHTML = '';
+    (E.puntos||[]).forEach(function(p){
+      var d = document.createElement('article'); d.className = 'enf';
+      d.innerHTML = '<span class="enf-ico"><svg viewBox="0 0 24 24">'+(ICONOS[p.icono]||ICONOS.personas)+'</svg></span>'+
+                    '<h3></h3><p></p>'+(p.norma?'<small></small>':'');
+      d.querySelector('h3').textContent = p.t;
+      d.querySelector('p').textContent = p.d;
+      if(p.norma) d.querySelector('small').textContent = p.norma;
+      g.appendChild(d);
+    });
+  })();
+
   document.body.setAttribute('data-uni', U.id);
 }
 
@@ -438,7 +458,7 @@ render(clave() || INICIAL);
     var s=scrollY, m=document.body.scrollHeight-innerHeight;
     bar.style.width = (m>0 ? (s/m*100) : 0) + '%';
     var cur=0;
-    secs.forEach(function(el,i){ if(el && el.getBoundingClientRect().top <= 140) cur=i; });
+    secs.forEach(function(el,i){ if(el && !el.hidden && el.getBoundingClientRect().top <= 140) cur=i; });
     links.forEach(function(a,i){ a.classList.toggle('on', i===cur); });
   }, {passive:true});
 })();
