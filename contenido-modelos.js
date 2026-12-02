@@ -289,32 +289,32 @@ window.COLORES = {
 window.VOLVER = "https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Modelos.aspx";
 
 /* ============================================================
-   ENFOQUE DIFERENCIAL
-   Bloque que aparece al final de la ficha de CADA modelo.
-   Es el mismo para los seis: se edita una sola vez aquí.
-   icono: personas, escudo, pin, edificio, ciclo, plano
+   ENFOQUE DIFERENCIAL ETNICO
+   Bloque que aparece en la ficha de CADA modelo, antes de
+   "Como se conecta". Es el mismo para los seis: se edita una
+   sola vez aqui. Fuente: Guia para la Atencion con Enfoque
+   Diferencial Etnico en el Modelo de Atencion Presencial (DEP).
+   icono: pin, plano, personas, ciclo, pantalla, escudo
    ============================================================ */
 window.ENFOQUE_DIFERENCIAL = {
-  titulo: "Una atención que se ajusta a cada persona",
-  intro: "Este modelo, como todos los del canal presencial, aplica el enfoque diferencial: reconoce que la edad, la discapacidad, la pertenencia étnica, el género, la condición de víctima o el lugar donde vive el afiliado cambian lo que necesita para ser bien atendido.",
+  titulo: "Atención pertinente para los pueblos y comunidades indígenas",
+  intro: "Adaptamos la atención a las características de los pueblos y comunidades indígenas: su cultura, su lengua, su territorio y sus formas de organización. No se trata de cambiar los procesos de la entidad, sino la forma de orientar, acompañar, comunicar y relacionarnos con cada afiliado según su territorio y su comunidad.",
   puntos: [
-    { icono: "personas", t: "Atención preferencial",
-      d: "Niñas y niños, mujeres gestantes, personas mayores, personas con discapacidad y veteranos de la Fuerza Pública se priorizan en la asignación del turno y en la atención.",
-      norma: "Decreto Ley 019 de 2012, art. 13" },
-    { icono: "escudo", t: "Sujetos de especial protección",
-      d: "La atención de niñas, niños y adolescentes, gestantes, población desplazada, víctimas de violencia y del conflicto armado, personas mayores, personas con enfermedades huérfanas y personas con discapacidad no puede limitarse por restricciones administrativas ni económicas.",
-      norma: "Ley 1751 de 2015, art. 11" },
-    { icono: "pin", t: "Pertinencia étnica y cultural",
-      d: "Se respeta la identidad, la lengua y las formas propias de cuidado de los pueblos indígenas, las comunidades negras, afrocolombianas, raizales y palenqueras y el pueblo Rrom.",
-      norma: "Constitución Política, arts. 7 y 13" },
-    { icono: "edificio", t: "Accesibilidad",
-      d: "Los puntos procuran condiciones de acceso físico y de comunicación para personas con discapacidad, con los ajustes razonables que cada caso requiera.",
-      norma: "Ley 1618 de 2013" },
-    { icono: "ciclo", t: "Víctimas del conflicto",
-      d: "La atención a víctimas tiene en cuenta su situación particular, con trato digno y sin revictimización.",
-      norma: "Ley 1448 de 2011, art. 13" },
-    { icono: "plano", t: "Presencia en el territorio",
-      d: "Los modelos no tradicionales llevan el servicio a zonas rurales y dispersas, para que la distancia no sea una barrera de acceso.",
-      norma: "" }
-  ]
+    { icono: "pin", t: "Dónde aplica",
+      d: "En los puntos tradicionales y no tradicionales que atienden municipios con comunidades, pueblos o resguardos indígenas, o donde existen barreras culturales, lingüísticas, geográficas o sociales para acceder a la atención." },
+    { icono: "plano", t: "Atención diferencial",
+      d: "Orientación personalizada, acompañamiento en trámites y solicitudes, explicación clara de los procedimientos y orientación sobre los canales presenciales y no presenciales." },
+    { icono: "personas", t: "Asesor con pertenencia indígena",
+      d: "Los puntos priorizados procuran contar con al menos un colaborador perteneciente a una comunidad indígena, que además de sus funciones facilita la mediación cultural con los afiliados." },
+    { icono: "ciclo", t: "Puente Cultural",
+      d: "Rol que conecta a Nueva EPS con las comunidades: acompaña trámites, hace mediación cultural y lingüística, identifica barreras y genera alertas tempranas sobre la experiencia del afiliado." },
+    { icono: "pantalla", t: "Lengua y comunicación",
+      d: "Uso de la lengua propia cuando se requiere y hay capacidad para ello, con piezas y videos adaptados. La lengua propia facilita la atención; no reemplaza los procesos institucionales." },
+    { icono: "escudo", t: "Relacionamiento con autoridades propias",
+      d: "Diálogo respetuoso con consejos de gobierno propio, asambleas comunitarias, mesas de articulación territorial y demás espacios concertados con las comunidades." }
+  ],
+  principios: ["Respeto por la diversidad", "Pertinencia cultural", "Accesibilidad", "Oportunidad",
+               "Comunicación efectiva", "Participación", "No discriminación", "Enfoque territorial"],
+  cierre: "El enfoque diferencial es responsabilidad de todos los colaboradores que prestan el servicio, no solo de un cargo o de un asesor con pertenencia indígena.",
+  fuente: "Guía para la Atención con Enfoque Diferencial Étnico en el Modelo de Atención Presencial · Dirección de Experiencia Presencial"
 };

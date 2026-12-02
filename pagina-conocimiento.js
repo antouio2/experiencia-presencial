@@ -177,7 +177,7 @@ function render(CLAVE){
   $('tagline').textContent = U.tagline;
 
   /* etiquetas que cambian entre universos */
-  var sn = document.querySelectorAll('.subnav a');
+  var sn = document.querySelectorAll('.subnav a:not(#sn-enfoque)');
   U.subnav.forEach(function(t,i){ if(sn[i]) sn[i].textContent = t; });
   $('eye-detalle').textContent = U.eyeDetalle;
   $('eye-pasos').textContent   = U.eyePasos;
@@ -426,6 +426,11 @@ function render(CLAVE){
       if(p.norma) d.querySelector('small').textContent = p.norma;
       g.appendChild(d);
     });
+    var pr = $('enf-prin'); pr.innerHTML = '';
+    (E.principios||[]).forEach(function(t){ var s=document.createElement('i'); s.textContent=t; pr.appendChild(s); });
+    pr.parentNode.hidden = !(E.principios||[]).length;
+    $('enf-cierre').textContent = E.cierre || '';
+    $('enf-fuente').textContent = E.fuente ? 'Fuente: ' + E.fuente : '';
   })();
 
   document.body.setAttribute('data-uni', U.id);
