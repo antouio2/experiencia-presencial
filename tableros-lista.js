@@ -1,0 +1,51 @@
+/* ============================================================
+   LOS SEIS TABLEROS DE LA DIRECCION
+   Este es el unico archivo que hay que tocar para cambiar el
+   nombre, el orden o el destino de un tablero.
+
+   clave   -> va en el enlace, despues del #   (tableros.html#requerimientos)
+   corto   -> lo que se lee en la pestana
+   nombre  -> el titulo completo
+   url     -> solo si el tablero ya existe; si se deja vacio,
+              la vista muestra "en construccion"
+   c / t   -> color y tono de la pestana
+   ============================================================ */
+window.TABLEROS = [
+  { clave:'subprocesos',    corto:'Subprocesos',      nombre:'Tablero de indicadores por subproceso',                        url:'', c:'#3B4C9E', t:'#F1F3FC' },
+  { clave:'requerimientos', corto:'Requerimientos',   nombre:'Tablero de requerimientos',                                    url:'', c:'#2E8B8B', t:'#EDF7F7' },
+  { clave:'mejora',         corto:'Planes de mejora', nombre:'Tablero de planes de mejora',                                  url:'', c:'#6B8E23', t:'#F4F7EC' },
+  { clave:'portafolio',     corto:'Portafolio',       nombre:'Tablero de portafolio',                                        url:'tablero-portafolio.html', c:'#8E5BA6', t:'#F7F1FA' },
+  { clave:'proyectos',      corto:'Proyectos',        nombre:'Tablero de proyectos',                                         url:'', c:'#C77D2E', t:'#FCF4EA' },
+  { clave:'filas',          corto:'Gestión de filas', nombre:'Tablero de control integral del sistema de gestión de filas',  url:'', c:'#2F6FA8', t:'#EFF5FB' }
+];
+
+window.TABLEROS_VOLVER = 'https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx';
+window.TABLEROS_INICIO = 'https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx';
+
+/* Pinta la barra de pestanas en cualquier pagina que tenga un
+   contenedor con id="tabs". La usan tableros.html y el tablero
+   de portafolio, para que la navegacion se vea igual en ambos. */
+window.PINTAR_PESTANAS_TABLEROS = function (activa) {
+  var t = document.getElementById('tabs');
+  if (!t) return;
+  t.innerHTML = '';
+  window.TABLEROS.forEach(function (b) {
+    var yo = (b.clave === activa);
+    var a = document.createElement('a');
+    a.className = 'tb' + (yo ? ' on' : '');
+    a.title = b.nombre;
+    /* el que ya existe se abre en su propia pagina; los demas
+       se ven dentro de tableros.html */
+    a.href = yo ? '#' + b.clave
+                : (b.url ? b.url : 'tableros.html#' + b.clave);
+    a.style.setProperty('--tc', b.c);
+    a.style.setProperty('--tt', b.t);
+    a.style.setProperty('--td', b.c);
+    a.innerHTML = '<i></i><span></span>';
+    a.querySelector('span').textContent = b.corto;
+    if (yo) a.setAttribute('aria-current', 'page');
+    t.appendChild(a);
+  });
+  var on = t.querySelector('.tb.on');
+  if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+};

@@ -20,11 +20,16 @@
    bloque ESCENARIOS. Cada control declara rango, salto, valor
    inicial y la explicación que aparece al pasar el cursor.
    ============================================================ */
-(function () {
+var SIM_GEN = 0, SIM_IO = null;
+
+window.MONTAR_SIMULADOR = function (claveForzada) {
   var root = document.getElementById('sim');
   if (!root) return;
 
-  var CL = window.CLAVE || 'oaa';
+  var MI_GEN = ++SIM_GEN;
+  if (SIM_IO) { SIM_IO.disconnect(); SIM_IO = null; }
+
+  var CL = claveForzada || window.CLAVE || 'oaa';
   var C = (window.COLORES && window.COLORES[CL]) ||
           { p: '#1D6FA6', s: '#6FB4DD', a: '#E8792B', deep: '#0E3F60', tint: '#EEF6FC' };
 
@@ -49,7 +54,7 @@
     oaa: {
       modo: 'oficina', minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 60, paso: 1, v: 14, u: ' /hora',
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 200, paso: 1, v: 14, u: ' /hora',
           d: 'Cuántos afiliados entran a la oficina en una hora, en promedio. Las llegadas se reparten al azar, como ocurre en la realidad.' },
         { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 6,  paso: 1, v: 3,  u: '',
           d: 'Puestos atendiendo al mismo tiempo. Es la palanca principal de capacidad.' },
@@ -64,7 +69,7 @@
     paf: {
       modo: 'oficina', minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 40, paso: 1, v: 10, u: ' /hora',
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 200, paso: 1, v: 10, u: ' /hora',
           d: 'Afiliados que entran al punto en una hora, sumando los del municipio sede y los que vienen de municipios cercanos.' },
         { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 4,  paso: 1, v: 2,  u: '',
           d: 'Puestos atendiendo al mismo tiempo en el punto.' },
@@ -80,7 +85,7 @@
     paa: {
       modo: 'oficina', minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 30, paso: 1, v: 5,  u: ' /hora',
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 200, paso: 1, v: 5,  u: ' /hora',
           d: 'Afiliados que llegan al punto en una hora. En territorio disperso la afluencia suele ser baja e irregular.' },
         { id: 'puestos',  l: 'Puestos de atención',     min: 1, max: 3,  paso: 1, v: 1,  u: '',
           d: 'Puestos atendiendo al mismo tiempo. Un PAA suele operar con uno.' },
@@ -98,7 +103,7 @@
     pod: {
       modo: 'oficina', minPorSegundo: 1,
       controles: [
-        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 30, paso: 1, v: 8, u: ' /hora',
+        { id: 'demanda',  l: 'Afiliados que llegan',    min: 1, max: 200, paso: 1, v: 8, u: ' /hora',
           d: 'Afiliados que llegan en una hora al espacio facilitado por el tercero.' },
         { id: 'puestos',  l: 'Puestos habilitados',     min: 1, max: 3,  paso: 1, v: 2, u: '',
           d: 'Puestos que Nueva EPS alcanza a habilitar dentro del espacio prestado. Suele ser el límite que impone el tercero.' },
@@ -128,13 +133,13 @@
         { x: 215, y: 150 }, { x: 470, y: 108 }, { x: 735, y: 205 },
         { x: 560, y: 390 }, { x: 230, y: 372 }, { x: 775, y: 430 }
       ],
-      base: { x: 80, y: 262 }
+      base: { x: 470, y: 262 }
     },
 
     abt: {
       modo: 'remoto', minPorSegundo: 2,
       controles: [
-        { id: 'demanda',    l: 'Solicitudes que llegan',     min: 1, max: 40, paso: 1, v: 9,  u: ' /hora',
+        { id: 'demanda',    l: 'Solicitudes que llegan',     min: 1, max: 200, paso: 1, v: 9,  u: ' /hora',
           d: 'Solicitudes que entran por WhatsApp o Call Center en una hora desde la zona dispersa.' },
         { id: 'asesores',   l: 'Asesores en canal digital',  min: 1, max: 6,  paso: 1, v: 4,  u: '',
           d: 'Asesores gestionando solicitudes al mismo tiempo. Es la capacidad del canal digital.' },
@@ -231,6 +236,26 @@
     setTimeout(function () { if (g.parentNode) g.remove(); }, 1200);
   }
 
+  var TOPE_DIBUJO = 26;
+
+  /* Con demandas altas no caben todas las figuras en pantalla.
+     Las que no se dibujan siguen contando: se guardan en una cola
+     con su hora de llegada y entran en cuanto se libera espacio,
+     conservando el tiempo que ya llevaban esperando. Este marcador
+     muestra cuantas hay en esa situacion. */
+  function marcador(x, y, etiqueta) {
+    return '<g id="simMas" opacity="0" transform="translate(' + x + ',' + y + ')">' +
+      '<rect x="-76" y="-20" width="152" height="40" rx="13" fill="#fff" stroke="' + C.a + '" stroke-width="2"/>' +
+      '<text id="simMasN" x="0" y="-2" font-size="15.5" font-weight="700" fill="' + C.a + '" text-anchor="middle"></text>' +
+      '<text x="0" y="13" font-size="10" fill="#7b8ea3" text-anchor="middle">' + etiqueta + '</text></g>';
+  }
+  function pintarMas(n) {
+    var g = root.querySelector('#simMas'); if (!g) return;
+    g.setAttribute('opacity', n > 0 ? '1' : '0');
+    var t = root.querySelector('#simMasN');
+    if (t) t.textContent = '+' + (n > 9999 ? '9999' : n);
+  }
+
   function defs() {
     return '<defs>' +
       '<linearGradient id="simPiso" x1="0" y1="0" x2="0" y2="1">' +
@@ -246,16 +271,6 @@
     '</defs>';
   }
 
-  function planta(x, y, e) {
-    e = e || 1;
-    return '<g transform="translate(' + x + ',' + y + ') scale(' + e + ')">' +
-      '<ellipse cx="0" cy="20" rx="15" ry="4" fill="#0E3F60" opacity=".10"/>' +
-      '<path d="M-10 18h20l-3 -16h-14z" fill="#cfa07a"/>' +
-      '<path d="M0 2c-9-3-13-11-12-18 7 1 13 7 12 18z" fill="' + VERDE + '" opacity=".75"/>' +
-      '<path d="M0 2c9-4 12-12 11-19-7 2-12 8-11 19z" fill="' + VERDE + '" opacity=".9"/>' +
-      '<path d="M0 2c0-9 4-16 9-20" fill="none" stroke="' + VERDE + '" stroke-width="2" opacity=".5"/></g>';
-  }
-
   /* ============================================================
      MOTOR 1 — OFICINA
      ============================================================ */
@@ -264,7 +279,7 @@
     var KIOSKO = { x: 282, y: 408 };
     var SILLAS = [], PUESTOS = [];
 
-    var personas, puestos, sillasLibres, turnoSeq, resueltos, remitidos;
+    var personas, puestos, sillasLibres, turnoSeq, resueltos, remitidos, colaOculta;
     var esperas, esperaMax, colaMax, tSpawn, tSim, ocupacion, sinSilla, llegados;
     var capa, kTurno, kPuesto;
 
@@ -326,8 +341,7 @@
           '<rect x="' + (p.x + 10) + '" y="' + (p.y + 15) + '" width="4" height="7" rx="2" fill="#cdd9e6"/></g>';
       });
 
-      s += planta(cfg.terceros ? 90 : 72, 205, 1.05);
-      s += planta(410, 462, .85);
+      s += marcador(470, 152, 'esperando fuera de pantalla');
 
       s += '<text x="640" y="72" font-size="12.5" fill="#5b7187" font-weight="700">' +
            (cfg.terceros ? 'Módulo de Nueva EPS' : 'Puestos de atención') + '</text>';
@@ -375,13 +389,16 @@
       }
     }
 
-    function nace(manual) {
-      if (personas.length > 26) return;
-      llegados++;
+    function nace(manual, esperaPrevia) {
+      if (personas.length > TOPE_DIBUJO) {
+        /* no cabe en pantalla: se guarda su hora de llegada y entra despues */
+        colaOculta.push(tSim); llegados++; return;
+      }
+      if (esperaPrevia === undefined) llegados++;
       var g = el('g', { 'class': 'sim-persona' }, figura(C.s));
       capa.appendChild(g);
       var p = { el: g, x: ENTRADA.x, y: ENTRADA.y + 18, t: 0, silla: -1, puesto: null,
-                turno: null, tSala: 0, remitido: false, dePie: false, fase: Math.random() * 6 };
+                turno: null, tSala: 0, tPrevio: esperaPrevia || 0, remitido: false, dePie: false, fase: Math.random() * 6 };
       if (cfg.kiosko) { p.estado = 'toKiosk'; p.destino = KIOSKO; }
       else { p.estado = 'toSeat'; p.silla = libreSilla(); asignarSitio(p); }
       if (cfg.origenes) globo(p, Math.random() < 0.6 ? cfg.origenes[0] : cfg.origenes[1]);
@@ -403,7 +420,7 @@
         personas = [];
         puestos = PUESTOS.map(function (p) { return { info: p, libre: true }; });
         sillasLibres = SILLAS.map(function () { return true; });
-        turnoSeq = 0; resueltos = 0; remitidos = 0; esperas = []; esperaMax = 0;
+        turnoSeq = 0; resueltos = 0; remitidos = 0; esperas = []; esperaMax = 0; colaOculta = [];
         colaMax = 0; tSpawn = 1; tSim = 0; ocupacion = 0; sinSilla = 0; llegados = 0;
         puestos.forEach(function (q) { marcar(q, false); });
         if (kTurno) { kTurno.textContent = '—'; kPuesto.textContent = '—'; }
@@ -415,7 +432,15 @@
         ocupacion += puestos.filter(function (q) { return !q.libre; }).length * dtMin;
 
         tSpawn -= dtMin;
-        if (tSpawn <= 0) { tSpawn = expo(60 / P.demanda); nace(false); }
+        var guarda = 0;
+        while (tSpawn <= 0 && guarda++ < 60) { tSpawn += expo(60 / P.demanda); nace(false); }
+
+        /* si se libero espacio en pantalla, entra el mas antiguo de la cola oculta */
+        var hueco = 0;
+        while (colaOculta.length && personas.length <= TOPE_DIBUJO && hueco++ < 6) {
+          nace(false, tSim - colaOculta.shift());
+        }
+        pintarMas(colaOculta.length);
 
         personas.forEach(function (p) {
           var fin = mover(p, p.destino, 86 * vel, dt);
@@ -432,7 +457,7 @@
             if (p.t <= 0) { p.estado = 'toSeat'; p.silla = libreSilla(); asignarSitio(p); tinte(p, color(p)); }
 
           } else if (p.estado === 'toSeat') {
-            p.estado = 'seated'; p.destino = null; p.tSala = 0;
+            p.estado = 'seated'; p.destino = null; p.tSala = p.tPrevio || 0;
             if (!cfg.kiosko) { turnoSeq++; p.turno = 'A-' + String(turnoSeq).padStart(3, '0'); }
             tinte(p, color(p));
 
@@ -477,7 +502,7 @@
           }
         }
 
-        var cola = personas.filter(function (p) { return /toKiosk|atKiosk|toSeat|seated/.test(p.estado); }).length;
+        var cola = personas.filter(function (p) { return /toKiosk|atKiosk|toSeat|seated/.test(p.estado); }).length + colaOculta.length;
         if (cola > colaMax) colaMax = cola;
         personas = personas.filter(function (p) { if (p.estado === 'done') { p.el.remove(); return false; } return true; });
       },
@@ -486,7 +511,7 @@
       tasa: function () { return tSim >= 15 ? llegados / tSim * 60 : P.demanda; },
 
       kpis: function () {
-        var cola = personas.filter(function (p) { return /toKiosk|atKiosk|toSeat|seated/.test(p.estado); }).length;
+        var cola = personas.filter(function (p) { return /toKiosk|atKiosk|toSeat|seated/.test(p.estado); }).length + colaOculta.length;
         var prom = esperas.length ? esperas.reduce(function (a, b) { return a + b; }, 0) / esperas.length : 0;
         var util = tSim > 0 ? (ocupacion / (tSim * P.puestos) * 100) : 0;
         var porJornada = tSim >= 60 ? Math.round((resueltos + remitidos) / tSim * 480) : '—';
@@ -494,7 +519,7 @@
           { l: 'Tiempo simulado', v: reloj(tSim),
             d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a un minuto simulado.' },
           { l: 'En espera', v: cola,
-            d: 'Afiliados que ya están en el punto y todavía no han sido llamados a un puesto: incluye a quienes toman turno, están sentados o esperan de pie.' },
+            d: 'Afiliados que ya están en el punto y todavía no han sido llamados a un puesto: incluye a quienes toman turno, están sentados o esperan de pie. En pantalla se dibujan hasta 27; si la demanda supera esa cifra, el resto se cuenta aquí y aparece en el marcador naranja, conservando su tiempo de espera.' },
           { l: 'Espera promedio', v: Math.round(prom) + ' min',
             d: 'Minutos que pasan, en promedio, desde que el afiliado queda en la sala hasta que lo llaman a un puesto. No incluye la duración de la atención.' },
           { l: 'Espera máxima', v: Math.round(esperaMax) + ' min',
@@ -780,7 +805,7 @@
      ============================================================ */
   function motorRemoto() {
     var HUB = cfg.hub, MOVIL = cfg.movil;
-    var puntos, asesoresLibres, equipos, digital, presencial, llegados;
+    var puntos, asesoresLibres, equipos, digital, presencial, llegados, colaOculta;
     var tSpawn, tSim, esperas, capa, capaLineas, ocupacion;
 
     function dibujo() {
@@ -788,6 +813,7 @@
       s += '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" rx="18" fill="url(#simPiso)" stroke="#dde6ef" stroke-width="2"/>';
       s += '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" rx="18" fill="url(#simBaldosa)"/>';
       s += '<text x="44" y="52" font-size="12.5" fill="#5b7187" font-weight="700">Zona dispersa · baja concentración de afiliados</text>';
+      s += marcador(545, 62, 'solicitudes fuera de pantalla');
 
       var alto = 58 + P.asesores * 16;
       s += '<g filter="url(#simSombra)">' +
@@ -828,7 +854,7 @@
 
       reset: function () {
         capa.innerHTML = ''; capaLineas.innerHTML = '';
-        digital = 0; presencial = 0; llegados = 0; tSpawn = 1; tSim = 0; esperas = []; ocupacion = 0;
+        digital = 0; presencial = 0; llegados = 0; tSpawn = 1; tSim = 0; esperas = []; ocupacion = 0; colaOculta = [];
         asesoresLibres = P.asesores;
         puntos = cfg.afiliados.map(function (a) {
           var g = el('g', { 'class': 'sim-persona' }, figura(GRIS, 0.78));
@@ -853,7 +879,20 @@
         ocupacion += (P.asesores - asesoresLibres) * dtMin;
 
         tSpawn -= dtMin;
-        if (tSpawn <= 0) { tSpawn = expo(60 / P.demanda); this.nueva(); }
+        var guarda = 0;
+        while (tSpawn <= 0 && guarda++ < 60) { tSpawn += expo(60 / P.demanda); this.nueva(); }
+
+        /* las solicitudes que no caben en pantalla entran en cuanto hay sitio,
+           conservando el tiempo que ya llevaban esperando */
+        var hueco = 0;
+        while (colaOculta.length && hueco++ < 6) {
+          var libre0 = puntos.filter(function (q) { return q.estado === 'inactivo'; });
+          if (!libre0.length) break;
+          var q0 = libre0[Math.floor(Math.random() * libre0.length)];
+          q0.estado = 'cola'; q0.espera = tSim - colaOculta.shift();
+          tinte(q0, C.s); globo(q0, 'Solicitud');
+        }
+        pintarMas(colaOculta.length);
 
         var self = this;
         puntos.forEach(function (p) {
@@ -927,7 +966,7 @@
 
       nueva: function () {
         var libres = puntos.filter(function (p) { return p.estado === 'inactivo'; });
-        if (!libres.length) return;
+        if (!libres.length) { colaOculta.push(tSim); llegados++; return; }
         var p0 = libres[Math.floor(Math.random() * libres.length)];
         p0.estado = 'cola'; p0.espera = 0; tinte(p0, C.s); globo(p0, 'Solicitud');
         llegados++;
@@ -936,7 +975,7 @@
       tasa: function () { return tSim >= 15 ? llegados / tSim * 60 : P.demanda; },
 
       kpis: function () {
-        var cola = puntos.filter(function (p) { return p.estado === 'cola'; }).length;
+        var cola = puntos.filter(function (p) { return p.estado === 'cola'; }).length + colaOculta.length;
         var gest = puntos.filter(function (p) { return p.estado === 'gestion'; }).length;
         var vis = puntos.filter(function (p) { return p.estado === 'requiere'; }).length;
         var prom = esperas.length ? esperas.reduce(function (a, b) { return a + b; }, 0) / esperas.length : 0;
@@ -945,7 +984,7 @@
           { l: 'Tiempo simulado', v: reloj(tSim),
             d: 'Tiempo transcurrido dentro del modelo, no tiempo real. A velocidad x1, un segundo de reloj equivale a dos minutos simulados.' },
           { l: 'En cola', v: cola,
-            d: 'Solicitudes que ya entraron por WhatsApp o Call Center y que ningún asesor ha tomado todavía.' },
+            d: 'Solicitudes que ya entraron por WhatsApp o Call Center y que ningún asesor ha tomado todavía. En pantalla se dibujan hasta diez; el resto se cuenta aquí y aparece en el marcador naranja, conservando su tiempo de espera.' },
           { l: 'En gestión digital', v: gest,
             d: 'Solicitudes que un asesor está atendiendo en este momento por canal digital.' },
           { l: 'Esperando visita', v: vis,
@@ -1102,6 +1141,7 @@
   });
 
   function loop(ts) {
+    if (MI_GEN !== SIM_GEN) { corriendo = false; return; }
     if (!corriendo) { lastTs = null; return; }
     if (lastTs === null) lastTs = ts;
     var dt = Math.min((ts - lastTs) / 1000, 0.05);
@@ -1133,13 +1173,18 @@
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if ('IntersectionObserver' in window && !reduce) {
-    new IntersectionObserver(function (es) {
+    SIM_IO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (e.isIntersecting && !corriendo) play();
         else if (!e.isIntersecting && corriendo) pause();
       });
-    }, { threshold: 0.2 }).observe(root);
+    }, { threshold: 0.2 });
+    SIM_IO.observe(root);
   }
 
   pintarKpis();
-})();
+};
+
+/* Las paginas sim-*.html de siempre siguen funcionando: si declaran
+   window.CLAVE y existe el contenedor, el simulador se monta solo. */
+if (document.getElementById('sim') && window.CLAVE) window.MONTAR_SIMULADOR();
