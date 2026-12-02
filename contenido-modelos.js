@@ -289,7 +289,7 @@ window.COLORES = {
 window.VOLVER = "https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Modelos.aspx";
 
 /* ============================================================
-   ENFOQUE DIFERENCIAL ETNICO
+   ENFOQUE DIFERENCIAL
    Bloque que aparece en la ficha de CADA modelo, antes de
    "Como se conecta". Es el mismo para los seis: se edita una
    sola vez aqui. Fuente: Guia para la Atencion con Enfoque
@@ -297,24 +297,24 @@ window.VOLVER = "https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GES
    icono: pin, plano, personas, ciclo, pantalla, escudo
    ============================================================ */
 window.ENFOQUE_DIFERENCIAL = {
-  titulo: "Atención pertinente para los pueblos y comunidades indígenas",
-  intro: "Adaptamos la atención a las características de los pueblos y comunidades indígenas: su cultura, su lengua, su territorio y sus formas de organización. No se trata de cambiar los procesos de la entidad, sino la forma de orientar, acompañar, comunicar y relacionarnos con cada afiliado según su territorio y su comunidad.",
+  titulo: "Una atención que reconoce a cada comunidad",
+  intro: "Adaptamos la atención a las características de cada comunidad: su cultura, su lengua, su territorio y sus formas de organización. No se trata de cambiar los procesos de la entidad, sino la forma de orientar, acompañar, comunicar y relacionarnos con cada afiliado según su territorio y su comunidad.",
   puntos: [
     { icono: "pin", t: "Dónde aplica",
-      d: "En los puntos tradicionales y no tradicionales que atienden municipios con comunidades, pueblos o resguardos indígenas, o donde existen barreras culturales, lingüísticas, geográficas o sociales para acceder a la atención." },
+      d: "En los puntos tradicionales y no tradicionales que atienden territorios con comunidades de características propias, o donde existen barreras culturales, lingüísticas, geográficas o sociales para acceder a la atención." },
     { icono: "plano", t: "Atención diferencial",
       d: "Orientación personalizada, acompañamiento en trámites y solicitudes, explicación clara de los procedimientos y orientación sobre los canales presenciales y no presenciales." },
-    { icono: "personas", t: "Asesor con pertenencia indígena",
-      d: "Los puntos priorizados procuran contar con al menos un colaborador perteneciente a una comunidad indígena, que además de sus funciones facilita la mediación cultural con los afiliados." },
+    { icono: "personas", t: "Asesor de la comunidad",
+      d: "Los puntos priorizados procuran contar con al menos un colaborador que pertenezca a la comunidad del territorio, que además de sus funciones facilita la mediación cultural con los afiliados." },
     { icono: "ciclo", t: "Puente Cultural",
       d: "Rol que conecta a Nueva EPS con las comunidades: acompaña trámites, hace mediación cultural y lingüística, identifica barreras y genera alertas tempranas sobre la experiencia del afiliado." },
     { icono: "pantalla", t: "Lengua y comunicación",
       d: "Uso de la lengua propia cuando se requiere y hay capacidad para ello, con piezas y videos adaptados. La lengua propia facilita la atención; no reemplaza los procesos institucionales." },
-    { icono: "escudo", t: "Relacionamiento con autoridades propias",
-      d: "Diálogo respetuoso con consejos de gobierno propio, asambleas comunitarias, mesas de articulación territorial y demás espacios concertados con las comunidades." }
+    { icono: "escudo", t: "Relacionamiento con la comunidad",
+      d: "Diálogo respetuoso con las autoridades, organizaciones y espacios propios de cada comunidad, como asambleas y mesas de articulación territorial, concertados con ellas." }
   ],
   principios: ["Respeto por la diversidad", "Pertinencia cultural", "Accesibilidad", "Oportunidad",
                "Comunicación efectiva", "Participación", "No discriminación", "Enfoque territorial"],
-  cierre: "El enfoque diferencial es responsabilidad de todos los colaboradores que prestan el servicio, no solo de un cargo o de un asesor con pertenencia indígena.",
+  cierre: "El enfoque diferencial es responsabilidad de todos los colaboradores que prestan el servicio, no solo de un cargo o de un asesor que pertenezca a la comunidad.",
   fuente: "Guía para la Atención con Enfoque Diferencial Étnico en el Modelo de Atención Presencial · Dirección de Experiencia Presencial"
 };
