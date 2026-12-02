@@ -404,6 +404,13 @@ function render(CLAVE){
       if(yo) a.setAttribute('aria-current','page');
       t.appendChild(a);
     });
+    /* acceso discreto al otro universo, por si solo se conserva un enlace */
+    var otro = (U.id==='sub') ? UNIVERSOS.mod : UNIVERSOS.sub;
+    var salto = document.createElement('a');
+    salto.className = 'tb-salto';
+    salto.href = '#' + otro.fuente.ORDEN[0];
+    salto.textContent = (U.id==='sub') ? 'Ir a modelos de atenci\u00f3n \u2192' : 'Ir a subprocesos \u2192';
+    t.appendChild(salto);
     var on = t.querySelector('.tb.on');
     if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
   })();
