@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Tablero de planes de mejora · Experiencia Presencial</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=11">
+<link rel="stylesheet" href="unificado.css?v=4">
+<link rel="stylesheet" href="tablero-graficos.css?v=1">
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">
+      <span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
+    <span class="hdr-sp"></span>
+    <div class="hdr-act">
+      <a class="btn" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Volver a Tableros</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Tableros"><div class="wrap" id="tabs"></div></nav>
+
+<div class="crumb"><div class="wrap">
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a>
+  <span>›</span>
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
+  <span>›</span><b>Tablero de planes de mejora</b>
+</div></div>
+
+<div class="tb-top"><div class="wrap">
+  <h1 style="font-size:1.3rem;margin:0">Tablero de planes de mejora</h1>
+  <span class="tb-sp"></span>
+  <span class="tb-corte" id="corte"></span>
+  <span class="tb-corte" id="estado"></span>
+  <details class="menu"><summary aria-label="Más opciones">···</summary>
+    <div class="menu-caja">
+      <div class="menu-tit">Archivo</div>
+      <div class="menu-dato"><span id="origen"></span><span id="hoja-actual"></span></div>
+      <button id="btn-actualizar">Actualizar datos</button>
+      <button id="btn-cambiar">Conectar otro archivo</button>
+      <button id="btn-desconectar">Desconectar</button>
+      <div class="menu-tit">Exportar</div>
+      <button id="btn-pdf-vista">PDF de esta vista</button>
+      <button id="btn-pdf-todo">PDF del tablero completo</button>
+      <button id="btn-exportar">Datos en Excel</button>
+    </div>
+  </details>
+</div></div>
+
+<main>
+<section class="blk" style="padding-top:24px"><div class="wrap">
+
+  <!-- pantalla inicial -->
+  <div class="tb-vacio" id="vacio">
+    <svg viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M8 7l4-4 4 4"/><path d="M12 3v13"/></svg>
+    <h2 id="vacio-t">Conecte el archivo de datos</h2>
+    <p id="vacio-d">Elija el Excel de <b>planes de mejora</b>. Mientras esos datos pasan al archivo central, el tablero puede leer el archivo propio del proceso: toma la hoja <b>MATRIZ</b>. De ahí en adelante basta con <b>Actualizar datos</b>.</p><details class="ayuda"><summary>¿Y cuando los datos pasen al archivo central?</summary><p>Abra el menú <b>···</b>, elija <b>Conectar otro archivo</b> y seleccione el Excel central. El tablero busca la hoja por su nombre («MATRIZ»); si no la encuentra, le deja escoger de la lista.</p></details>
+    <button class="btn pri" id="btn-enlazar">Conectar el archivo</button>
+    <p class="nota" id="txt-enlace">El archivo no se envía a ningún servidor: se lee en su propio equipo y el tablero solo recuerda dónde está.</p>
+  </div>
+
+  <div class="pr-cab" id="pr-cab"></div>
+
+  <!-- el archivo no trae la hoja esperada -->
+  <div class="tb-vacio oculto" id="elegir-hoja">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    <h2>¿Cuál hoja alimenta este tablero?</h2>
+    <p>El archivo no trae una hoja con el nombre esperado. Elija la que contiene la base; quedará recordada para la próxima vez.</p>
+    <div class="hojas" id="lista-hojas"></div>
+  </div>
+
+  <!-- tablero -->
+  <div id="cuerpo" class="oculto">
+
+    <div class="tb-tabs">
+      <button class="tb-tab on" data-t="1" style="--ct:#F4F7EC;--c:#6B8E23">¿Cómo vamos?<small>avance de los planes</small></button>
+      <button class="tb-tab" data-t="2" style="--ct:#EDF7F7;--c:#2E8B8B">¿Dónde están?<small>oficinas y territorio</small></button>
+      <button class="tb-tab" data-t="3" style="--ct:#FCF4EA;--c:#C77D2E">¿Qué se encontró?<small>criterios y temas</small></button>
+      <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Quién debe actuar?<small>áreas responsables</small></button>
+      <button class="tb-tab" data-t="5" style="--ct:#EFF5FB;--c:#2F6FA8">¿Quién hace seguimiento?<small>analistas DEP</small></button>
+      <button class="tb-tab" data-t="6" style="--ct:#FBF0F4;--c:#B04A6E">Uno por uno<small>detalle de hallazgos</small></button>
+    </div>
+
+    <div class="tb-filtros">
+      <div class="tb-f"><label>Vigencia</label><select id="f-anio"></select></div>
+      <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+      <div class="tb-f"><label>Departamento</label><select id="f-deptoTxt"></select></div>
+      <div class="tb-f"><label>Tipo de oficina</label><select id="f-tipoOf"></select></div>
+      <div class="tb-f"><label>Estado</label><select id="f-etapaTxt"></select></div>
+      <div class="tb-f"><label>Analista DEP</label><select id="f-analista"></select></div>
+      <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
+    </div>
+    <p class="tb-alcance" id="alcance"></p>
+
+    <!-- 1 -->
+    <section class="hoja" data-t="1">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo van los planes de mejora?</h2>
+        <p>Cada auditoría a una oficina deja un plan con sus hallazgos. Un plan se cumple cuando todos sus hallazgos quedan cerrados y aceptados.</p></div><span class="ilu-slot" data-ilu="camino"></span></div>
+      <div class="tb-kpis" id="k1"></div>
+      <div class="tb-g3">
+        <div class="panelx"><h3>Planes cumplidos</h3><p class="sub">Planes con todos sus hallazgos cerrados.</p><div class="medidor" id="g1a"></div></div>
+        <div class="panelx"><h3>Hallazgos cerrados</h3><p class="sub">Hallazgos cerrados sobre el total.</p><div class="medidor" id="g1b"></div></div>
+        <div class="panelx"><h3>Avance por vigencia</h3><p class="sub">En qué estado están los hallazgos de cada año.</p><div id="a1"></div></div>
+      </div>
+      <div class="panelx"><h3>El camino de un hallazgo</h3><p class="sub">Dónde está detenido cada hallazgo, desde que la Superintendencia revisa el plan hasta que lo da por cerrado.</p><div id="cam1"></div></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="hoja oculto" data-t="2">
+      <div class="hoja-h con-ilu"><div><h2>¿Dónde están los hallazgos?</h2>
+        <p>Las oficinas auditadas, cuánto le falta a cada plan y en qué departamentos se concentra lo que sigue abierto.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
+      <div class="tb-kpis" id="k2"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Hallazgos abiertos por departamento</h3><p class="sub">Entre más oscuro, más hallazgos sin cerrar en ese departamento.</p>
+          <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
+        <div class="panelx"><h3>Por regional</h3><p class="sub">Hallazgos cerrados, abiertos y vencidos.</p><div id="a2"></div></div>
+      </div>
+      <div class="panelx"><h3>El avance de cada plan</h3><p class="sub">Una tarjeta por oficina auditada. El anillo muestra qué parte de sus hallazgos ya está cerrada; primero los que tienen más pendientes.</p>
+        <div class="tarjetas" id="tj2"></div><p class="tarjetas-mas" id="tj2-mas"></p></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="hoja oculto" data-t="3">
+      <div class="hoja-h con-ilu"><div><h2>¿Qué se encontró en las auditorías?</h2>
+        <p>Los motivos de los hallazgos: el criterio, la tipificación y el detalle, y cuáles cuesta más cerrar.</p></div><span class="ilu-slot" data-ilu="lupa"></span></div>
+      <div class="tb-kpis" id="k3"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Por criterio</h3><p class="sub">El gran tema de cada hallazgo.</p><div id="d3"></div></div>
+        <div class="panelx"><h3>Por tipificación</h3><p class="sub">Qué tipo de asunto es.</p><div class="barras" id="b3"></div></div>
+      </div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>El detalle más frecuente</h3><p class="sub">Subtipificaciones con más hallazgos.</p><div id="l3"></div></div>
+        <div class="panelx"><h3>Lo que más cuesta cerrar</h3><p class="sub">Hallazgos de cada criterio según su estado.</p><div id="a3"></div></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="hoja oculto" data-t="4">
+      <div class="hoja-h con-ilu"><div><h2>¿Quién debe actuar?</h2>
+        <p>Las áreas responsables de cada acción de mejora: cuántos hallazgos tienen, cuántos ya cerraron y cuáles se pasaron de la fecha de terminación.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
+      <div class="tb-kpis" id="k4"></div>
+      <div class="panelx mb16"><h3>Hallazgos por área responsable</h3><p class="sub">Cerrados, abiertos dentro del plazo y vencidos.</p><div id="a4"></div></div>
+      <div class="panelx"><h3>Los que ya se vencieron</h3><p class="sub">Hallazgos abiertos cuya fecha de terminación ya pasó, del más atrasado al más reciente.</p>
+        <div class="abiertos" id="ab4"></div><p class="tarjetas-mas" id="ab4-mas"></p></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="hoja oculto" data-t="5">
+      <div class="hoja-h con-ilu"><div><h2>¿Quién hace el seguimiento?</h2>
+        <p>Los analistas de la Dirección que acompañan cada plan, cuánto avanzan sus hallazgos y cómo se repartieron las auditorías en el año.</p></div><span class="ilu-slot" data-ilu="equipo"></span></div>
+      <div class="tb-kpis" id="k5"></div>
+      <div class="panelx mb16"><h3>El equipo que hace seguimiento</h3><p class="sub">Una carita por analista. El tamaño indica cuántos hallazgos acompaña; debajo, cuántos ya cerraron.</p><div class="caras" id="caras5"></div></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>Estado de los hallazgos de cada analista</h3><p class="sub">Dónde está cada uno de los hallazgos que acompaña.</p><div id="a5"></div></div>
+        <div class="panelx"><h3>Hallazgos por mes de auditoría</h3><p class="sub">Cuándo se hicieron las auditorías que originaron los hallazgos.</p><div id="col5"></div></div>
+      </div>
+      <div class="tb-tabla"><div class="cab"><h3>Resumen por analista</h3></div><div class="tb-scroll"><table class="dt" id="t5"></table></div></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="hoja oculto" data-t="6">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo es cada hallazgo?</h2>
+        <p>Todos los hallazgos de la selección con su plan, área responsable y estado. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+      <div class="tb-tabla">
+        <div class="cab"><h3>Detalle</h3>
+          <input id="buscar6" type="search" placeholder="Buscar oficina, hallazgo, área o analista" autocomplete="off"></div>
+        <div class="tb-scroll"><table class="dt"><thead id="th6"></thead><tbody id="tb6"></tbody></table></div>
+        <div class="tb-pie" id="pie6"></div>
+      </div>
+    </section>
+
+    <div class="tb-aviso">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>El tablero muestra exactamente lo que trae el archivo. Cuando lo actualice, abra el menú <b>···</b> y pulse <b>Actualizar datos</b>: la fecha de arriba es la del archivo, no la de hoy.</span>
+    </div>
+
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
+  <div class="fl">Gestión del Conocimiento</div>
+</div></footer>
+
+<script>
+document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
+window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+</script>
+<script src="tableros-lista.js?v=2"></script>
+<script>window.PINTAR_PESTANAS_TABLEROS("mejora");</script>
+<script src="mapa-colombia.js?v=2"></script>
+<script src="lector-xlsx.js?v=1"></script>
+<script src="datos-dep.js?v=4"></script>
+<script src="tablero-motor.js?v=1"></script>
+<script src="tablero-mejora.js?v=1"></script>
+</body>
+</html>

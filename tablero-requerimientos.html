@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Tablero de requerimientos · Experiencia Presencial</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=11">
+<link rel="stylesheet" href="unificado.css?v=4">
+<link rel="stylesheet" href="tablero-graficos.css?v=1">
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">
+      <span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
+    <span class="hdr-sp"></span>
+    <div class="hdr-act">
+      <a class="btn" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Volver a Tableros</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Tableros"><div class="wrap" id="tabs"></div></nav>
+
+<div class="crumb"><div class="wrap">
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a>
+  <span>›</span>
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
+  <span>›</span><b>Tablero de requerimientos</b>
+</div></div>
+
+<div class="tb-top"><div class="wrap">
+  <h1 style="font-size:1.3rem;margin:0">Tablero de requerimientos</h1>
+  <span class="tb-sp"></span>
+  <span class="tb-corte" id="corte"></span>
+  <span class="tb-corte" id="estado"></span>
+  <details class="menu"><summary aria-label="Más opciones">···</summary>
+    <div class="menu-caja">
+      <div class="menu-tit">Archivo</div>
+      <div class="menu-dato"><span id="origen"></span><span id="hoja-actual"></span></div>
+      <button id="btn-actualizar">Actualizar datos</button>
+      <button id="btn-cambiar">Conectar otro archivo</button>
+      <button id="btn-desconectar">Desconectar</button>
+      <div class="menu-tit">Exportar</div>
+      <button id="btn-pdf-vista">PDF de esta vista</button>
+      <button id="btn-pdf-todo">PDF del tablero completo</button>
+      <button id="btn-exportar">Datos en Excel</button>
+    </div>
+  </details>
+</div></div>
+
+<main>
+<section class="blk" style="padding-top:24px"><div class="wrap">
+
+  <!-- pantalla inicial -->
+  <div class="tb-vacio" id="vacio">
+    <svg viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M8 7l4-4 4 4"/><path d="M12 3v13"/></svg>
+    <h2 id="vacio-t">Conecte el archivo de datos</h2>
+    <p id="vacio-d">Elija el Excel de <b>requerimientos</b>. Mientras esos datos pasan al archivo central, el tablero puede leer el archivo propio del proceso: toma la hoja <b>Requerimientos 2026</b> y, si existe, <b>Requerimientos 2025</b> para comparar con el año anterior. De ahí en adelante basta con <b>Actualizar datos</b>.</p><details class="ayuda"><summary>¿Y cuando los datos pasen al archivo central?</summary><p>Abra el menú <b>···</b>, elija <b>Conectar otro archivo</b> y seleccione el Excel central. El tablero busca la hoja por su nombre («Requerimientos 2026»); si no la encuentra, le deja escoger de la lista.</p></details>
+    <button class="btn pri" id="btn-enlazar">Conectar el archivo</button>
+    <p class="nota" id="txt-enlace">El archivo no se envía a ningún servidor: se lee en su propio equipo y el tablero solo recuerda dónde está.</p>
+  </div>
+
+  <div class="pr-cab" id="pr-cab"></div>
+
+  <!-- el archivo no trae la hoja esperada -->
+  <div class="tb-vacio oculto" id="elegir-hoja">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    <h2>¿Cuál hoja alimenta este tablero?</h2>
+    <p>El archivo no trae una hoja con el nombre esperado. Elija la que contiene la base; quedará recordada para la próxima vez.</p>
+    <div class="hojas" id="lista-hojas"></div>
+  </div>
+
+  <!-- tablero -->
+  <div id="cuerpo" class="oculto">
+
+    <div class="tb-tabs">
+      <button class="tb-tab on" data-t="1" style="--ct:#EDF7F7;--c:#2E8B8B">¿Cómo vamos?<small>indicadores y metas</small></button>
+      <button class="tb-tab" data-t="2" style="--ct:#F1F3FC;--c:#3B4C9E">¿Cuánto llega?<small>volumen mes a mes</small></button>
+      <button class="tb-tab" data-t="3" style="--ct:#F4F7EC;--c:#6B8E23">¿De dónde llegan?<small>territorio</small></button>
+      <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Quién los pide?<small>entes y áreas</small></button>
+      <button class="tb-tab" data-t="5" style="--ct:#FCF4EA;--c:#C77D2E">¿Qué piden?<small>criterios y temas</small></button>
+      <button class="tb-tab" data-t="6" style="--ct:#EFF5FB;--c:#2F6FA8">¿Quién responde?<small>analistas</small></button>
+      <button class="tb-tab" data-t="7" style="--ct:#FBF0F4;--c:#B04A6E">Uno por uno<small>detalle</small></button>
+    </div>
+
+    <div class="tb-filtros">
+      <div class="tb-f"><label>Año</label><select id="f-anio"></select></div>
+      <div class="tb-f"><label>Mes</label><select id="f-mes"></select></div>
+      <div class="tb-f"><label>Semana del mes</label><select id="f-semana"></select></div>
+      <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+      <div class="tb-f"><label>Analista</label><select id="f-analista"></select></div>
+      <div class="tb-f"><label>Ente</label><select id="f-ente"></select></div>
+      <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
+    </div>
+    <p class="tb-alcance" id="alcance"></p>
+
+    <!-- 1 -->
+    <section class="hoja" data-t="1">
+      <div class="hoja-h con-ilu"><div><h2>¿Estamos respondiendo a tiempo y bien?</h2>
+        <p>Los cuatro indicadores del proceso frente a su meta. El color dice cómo vamos: verde excelente, amarillo aceptable, rojo deficiente.</p></div><span class="ilu-slot" data-ilu="meta"></span></div>
+      <div class="tb-kpis" id="k1"></div>
+      <div class="sems" id="s1"></div>
+      <div class="panelx mb16"><h3>Mes a mes contra la meta</h3><p class="sub">Elija el indicador. La línea roja es la meta; cada barra toma el color de su resultado.</p>
+        <div class="chips" id="c1"></div><div id="col1"></div></div>
+      <div class="panelx"><h3>Lo que sigue abierto</h3><p class="sub" id="ab1-t">Requerimientos pendientes, del más antiguo al más reciente. En rojo, los que ya pasaron la fecha prometida de respuesta.</p>
+        <div class="abiertos" id="ab1"></div><p class="tarjetas-mas" id="ab1-mas"></p></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="hoja oculto" data-t="2">
+      <div class="hoja-h con-ilu"><div><h2>¿Cuánto nos llega y cuándo?</h2>
+        <p>El volumen de requerimientos que entra cada mes, comparado con el mismo mes del año anterior, y cuánto tardamos en responder.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
+      <div class="tb-kpis" id="k2"></div>
+      <div class="panelx mb16"><h3>Requerimientos que ingresan cada mes</h3><p class="sub" id="col2-t"></p><div id="col2"></div></div>
+      <div class="tb-g3">
+        <div class="panelx"><h3>Cómo terminaron</h3><p class="sub">Cerrados a tiempo, cerrados tarde y los que siguen abiertos.</p><div id="d2"></div></div>
+        <div class="panelx"><h3>Cuántos días tardamos</h3><p class="sub">Días que tomó la respuesta de la Dirección.</p><div class="barras" id="b2a"></div></div>
+        <div class="panelx"><h3>En qué semana del mes llegan</h3><p class="sub">Semana del mes en que ingresó cada requerimiento.</p><div class="barras" id="b2b"></div></div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="hoja oculto" data-t="3">
+      <div class="hoja-h con-ilu"><div><h2>¿De dónde llegan?</h2>
+        <p>Los departamentos y regionales que más requerimientos generan, y en cuáles se responde a tiempo.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
+      <div class="tb-kpis" id="k3"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Requerimientos por departamento</h3><p class="sub">Entre más oscuro, más requerimientos llegaron de ese departamento.</p>
+          <div class="mapa" id="m3"></div><div class="ley" id="m3-ley"></div>
+          <p class="pista">Pulse un departamento para ver solo su regional. Vuelva a pulsarlo para salir.</p></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Por regional</h3><p class="sub">Cuántos llegaron y cuántos se respondieron a tiempo.</p><div id="a3"></div></div>
+          <div class="panelx"><h3>Oportunidad por regional</h3><p class="sub">Porcentaje respondido a tiempo. La línea punteada es la meta.</p><div id="l3"></div></div>
+        </div>
+      </div>
+      <div class="panelx"><h3>Los municipios que más piden</h3><p class="sub">Donde se concentran los requerimientos en la selección actual.</p><div class="brechas" id="br3"></div></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="hoja oculto" data-t="4">
+      <div class="hoja-h con-ilu"><div><h2>¿Quién nos pide?</h2>
+        <p>Qué entidades nos escriben, por qué vía llega la solicitud y en cuáles cumplimos mejor los tiempos.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
+      <div class="tb-kpis" id="k4"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Por ente</h3><p class="sub">Requerimientos de cada entidad, a tiempo y fuera de tiempo.</p><div id="a4"></div></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Tipo de solicitud</h3><p class="sub">Cómo se clasifica quien nos escribe.</p><div id="d4"></div></div>
+          <div class="panelx"><h3>Quién lo canaliza</h3><p class="sub">Área o rol que trae el requerimiento a la Dirección.</p><div class="barras" id="b4"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="hoja oculto" data-t="5">
+      <div class="hoja-h con-ilu"><div><h2>¿Qué nos piden?</h2>
+        <p>Los temas detrás de cada requerimiento: el criterio, la tipificación y el detalle, y en qué modelo de atención se concentran.</p></div><span class="ilu-slot" data-ilu="lupa"></span></div>
+      <div class="tb-kpis" id="k5"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Por criterio</h3><p class="sub">El gran tema al que pertenece cada requerimiento.</p><div id="d5"></div></div>
+        <div class="panelx"><h3>Por tipificación</h3><p class="sub">Qué tipo de asunto es.</p><div class="barras" id="b5"></div></div>
+      </div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>El detalle más frecuente</h3><p class="sub">Subtipificaciones con más requerimientos.</p><div id="l5"></div></div>
+        <div class="panelx"><h3>Modelo de atención y criterio</h3><p class="sub">Qué se pide en cada tipo de punto.</p><div id="a5"></div></div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="hoja oculto" data-t="6">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo responde el equipo?</h2>
+        <p>Cuántos requerimientos lleva cada analista, cuántos responde a tiempo y cómo se reparte el trabajo semana a semana.</p></div><span class="ilu-slot" data-ilu="equipo"></span></div>
+      <div class="tb-kpis" id="k6"></div>
+      <div class="panelx mb16"><h3>El equipo que responde</h3><p class="sub">Una carita por analista. El tamaño indica cuántos requerimientos tiene; debajo, su oportunidad.</p><div class="caras" id="caras6"></div></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>A tiempo y fuera de tiempo</h3><p class="sub">Requerimientos de cada analista según el indicador de la Dirección.</p><div id="a6"></div></div>
+        <div class="panelx"><h3>Semana a semana</h3><p class="sub">Cuántos recibió cada analista en cada semana del mes.</p><div id="a6b"></div></div>
+      </div>
+      <div class="tb-tabla"><div class="cab"><h3>Resumen por analista</h3></div><div class="tb-scroll"><table class="dt" id="t6"></table></div></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="hoja oculto" data-t="7">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo es cada requerimiento?</h2>
+        <p>Todos los requerimientos de la selección, con su estado y tiempos. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+      <div class="tb-tabla">
+        <div class="cab"><h3>Detalle</h3>
+          <input id="buscar7" type="search" placeholder="Buscar código, asunto, municipio, ente o analista" autocomplete="off"></div>
+        <div class="tb-scroll"><table class="dt"><thead id="th7"></thead><tbody id="tb7"></tbody></table></div>
+        <div class="tb-pie" id="pie7"></div>
+      </div>
+    </section>
+
+    <div class="tb-aviso">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>El tablero muestra exactamente lo que trae el archivo. Cuando lo actualice, abra el menú <b>···</b> y pulse <b>Actualizar datos</b>: la fecha de arriba es la del archivo, no la de hoy.</span>
+    </div>
+
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
+  <div class="fl">Gestión del Conocimiento</div>
+</div></footer>
+
+<script>
+document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
+window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+</script>
+<script src="tableros-lista.js?v=2"></script>
+<script>window.PINTAR_PESTANAS_TABLEROS("requerimientos");</script>
+<script src="mapa-colombia.js?v=2"></script>
+<script src="lector-xlsx.js?v=1"></script>
+<script src="datos-dep.js?v=4"></script>
+<script src="tablero-motor.js?v=1"></script>
+<script src="tablero-requerimientos.js?v=1"></script>
+</body>
+</html>

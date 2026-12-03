@@ -23,6 +23,8 @@ volverlos a subir.
 | `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
 | `tableros.html` | Tableros de control | `#subprocesos` `#requerimientos` `#mejora` `#proyectos` `#filas` |
 | `tablero-portafolio.html` | Tablero de portafolio (con la misma barra de pestañas) | |
+| `tablero-requerimientos.html` | Tablero de requerimientos | |
+| `tablero-mejora.html` | Tablero de planes de mejora | |
 | `app-presentaciones.html` | Entrada del generador de presentaciones | |
 | `guia-edicion.html` | Guía de mantenimiento | |
 | `index.html`, `404.html` | Redirigen la raíz y los enlaces antiguos a su pestaña nueva | |
@@ -44,6 +46,8 @@ volverlos a subir.
 | `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
 | `pagina-tableros.js` | Arma `tableros.html` |
 | `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
+| `tablero-motor.js`, `tablero-graficos.css` | Piezas comunes de los tableros de requerimientos y planes de mejora |
+| `tablero-requerimientos.js`, `tablero-mejora.js` | Lectura del Excel, indicadores y gráficos de cada tablero (bloque CONFIG al inicio) |
 
 ### Imágenes
 

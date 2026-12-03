@@ -23,18 +23,26 @@
        hojaPorDefecto: "Base Portafolio Actual",
        alCargar: function (filas, info) { ... },
        alPedirHoja: function (hojas) { ... } // opcional
-     });
+       archivo: "excel-requerimientos",     // opcional: enlace propio
+       sinPreguntar: true                   // opcional: no pide hoja si
+     });                                    //   ya está la esperada
+
+   Si el tablero necesita leer otra hoja del mismo libro (por
+   ejemplo la del año anterior) usa DatosDEP.filasDe("Nombre").
    ============================================================ */
 window.DatosDEP = (function () {
   "use strict";
 
-  var BD = "dep-datos", ALM = "enlaces", CLAVE_ARCHIVO = "excel-central";
+  var BD = "dep-datos", ALM = "enlaces", CLAVE_CENTRAL = "excel-central";
   var cfg = null, handle = null, libro = null, infoArchivo = null, hojaActual = null, preguntar = false;
 
   function norm(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "")
       .toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
   }
+  /* por defecto todos los tableros comparten el archivo central; un
+     tablero puede tener su propio enlace mientras sus datos no estén ahí */
+  function claveArchivo() { return (cfg && cfg.archivo) || CLAVE_CENTRAL; }
   function llaveHoja() { return "dep-hoja-" + (cfg && cfg.clave ? cfg.clave : "x"); }
 
   /* ---------------- almacén del enlace ---------------- */
@@ -47,20 +55,20 @@ window.DatosDEP = (function () {
     });
   }
   async function guardarEnlace(h) {
-    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).put(h, CLAVE_ARCHIVO); } catch (e) {}
+    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).put(h, claveArchivo()); } catch (e) {}
   }
   async function leerEnlace() {
     try {
       var db = await abrirBD();
       return await new Promise(function (ok) {
-        var p = db.transaction(ALM, "readonly").objectStore(ALM).get(CLAVE_ARCHIVO);
+        var p = db.transaction(ALM, "readonly").objectStore(ALM).get(claveArchivo());
         p.onsuccess = function () { ok(p.result || null); };
         p.onerror = function () { ok(null); };
       });
     } catch (e) { return null; }
   }
   async function desconectar() {
-    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).delete(CLAVE_ARCHIVO); } catch (e) {}
+    try { var db = await abrirBD(); db.transaction(ALM, "readwrite").objectStore(ALM).delete(claveArchivo()); } catch (e) {}
     try { localStorage.removeItem(llaveHoja()); } catch (e) {}
     handle = null; libro = null; infoArchivo = null; hojaActual = null;
   }
@@ -101,7 +109,7 @@ window.DatosDEP = (function () {
     for (var k = 0; k < candidatas.length && i < 0; k++) {
       i = libro.hojas.findIndex(function (h) { return norm(h) === norm(candidatas[k]); });
     }
-    var hayQuePreguntar = (preguntar && libro.hojas.length > 1) || i < 0;
+    var hayQuePreguntar = (preguntar && libro.hojas.length > 1 && !(cfg.sinPreguntar && i >= 0)) || i < 0;
     preguntar = false;
     if (hayQuePreguntar && cfg.alPedirHoja) {
       cfg.alPedirHoja(libro.hojas.slice(), i >= 0 ? libro.hojas[i] : null);
@@ -189,6 +197,11 @@ window.DatosDEP = (function () {
     desconectar: desconectar,
     soportaEnlace: soportaEnlace,
     hojas: function () { return libro ? libro.hojas.slice() : []; },
+    filasDe: async function (nombre) {
+      if (!libro) return null;
+      var i = libro.hojas.findIndex(function (h) { return norm(h) === norm(nombre); });
+      return i < 0 ? null : await libro.filas(i);
+    },
     hojaActual: function () { return hojaActual; }
   };
 })();
