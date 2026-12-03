@@ -288,8 +288,8 @@ window.TableroDEP = (function () {
     var todos = [];
     (o.barras || []).forEach(function (b) { b.v.forEach(function (x) { if (x != null) todos.push(x); }); });
     if (o.linea) o.linea.v.forEach(function (x) { if (x != null) todos.push(x); });
-    if (o.meta) todos.push(o.meta.v);
     if (!todos.some(function (x) { return x > 0; })) return vacio(cont);
+    if (o.meta) todos.push(o.meta.v);
     var max = o.pct ? 100 : Math.max.apply(null, todos);
     if (!o.pct) {   /* tope redondo para que las rayas caigan en números limpios */
       var paso = max * 1.08 / 4, p10 = Math.pow(10, Math.floor(Math.log10(paso || 1)));

@@ -88,12 +88,29 @@
 
   function mapear(filas, extras) {
     if (!filas.length) throw new Error("La hoja está vacía.");
-    var mapa = indice(filas);
-    var faltan = ["estado", "indDep", "fIngreso"].filter(function (c) { return !mapa[c]; });
+    var faltan = ["estado", "indDep", "fIngreso"].filter(function (c) { return !indice(filas)[c]; });
     if (faltan.length) throw new Error("A la hoja le faltan columnas: " + faltan.map(function (c) { return COLS[c][0]; }).join(", ") + ".");
-    var hoy = T.hoy();
+    var out = leerHoja(filas);
+    /* la hoja de años anteriores trae menos columnas: lo que no tiene queda "sin datos" */
+    var h = extras && extras[HOJA_ANTERIOR];
+    if (h && h.length) {
+      var ya = {}; out.forEach(function (o) { ya[o.anio] = 1; });
+      out = out.concat(leerHoja(h).filter(function (o) { return !ya[o.anio]; }));
+    }
+    ANTERIOR = {};
+    out.forEach(function (o) {
+      if (!o.mesN) return;
+      ANTERIOR[o.anio] = ANTERIOR[o.anio] || {};
+      ANTERIOR[o.anio][o.mesN] = (ANTERIOR[o.anio][o.mesN] || 0) + 1;
+    });
+    return out;
+  }
 
-    var out = filas.map(function (f) {
+  function leerHoja(filas) {
+    var mapa = indice(filas);
+    var hoy = T.hoy();
+    var conInd = !!mapa.indDep, conNeps = !!mapa.indNeps, conCal = !!mapa.calidad, conEsc = !!mapa.escal;
+    return filas.map(function (f) {
       var o = {};
       Object.keys(mapa).forEach(function (c) { o[c] = f[mapa[c]]; });
       ["fIngreso", "fDoc", "fPromDep", "fRespDep", "fPromNeps", "fCierre"].forEach(function (c) { o[c] = T.fecha(o[c]); });
@@ -104,6 +121,7 @@
       o.mes = mes ? String(mes) : "";
       o.mesN = mes;
       o.estado = norm(o.estado);
+      o.conInd = conInd; o.conNeps = conNeps; o.conCal = conCal; o.conEsc = conEsc;
       o.cerrado = o.estado === "CERRADO";
       o.indDep = norm(o.indDep); o.indNeps = norm(o.indNeps);
       o.opDep = o.indDep === "OPORTUNO"; o.inopDep = o.indDep === "INOPORTUNO";
@@ -113,7 +131,7 @@
       o.diasDep = o.diasDep === "" || o.diasDep == null ? null : T.num(o.diasDep);
       o.diasNeps = o.diasNeps === "" || o.diasNeps == null ? null : T.num(o.diasNeps);
       o.semana = T.limpio(o.semana);
-      o.regional = titulo(o.regional) || "Sin regional";
+      o.regional = titulo(String(o.regional || "").replace(/^\s*regional\s+/i, "")) || "Sin regional";
       o.deptoTxt = T.depBonito(o.depto);
       o.depMapa = T.depMapa(o.depto);
       o.muni = titulo(o.muni);
@@ -128,55 +146,32 @@
       o.asunto = T.sinMarca(o.asunto); o.obs = T.sinMarca(o.obs);
       o.abiertoDias = !o.cerrado && o.fIngreso ? T.dias(o.fIngreso, hoy) : null;
       o.vencido = !o.cerrado && o.fPromDep && o.fPromDep < hoy;
-      o.estadoTxt = o.cerrado ? "Cerrado" : (o.estado ? "Pendiente" : "Sin estado");
+      o.estadoTxt = o.cerrado ? "Cerrado" : (o.estado ? titulo(o.estado) : "Sin estado");
       o.indTxt = o.opDep ? "A tiempo" : (o.inopDep ? "Fuera de tiempo" : "—");
       return o;
     }).filter(function (o) { return o.anio && (o.estado || o.indDep); });   /* fuera las filas de plantilla vacías */
-
-    /* para comparar con el año anterior: cuántos llegaron por mes. Primero
-       sirve la misma hoja (cuando el archivo central traiga varios años);
-       si no, la hoja histórica. */
-    var propio = {}, hist = {};
-    out.forEach(function (o) {
-      if (!o.mesN) return;
-      propio[o.anio] = propio[o.anio] || {};
-      propio[o.anio][o.mesN] = (propio[o.anio][o.mesN] || 0) + 1;
-    });
-    var h = extras && extras[HOJA_ANTERIOR];
-    if (h && h.length) {
-      var m = indice(h);
-      h.forEach(function (f) {
-        var fi = T.fecha(f[m.fIngreso]);
-        var a = parseInt(f[m.anio], 10) || (fi ? fi.getFullYear() : 0);
-        var me = parseInt(f[m.mes], 10) || (fi ? fi.getMonth() + 1 : 0);
-        if (!a || !me) return;
-        hist[a] = hist[a] || {};
-        hist[a][me] = (hist[a][me] || 0) + 1;
-      });
-    }
-    ANTERIOR = {};
-    Object.keys(hist).forEach(function (a) { ANTERIOR[a] = hist[a]; });
-    Object.keys(propio).forEach(function (a) { ANTERIOR[a] = propio[a]; });
-    return out;
   }
   var ANTERIOR = {};
 
   /* ========================= CÁLCULOS ========================= */
+  /* cada indicador se calcula solo con los registros que traen su columna:
+     los años sin ese dato no cuentan (salen "sin datos") */
   function calc(f) {
     var tot = f.length, cer = 0, op = 0, opN = 0, sat = 0, inop = 0, esc = 0, dias = 0, nd = 0, ven = 0;
+    var tInd = 0, tNeps = 0, cCal = 0;
     f.forEach(function (d) {
-      if (d.cerrado) { cer++; if (d.satisf) sat++; }
-      if (d.opDep) op++;
-      if (d.opNeps) opN++;
-      if (d.inopDep) { inop++; if (d.escalado) esc++; }
+      if (d.cerrado) { cer++; if (d.conCal) { cCal++; if (d.satisf) sat++; } }
+      if (d.conInd) { tInd++; if (d.opDep) op++; }
+      if (d.conNeps) { tNeps++; if (d.opNeps) opN++; }
+      if (d.inopDep && d.conEsc) { inop++; if (d.escalado) esc++; }
       if (d.diasDep != null) { dias += d.diasDep; nd++; }
       if (d.vencido) ven++;
     });
     return {
       tot: tot, cer: cer, pen: tot - cer, ven: ven, diasProm: nd ? dias / nd : 0,
-      opDep: { v: pct(op, tot), n: op, d: tot },
-      opNeps: { v: pct(opN, tot), n: opN, d: tot },
-      cal: { v: pct(sat, cer), n: sat, d: cer },
+      opDep: { v: pct(op, tInd), n: op, d: tInd },
+      opNeps: { v: pct(opN, tNeps), n: opN, d: tNeps },
+      cal: { v: pct(sat, cCal), n: sat, d: cCal },
       esc: { v: pct(esc, inop), n: esc, d: inop }
     };
   }
@@ -217,11 +212,11 @@
       { n: mil(c.tot), t: "Requerimientos recibidos", d: "en la selección actual", ico: "sobre" },
       { n: mil(c.cer), t: "Cerrados", d: Math.round(pct(c.cer, c.tot)) + "% del total", c: "c", ico: "check" },
       { n: mil(c.pen), t: "Siguen abiertos", d: c.ven ? "<b>" + mil(c.ven) + "</b> ya pasaron la fecha prometida" : "ninguno vencido", c: c.pen ? "b" : "c", ico: "alerta" },
-      { n: c.diasProm.toFixed(1).replace(".", ","), t: "Días para responder", d: "promedio de la Dirección", c: "d", ico: "reloj" }
+      { n: c.diasProm ? c.diasProm.toFixed(1).replace(".", ",") : "—", t: "Días para responder", d: c.diasProm ? "promedio de la Dirección" : "sin datos para esta selección", c: "d", ico: "reloj" }
     ]);
     T.semaforos($("s1"), INDICADORES.map(function (ind) {
       var x = c[ind.k];
-      return { t: ind.t, v: x.v, r: ind.r, meta: ind.meta, sub: ind.sub(x), ico: ind.ico, sinDato: !x.d };
+      return { t: ind.t, v: x.v, r: ind.r, meta: ind.meta, sub: x.d ? ind.sub(x) : "El archivo no trae este dato para la selección.", ico: ind.ico, sinDato: !x.d };
     }));
 
     /* gráfica mes a mes del indicador elegido, sin filtro de mes ni semana */
@@ -288,16 +283,19 @@
       meta: prom ? { v: prom, t: "Promedio " + mil(prom) } : null, leyenda: true
     });
 
-    var okC = f.filter(function (d) { return d.cerrado && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && !d.opDep; }).length;
+    var okC = f.filter(function (d) { return d.cerrado && d.conInd && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && d.conInd && !d.opDep; }).length;
+    var sdC = f.filter(function (d) { return d.cerrado && !d.conInd; }).length;
     T.dona($("d2"), [
       { l: "Cerrados a tiempo", v: okC, c: C_OK },
       { l: "Cerrados fuera de tiempo", v: noC, c: C_NO },
+      { l: "Cerrados (sin dato de oportunidad)", v: sdC, c: "#7E8CA0" },
       { l: "Siguen abiertos", v: c.pen, c: C_PEN }
     ], "recibidos");
 
     var rangos = [{ k: "El mismo día", a: 0, b: 0 }, { k: "1 a 2 días", a: 1, b: 2 }, { k: "3 a 5 días", a: 3, b: 5 },
                   { k: "6 a 10 días", a: 6, b: 10 }, { k: "11 a 15 días", a: 11, b: 15 }, { k: "Más de 15 días", a: 16, b: 1e9 }];
-    T.barras($("b2a"), rangos.map(function (r) {
+    if (!f.some(function (d) { return d.diasDep != null; })) $("b2a").innerHTML = '<p class="sub">Sin datos para esta selección.</p>';
+    else T.barras($("b2a"), rangos.map(function (r) {
       return { k: r.k, v: f.filter(function (d) { return d.diasDep != null && d.diasDep >= r.a && d.diasDep <= r.b; }).length };
     }), function (d, i) { return ["#2E8B8B", "#2E8B8B", "#5F9EA0", "#E0A030", "#E07A3F", "#C0392B"][i]; });
     var sem = T.agrupar(f.filter(function (d) { return d.semana; }), "semana").sort(function (a, b) { return a.k.localeCompare(b.k, "es", { numeric: true }); });
@@ -324,7 +322,7 @@
       }
     });
     T.apiladas($("a3"), apiladoOportuno(regs), PARTES_OP, { pie: pieOp });
-    T.puntos($("l3"), regs.map(function (g) {
+    T.puntos($("l3"), regs.filter(function (g) { return calc(g.f).opDep.d; }).map(function (g) {
       var v = calc(g.f).opDep.v;
       return { k: g.k, v: v, c: semColor(v, INDICADORES[0].r), tip: pctTxt(v) + " a tiempo de " + mil(g.f.length) };
     }).sort(function (a, b) { return b.v - a.v; }), "#6B8E23", function (v) { return Math.round(v) + "%"; }, { max: 100, meta: 95 });
@@ -338,12 +336,13 @@
   /* ===================== 4. ¿QUIÉN LOS PIDE? ===================== */
   function tab4(f) {
     var entes = grupos(f, "ente");
+    var conTipo = f.filter(function (d) { return d.tipoSol !== "Sin dato"; }).length;
     var ctrl = f.filter(function (d) { return /CONTROL/.test(norm(d.tipoSol)); }).length;
-    var mejor = entes.filter(function (g) { return g.f.length >= 5; }).map(function (g) { return { k: g.k, v: calc(g.f).opDep.v }; }).sort(function (a, b) { return a.v - b.v; });
+    var mejor = entes.filter(function (g) { return g.f.length >= 5 && calc(g.f).opDep.d; }).map(function (g) { return { k: g.k, v: calc(g.f).opDep.v }; }).sort(function (a, b) { return a.v - b.v; });
     T.kpis($("k4"), [
       { n: mil(entes.length), t: "Entidades distintas", d: "que nos escribieron", ico: "obra" },
       { n: entes[0] ? esc(entes[0].k) : "—", t: "La que más escribe", d: entes[0] ? mil(entes[0].f.length) + " requerimientos (" + Math.round(pct(entes[0].f.length, f.length)) + "%)" : "", c: "c" },
-      { n: mil(ctrl), t: "De entes de control", d: Math.round(pct(ctrl, f.length)) + "% del total", c: "d" },
+      { n: conTipo ? mil(ctrl) : "—", t: "De entes de control", d: conTipo ? Math.round(pct(ctrl, f.length)) + "% del total" : "sin datos para esta selección", c: "d" },
       { n: mejor[0] ? esc(mejor[0].k) : "—", t: "Donde más cuesta cumplir", d: mejor[0] ? Math.round(mejor[0].v) + "% a tiempo (entes con 5 o más)" : "", c: "b" }
     ]);
     T.apiladas($("a4"), apiladoOportuno(entes), PARTES_OP, { pie: pieOp });
@@ -359,7 +358,7 @@
       { n: crit[0] ? esc(crit[0].k) : "—", t: "Criterio principal", d: crit[0] ? Math.round(pct(crit[0].v, f.length)) + "% de los requerimientos" : "", ico: "lupa" },
       { n: tip[0] ? esc(tip[0].k) : "—", t: "Tipificación más frecuente", d: tip[0] ? mil(tip[0].v) + " requerimientos" : "", c: "c" },
       { n: sub[0] ? esc(sub[0].k) : "—", t: "El detalle que más se repite", d: sub[0] ? mil(sub[0].v) + " requerimientos" : "", c: "d" },
-      { n: mil(barreras), t: "Por barreras de acceso", d: Math.round(pct(barreras, f.length)) + "% del total", c: "b" }
+      { n: sub.filter(function (x) { return x.k !== "Sin dato"; }).length ? mil(barreras) : "—", t: "Por barreras de acceso", d: sub.filter(function (x) { return x.k !== "Sin dato"; }).length ? Math.round(pct(barreras, f.length)) + "% del total" : "sin datos para esta selección", c: "b" }
     ]);
     T.dona($("d5"), crit.map(function (x, i) { return { l: x.k, v: x.v, c: T.PALETA[i % T.PALETA.length] }; }), "requerimientos");
     T.barras($("b5"), tip.slice(0, 12), "#C77D2E");
@@ -377,7 +376,7 @@
   function tab6(f) {
     var an = porAnalista(f).filter(function (x) { return x.k !== "Sin analista"; });
     var c = calc(f);
-    var mejor = an.slice().sort(function (a, b) { return b.c.opDep.v - a.c.opDep.v; })[0];
+    var mejor = an.filter(function (x) { return x.c.opDep.d; }).sort(function (a, b) { return b.c.opDep.v - a.c.opDep.v; })[0];
     T.kpis($("k6"), [
       { n: mil(an.length), t: "Analistas", d: "con requerimientos en la selección", ico: "gente" },
       { n: an.length ? mil(c.tot / an.length) : "0", t: "Requerimientos por analista", d: "promedio", c: "c" },
