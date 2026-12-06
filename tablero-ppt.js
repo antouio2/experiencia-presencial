@@ -62,8 +62,8 @@ window.PptDEP = (function () {
     s.addShape(p.ShapeType.roundRect, { x: 0.35, y: 4.55, w: 7.3, h: 2.15, fill: { color: C.navy, transparency: 18 }, line: { type: "none" }, rectRadius: 0.12 });
     s.addText(txt(o.titulo).toUpperCase(), { x: 0.6, y: 4.68, w: 6.9, h: 0.95, fontFace: F, fontSize: 28, bold: true, color: C.blanco, valign: "bottom", fit: "shrink" });
     s.addShape(p.ShapeType.line, { x: 0.62, y: 5.72, w: 4.6, h: 0, line: { color: C.blanco, width: 1 } });
-    s.addText(txt(o.subtitulo), { x: 0.6, y: 5.8, w: 6.9, h: 0.45, fontFace: F, fontSize: 15, color: C.blanco, bold: true });
-    if (o.linea3) s.addText(txt(o.linea3), { x: 0.6, y: 6.22, w: 6.9, h: 0.38, fontFace: F, fontSize: 11, color: "DDE8F3" });
+    if (o.subtitulo) s.addText(txt(o.subtitulo), { x: 0.6, y: 5.8, w: 6.9, h: 0.45, fontFace: F, fontSize: 15, color: C.blanco, bold: true });
+    if (o.linea3) s.addText(txt(o.linea3), { x: 0.6, y: o.subtitulo ? 6.22 : 5.85, w: 6.9, h: 0.38, fontFace: F, fontSize: 11, color: "DDE8F3" });
     return s;
   }
   function separador(p, n, titulo, sub) {
@@ -339,7 +339,7 @@ window.PptDEP = (function () {
     var p = nuevaPres();
     p.title = o.tablero;
     var fecha = new Date().toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" });
-    portada(p, { titulo: o.tablero, subtitulo: o.todo ? "Todas las pestañas" : (o.secciones[0] ? o.secciones[0].nombre : ""),
+    portada(p, { titulo: o.tablero, subtitulo: o.todo ? "" : (o.secciones[0] ? o.secciones[0].nombre : ""),
       linea3: (o.corte ? "Datos al " + o.corte + " · " : "") + o.filtros });
     var pie = (o.corte ? "Corte: " + o.corte + "  ·  " : "") + o.filtros;
     o.secciones.forEach(function (sec) {

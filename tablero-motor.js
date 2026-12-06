@@ -658,7 +658,7 @@ window.TableroDEP = (function () {
     }
     async function listoPpt() {
       if (!window.PptxGenJS) await cargarScript("pptxgen.bundle.js?v=1");
-      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=2");
+      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=3");
     }
     /* el nombre que se ve en la pestaña del tablero (sin la palabra "Tablero") */
     function nombreCorto() {
