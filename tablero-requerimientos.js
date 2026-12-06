@@ -22,8 +22,15 @@
   var $ = T.$, esc = T.esc, mil = T.mil, norm = T.norm, pct = T.pct, pctTxt = T.pctTxt, titulo = T.titulo;
 
   /* ========================= CONFIG ========================= */
-  var HOJA = "Requerimientos 2026";
-  var HOJA_ANTERIOR = "Requerimientos 2025";
+  /* hojas que usa el tablero: cómo suelen llamarse y con qué columnas se reconocen */
+  var HOJAS = [
+    { id: "actual", etiqueta: "Requerimientos del año en curso", requerida: true,
+      nombres: ["Tabla requerimientos 2026", "Requerimientos 2026"],
+      columnas: ["CERRADO/PENDIENTE", "INDICADOR DEP", "FECHA INGRESO DEP", "ENTE"] },
+    { id: "historico", etiqueta: "Requerimientos de años anteriores", requerida: false,
+      nombres: ["Tabla requerimientos 2024-2025", "Requerimientos 2025"],
+      columnas: ["ID DEP", "CERRADO/PENDIENTE", "FECHA INGRESO CGS"] }
+  ];
 
   var COLS = {
     codigo:    ["Código", "CODIGO", "ID DEP"],
@@ -86,13 +93,12 @@
     return mapa;
   }
 
-  function mapear(filas, extras) {
-    if (!filas.length) throw new Error("La hoja está vacía.");
-    var faltan = ["estado", "indDep", "fIngreso"].filter(function (c) { return !indice(filas)[c]; });
-    if (faltan.length) throw new Error("A la hoja le faltan columnas: " + faltan.map(function (c) { return COLS[c][0]; }).join(", ") + ".");
+  function mapear(tablas) {
+    var filas = tablas.actual || [];
+    if (!filas.length) throw new Error("La hoja de requerimientos está vacía.");
     var out = leerHoja(filas);
     /* la hoja de años anteriores trae menos columnas: lo que no tiene queda "sin datos" */
-    var h = extras && extras[HOJA_ANTERIOR];
+    var h = tablas.historico;
     if (h && h.length) {
       var ya = {}; out.forEach(function (o) { ya[o.anio] = 1; });
       out = out.concat(leerHoja(h).filter(function (o) { return !ya[o.anio]; }));
@@ -427,9 +433,8 @@
   }
 
   /* ========================= MONTAJE ========================= */
-  T.montar({
-    clave: "requerimientos", archivo: "excel-requerimientos",
-    hojaPorDefecto: HOJA, extras: [HOJA_ANTERIOR],
+  var CTX = T.montar({
+    clave: "requerimientos", hojas: HOJAS,
     nombre: "Tablero de requerimientos",
     nombresPestanas: ["¿Cómo vamos?", "¿Cuánto llega?", "¿De dónde llegan?", "¿Quién los pide?", "¿Qué piden?", "¿Quién responde?", "Uno por uno"],
     tonos: [{ c: "#2E8B8B", t: "#EDF7F7" }, { c: "#3B4C9E", t: "#F1F3FC" }, { c: "#6B8E23", t: "#F4F7EC" }, { c: "#8E5BA6", t: "#F7F1FA" },
@@ -464,4 +469,7 @@
              { k: "asunto", t: "Asunto" }]
     }
   });
+  /* para la presentación (tablero-requerimientos-ppt.js) */
+  window.REQ_DEP = { ctx: CTX, calc: calc, porAnalista: porAnalista, grupos: grupos, mesesDe: mesesDe, INDICADORES: INDICADORES,
+    anterior: function () { return ANTERIOR; } };
 })();

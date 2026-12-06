@@ -20,7 +20,12 @@
   var $ = T.$, esc = T.esc, mil = T.mil, norm = T.norm, pct = T.pct, pctTxt = T.pctTxt, titulo = T.titulo;
 
   /* ========================= CONFIG ========================= */
-  var HOJA = "MATRIZ";
+  /* prototipo: la matriz de planes de mejora todavía no está en el archivo completo */
+  var HOJAS = [
+    { id: "matriz", etiqueta: "Matriz de planes de mejora", requerida: true,
+      nombres: ["Tabla planes de mejora", "MATRIZ"],
+      columnas: ["Nombre de Oficina", "DESCRIPCIÓN DEL HALLAZGO"] }
+  ];
 
   var COLS = {
     id:        ["ID"],
@@ -103,7 +108,8 @@
     };
   }
 
-  function mapear(filas) {
+  function mapear(tablas) {
+    var filas = tablas.matriz || [];
     if (!filas.length) throw new Error("La hoja está vacía.");
     var mapa = indice(filas);
     var faltan = ["estado", "oficina"].filter(function (c) { return !mapa[c]; });
@@ -364,9 +370,8 @@
   }
 
   /* ========================= MONTAJE ========================= */
-  T.montar({
-    clave: "mejora", archivo: "excel-mejora",
-    hojaPorDefecto: HOJA,
+  var CTX = T.montar({
+    clave: "mejora", hojas: HOJAS, prototipo: true,
     nombre: "Tablero de planes de mejora",
     nombresPestanas: ["¿Cómo vamos?", "¿Dónde están?", "¿Qué se encontró?", "¿Quién debe actuar?", "¿Quién hace seguimiento?", "Uno por uno"],
     tonos: [{ c: "#6B8E23", t: "#F4F7EC" }, { c: "#2E8B8B", t: "#EDF7F7" }, { c: "#C77D2E", t: "#FCF4EA" }, { c: "#8E5BA6", t: "#F7F1FA" },
@@ -395,4 +400,6 @@
              { k: "etapaTxt", t: "Estado" }, { k: "fFin", t: "Fecha de terminación" }, { k: "analista", t: "Analista DEP" }]
     }
   });
+  /* para la presentación (tablero-mejora-ppt.js) */
+  window.PM_DEP = { ctx: CTX, calc: calc, planes: planes, porEtapa: porEtapa, grupos: grupos, partesEstado: partesEstado, ETAPAS: ETAPAS };
 })();

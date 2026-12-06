@@ -9,7 +9,13 @@
 
    Uso:  var libro = await LectorXLSX.abrir(arrayBuffer);
          libro.hojas            -> ["Base Portafolio Actual", ...]
+         libro.ocultas          -> [false, true, ...]
          await libro.filas(0)   -> [{ENCABEZADO: valor, ...}, ...]
+         await libro.protegida(0) -> true si la hoja tiene contraseña
+
+   Un archivo cifrado con contraseña no se puede leer: abrir()
+   falla con el mensaje "archivo-protegido". Una hoja protegida
+   con contraseña tampoco: filas() falla con "hoja-protegida".
    ============================================================ */
 window.LectorXLSX = (function () {
   "use strict";
@@ -61,6 +67,10 @@ window.LectorXLSX = (function () {
 
   /* ---------- API ---------- */
   async function abrir(buf) {
+    /* un .xlsx cifrado con contraseña ya no es un ZIP sino un
+       contenedor de Office (empieza por D0 CF 11 E0) */
+    var cab = new Uint8Array(buf.slice(0, 4));
+    if (cab[0] === 0xD0 && cab[1] === 0xCF && cab[2] === 0x11 && cab[3] === 0xE0) throw new Error("archivo-protegido");
     var ent = entradas(buf);
 
     var cadenas = [];
@@ -84,14 +94,31 @@ window.LectorXLSX = (function () {
     var hojas = (wb.match(/<sheet [^>]*\/>/g) || []).map(function (s) {
       return {
         nombre: desescapar((s.match(/name="([^"]+)"/) || [])[1] || ""),
+        oculta: /state="(hidden|veryHidden)"/.test(s),
         ruta: "xl/" + (mapaRel[(s.match(/r:id="([^"]+)"/) || [])[1]] || "")
       };
     });
 
+    var cache = {};
+    async function xmlDe(i) {
+      if (!(i in cache)) cache[i] = await texto(buf, ent[hojas[i].ruta]);
+      return cache[i];
+    }
+    /* protegida con contraseña: la protección guarda una clave o su huella */
+    function conClave(xml) {
+      var m = xml.match(/<sheetProtection[^>]*>/);
+      return !!m && /\s(password|hashValue)="/.test(m[0]);
+    }
+    async function protegida(indice) {
+      var i = typeof indice === "number" ? indice : 0;
+      return hojas[i] ? conClave(await xmlDe(i)) : false;
+    }
+
     async function filas(indice) {
-      var h = hojas[typeof indice === "number" ? indice : 0];
+      var i0 = typeof indice === "number" ? indice : 0, h = hojas[i0];
       if (!h) return [];
-      var xml = await texto(buf, ent[h.ruta]);
+      var xml = await xmlDe(i0);
+      if (conClave(xml)) throw new Error("hoja-protegida");
       var crudas = xml.match(/<row[^>]*>[\s\S]*?<\/row>/g) || [];
       var datos = crudas.map(function (f) {
         var out = [];
@@ -115,7 +142,16 @@ window.LectorXLSX = (function () {
         return out;
       });
       if (!datos.length) return [];
-      var enc = (datos[0] || []).map(function (x) { return String(x == null ? "" : x).trim(); });
+      /* encabezados repetidos (pasa con tablas dinámicas pegadas al
+         lado) no deben pisar la columna original: se numeran */
+      var vistos = {};
+      var enc = (datos[0] || []).map(function (x) {
+        var t = String(x == null ? "" : x).trim();
+        if (!t) return t;
+        var k = t.toUpperCase();
+        if (vistos[k]) { vistos[k]++; return t + " (" + vistos[k] + ")"; }
+        vistos[k] = 1; return t;
+      });
       return datos.slice(1).map(function (f) {
         var o = {};
         for (var i = 0; i < enc.length; i++) if (enc[i]) o[enc[i]] = f[i] == null ? "" : f[i];
@@ -123,7 +159,11 @@ window.LectorXLSX = (function () {
       });
     }
 
-    return { hojas: hojas.map(function (h) { return h.nombre; }), filas: filas };
+    return {
+      hojas: hojas.map(function (h) { return h.nombre; }),
+      ocultas: hojas.map(function (h) { return h.oculta; }),
+      filas: filas, protegida: protegida
+    };
   }
 
   return { abrir: abrir };

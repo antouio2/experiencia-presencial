@@ -103,6 +103,9 @@
     <tr><td><code>tablero-portafolio.js</code>, <code>tablero.css</code>, <code>mapa-colombia.js</code>, <code>lector-xlsx.js</code>, <code>datos-dep.js</code></td><td>Tablero de portafolio: gráficos, diseño, mapa y lectura del Excel.</td></tr>
     <tr><td><code>tablero-motor.js</code>, <code>tablero-graficos.css</code></td><td>Piezas comunes de los tableros de requerimientos y planes de mejora: gráficos, semáforos, dibujos, filtros, menú, PDF y exportación.</td></tr>
     <tr><td><code>tablero-requerimientos.js</code></td><td>Tablero de requerimientos. Al inicio está el bloque CONFIG: nombres de columnas del Excel y metas del semáforo (oportunidad 95–97%, calidad y escalamiento 98–99%).</td></tr>
+    <tr><td><code>tablero-capacidad.js</code></td><td>Tablero de capacidad operativa. En CONFIG: hojas, columnas, meta de nivel de servicio (70%) y nombres de regionales y tipos de punto.</td></tr>
+    <tr><td><code>tablero-ppt.js</code>, <code>pptxgen.bundle.js</code>, carpeta <code>ppt/</code></td><td>Arman las presentaciones con la plantilla corporativa 2026. Las imágenes de la plantilla están en <code>ppt/</code>; si cambia la plantilla, se reemplazan ahí con el mismo nombre.</td></tr>
+    <tr><td><code>tablero-requerimientos-ppt.js</code>, <code>tablero-mejora-ppt.js</code>, <code>tablero-portafolio-ppt.js</code>, <code>tablero-capacidad-ppt.js</code></td><td>Qué va en cada diapositiva de cada tablero (cuatro por pestaña). El de capacidad trae además el informe mensual: lo que el archivo no tiene queda marcado «Por completar».</td></tr>
     <tr><td><code>tablero-mejora.js</code></td><td>Tablero de planes de mejora. En el bloque CONFIG están las columnas, el orden de los estados de un hallazgo y las listas que unifican criterios y áreas responsables escritos de varias formas.</td></tr>
     <tr><td><code>simulacion.js</code></td><td>Construye y anima los simuladores. Tiene un bloque de parámetros editable al inicio.</td></tr>
     <tr><td><code>simulacion.css</code></td><td>Diseño de los controles, indicadores y contadores del simulador.</td></tr>
@@ -117,13 +120,13 @@
     <tr><th>Archivo</th><th>Qué contiene</th></tr>
     <tr><td><code>contenido.js</code></td><td>Todos los textos y colores de los 4 subprocesos.</td></tr>
     <tr><td><code>contenido-modelos.js</code></td><td>Todos los textos y colores de los 6 modelos de atención. Al final está el bloque <code>ENFOQUE_DIFERENCIAL</code>, que se muestra igual en los seis modelos.</td></tr>
-    <tr><td><code>tableros-lista.js</code></td><td>Nombre, orden, color y destino de los 6 tableros. Cuando un tablero esté listo, se escribe su archivo en <code>url</code> y deja de verse "en construcción".</td></tr>
+    <tr><td><code>tableros-lista.js</code></td><td>Nombre, orden, color y destino de los tableros. Cuando un tablero esté listo, se escribe su archivo en <code>url</code> y deja de verse "en construcción".</td></tr>
   </table>
 
   <h3>Páginas e imágenes</h3>
   <table>
     <tr><th>Archivo</th><th>Qué es</th></tr>
-    <tr><td><code>conocimiento.html</code>, <code>simulador.html</code>, <code>tableros.html</code>, <code>tablero-portafolio.html</code>, <code>tablero-requerimientos.html</code>, <code>tablero-mejora.html</code></td><td>Las páginas del sitio.</td></tr>
+    <tr><td><code>conocimiento.html</code>, <code>simulador.html</code>, <code>tableros.html</code>, <code>tablero-portafolio.html</code>, <code>tablero-requerimientos.html</code>, <code>tablero-mejora.html</code>, <code>tablero-capacidad.html</code></td><td>Las páginas del sitio.</td></tr>
     <tr><td><code>app-presentaciones.html</code></td><td>Entrada del generador de presentaciones (módulo Biblioteca).</td></tr>
     <tr><td><code>index.html</code>, <code>404.html</code></td><td>Redirigen: la dirección raíz lleva a conocimiento, y cualquier enlace a una página antigua (por ejemplo <code>oaa.html</code> o <code>sim-paf.html</code>) lleva a su pestaña nueva.</td></tr>
     <tr><td><code>hero-*.svg</code></td><td>Ilustración del banner de cada modelo. Son vectores: se ven nítidos en cualquier pantalla y pesan muy poco.</td></tr>

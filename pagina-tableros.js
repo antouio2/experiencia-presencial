@@ -5,7 +5,7 @@
    Enlaces directos:
      tableros.html#subprocesos  #requerimientos  #mejora
      tableros.html#proyectos    #filas
-     El de portafolio ya existe y abre en su propia pagina.
+     Los que ya existen abren en su propia pagina.
 
    Los nombres y el orden estan en tableros-lista.js
    ============================================================ */
@@ -35,7 +35,7 @@
     if (b.url) { location.replace(b.url); return; }
     ACTUAL = k;
     $('crumb').textContent  = b.nombre;
-    $('titulo').textContent = b.nombre + ': en construcción';
+    $('titulo').textContent = 'En construcción';
     document.title = b.nombre + ' · Experiencia Presencial';
     document.documentElement.style.setProperty('--p', b.c);
     window.PINTAR_PESTANAS_TABLEROS(k);

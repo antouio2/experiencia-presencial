@@ -1,5 +1,5 @@
 /* ============================================================
-   LOS SEIS TABLEROS DE LA DIRECCION
+   LOS TABLEROS DE LA DIRECCION
    Este es el unico archivo que hay que tocar para cambiar el
    nombre, el orden o el destino de un tablero.
 
@@ -15,6 +15,7 @@ window.TABLEROS = [
   { clave:'requerimientos', corto:'Requerimientos',   nombre:'Tablero de requerimientos',                                    url:'tablero-requerimientos.html', c:'#2E8B8B', t:'#EDF7F7' },
   { clave:'mejora',         corto:'Planes de mejora', nombre:'Tablero de planes de mejora',                                  url:'tablero-mejora.html', c:'#6B8E23', t:'#F4F7EC' },
   { clave:'portafolio',     corto:'Portafolio',       nombre:'Tablero de portafolio',                                        url:'tablero-portafolio.html', c:'#8E5BA6', t:'#F7F1FA' },
+  { clave:'capacidad',      corto:'Capacidad operativa', nombre:'Tablero de capacidad operativa',                           url:'tablero-capacidad.html', c:'#B04A6E', t:'#FBF0F4' },
   { clave:'proyectos',      corto:'Proyectos',        nombre:'Tablero de proyectos',                                         url:'', c:'#C77D2E', t:'#FCF4EA' },
   { clave:'filas',          corto:'Gestión de filas', nombre:'Tablero de control integral del sistema de gestión de filas',  url:'', c:'#2F6FA8', t:'#EFF5FB' }
 ];

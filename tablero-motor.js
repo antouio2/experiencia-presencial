@@ -474,27 +474,32 @@ window.TableroDEP = (function () {
   /* ========================= PÁGINA ========================= */
   /*
     cfg = {
-      clave, archivo, hojaPorDefecto, extras:[otras hojas],
-      nombre (para el PDF), nombresPestanas:[],
-      tonos:[{c,t}],
-      mapear: function(filas, extras) -> datos,
+      clave, nombre, prototipo (opcional),
+      hojas: [{id, etiqueta, nombres:[], columnas:[], requerida}],
+      nombresPestanas:[], tonos:[{c,t}],
+      mapear: function(tablas) -> datos   (tablas = {id: filas})
       filtros: [{campo, todos, orden(a,b), bonito(v)}],
       defecto: function(datos) -> {campo: valor},
       pintar: {1: fn(f, ctx), ...},
-      alcance: function(f, total, hayFiltro) -> texto,
+      ppt: {1: fn(f, ctx) -> [diapositivas], ...}   (opcional)
+      informe: function(ctx) (opcional; si no, lleva al tablero de capacidad)
+      alcance: function(f, total, hayFiltro, F) -> texto,
       exportar: {cols:[{k,t}], archivo}
     }
   */
   function montar(cfg) {
-    var DATOS = [], EXTRA = {}, META = null, TAB = 1, FILTRO = {};
+    var DATOS = [], TABLAS = {}, META = null, TAB = 1, FILTRO = {};
+    var PARAMS = new URLSearchParams(location.search);
     var ctx = {
-      datos: function () { return DATOS; }, extra: EXTRA, filtro: FILTRO,
+      datos: function () { return DATOS; }, tablas: function () { return TABLAS; }, filtro: FILTRO,
       ponerFiltro: function (campo, v) {
         FILTRO[campo] = FILTRO[campo] === v ? "" : v;
         var s = $("f-" + campo); if (s) s.value = FILTRO[campo] || "";
         render();
       },
-      render: function () { render(); }
+      render: function () { render(); },
+      meta: function () { return META; },
+      cfg: cfg
     };
 
     function unicos(campo) {
@@ -516,6 +521,14 @@ window.TableroDEP = (function () {
     }
     function hayFiltro() { return cfg.filtros.some(function (x) { return FILTRO[x.campo]; }); }
     ctx.base = base;
+    /* texto de los filtros elegidos, para el PDF y las presentaciones */
+    ctx.filtrosTexto = function () {
+      var p = cfg.filtros.filter(function (x) { return FILTRO[x.campo]; }).map(function (x) {
+        var et = ($("f-" + x.campo) && $("f-" + x.campo).closest(".tb-f")) ? $("f-" + x.campo).closest(".tb-f").querySelector("label").textContent : x.campo;
+        return et + ": " + (x.bonito ? x.bonito(FILTRO[x.campo]) : FILTRO[x.campo]);
+      });
+      return p.length ? p.join(" · ") : "Sin filtros: toda la información";
+    };
 
     function render() {
       var f = base();
@@ -537,6 +550,8 @@ window.TableroDEP = (function () {
       });
       render();
     }
+    ctx.irA = irA;
+    ctx.tab = function () { return TAB; };
 
     function opciones() {
       cfg.filtros.forEach(function (x) {
@@ -550,40 +565,56 @@ window.TableroDEP = (function () {
       });
     }
 
-    async function arrancar(filas, meta) {
-      EXTRA = {};
-      for (var i = 0; i < (cfg.extras || []).length; i++) {
-        try { EXTRA[cfg.extras[i]] = await window.DatosDEP.filasDe(cfg.extras[i]); } catch (e) { EXTRA[cfg.extras[i]] = null; }
-      }
-      ctx.extra = EXTRA;
-      DATOS = cfg.mapear(filas, EXTRA);
+    var primeraVez = true;
+    function arrancar(tablas, meta) {
+      TABLAS = tablas;
+      DATOS = cfg.mapear(tablas);
       META = meta;
-      $("vacio").classList.add("oculto");
-      $("elegir-hoja").classList.add("oculto");
-      $("cuerpo").classList.remove("oculto");
+      pantalla("cuerpo");
       $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
-      $("origen").textContent = meta.nombre.replace(/\.xlsx$/i, "").slice(0, 34);
-      $("hoja-actual").textContent = meta.hoja;
+      $("origen").textContent = (meta.origen === "propio" ? "Archivo solo de este tablero: " : "Archivo completo: ") + meta.nombre.replace(/\.xlsx$/i, "");
+      $("hoja-actual").textContent = meta.hojas.join(" · ");
       var d = cfg.defecto ? cfg.defecto(DATOS) : {};
-      cfg.filtros.forEach(function (x) { if (!(x.campo in FILTRO) || FILTRO[x.campo] === undefined) FILTRO[x.campo] = d[x.campo] || ""; });
+      cfg.filtros.forEach(function (x) { if (FILTRO[x.campo] === undefined) FILTRO[x.campo] = d[x.campo] || ""; });
+      /* filtros que llegan en el enlace (?regional=...&mes=...) */
+      if (primeraVez) cfg.filtros.forEach(function (x) { if (PARAMS.has(x.campo)) FILTRO[x.campo] = PARAMS.get(x.campo); });
       opciones();
       irA(TAB);
+      if (primeraVez && PARAMS.get("descargar")) {
+        var q = PARAMS.get("descargar");
+        setTimeout(function () { if (q === "informe") informe(); else presentacion(q === "tablero"); }, 400);
+      }
+      primeraVez = false;
     }
 
-    function pedirHoja(hojas, sugerida) {
-      $("vacio").classList.add("oculto");
-      $("cuerpo").classList.add("oculto");
-      $("elegir-hoja").classList.remove("oculto");
-      $("lista-hojas").innerHTML = hojas.map(function (h) {
-        return '<button class="btn' + (h === sugerida ? " pri" : "") + '" data-h="' + esc(h) + '">' + esc(h) + (h === sugerida ? " ✓" : "") + "</button>";
+    function pantalla(cual) {
+      ["vacio", "elegir-hoja", "cuerpo"].forEach(function (id) { $(id).classList.toggle("oculto", id !== cual); });
+    }
+
+    /* ---------- elección de hojas ---------- */
+    function pedirHojas(p) {
+      pantalla("elegir-hoja");
+      $("eh-t").textContent = p.motivo === "no-encontrada" ? "No encontramos la hoja de este tablero" : "¿Qué hoja usar?";
+      $("eh-d").textContent = p.archivo;
+      $("eh-campos").innerHTML = p.necesita.map(function (n) {
+        return '<label class="eh-f"><span>' + esc(n.etiqueta) + (n.requerida ? "" : " <em>(opcional)</em>") + "</span>" +
+          '<select data-id="' + esc(n.id) + '"><option value="">' + (n.requerida ? "Elija una hoja" : "No usar") + "</option>" +
+          p.hojas.map(function (h) {
+            return '<option value="' + esc(h.nombre) + '"' + (h.protegida ? " disabled" : "") + (h.nombre === n.sugerida ? " selected" : "") + ">" +
+              esc(h.nombre) + (h.protegida ? " · protegida" : "") + "</option>";
+          }).join("") + "</select></label>";
       }).join("");
-      Array.prototype.forEach.call($("lista-hojas").querySelectorAll("button"), function (b) {
-        b.addEventListener("click", function () {
-          window.DatosDEP.usarHoja(b.getAttribute("data-h")).catch(function (e) { aviso(e.message, true); });
-        });
-      });
+      $("eh-error").textContent = "";
+    }
+    function confirmarHojas() {
+      var sel = {};
+      Array.prototype.forEach.call($("eh-campos").querySelectorAll("select"), function (s) { if (s.value) sel[s.getAttribute("data-id")] = s.value; });
+      $("eh-error").textContent = "Leyendo…";
+      window.DatosDEP.confirmarHojas(sel).then(function () { $("eh-error").textContent = ""; },
+        function (e) { $("eh-error").textContent = e.message; });
     }
 
+    /* ---------- exportar ---------- */
     function exportar() {
       var f = base(), cols = cfg.exportar.cols;
       var csv = [cols.map(function (c) { return c.t; }).join(";")].concat(f.map(function (d) {
@@ -619,12 +650,63 @@ window.TableroDEP = (function () {
       if (DATOS.length) irA(TAB);
     });
 
+    /* ---------- presentaciones ---------- */
+    function cargarScript(src) {
+      return new Promise(function (ok, no) {
+        var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { no(new Error("No se pudo cargar " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    async function listoPpt() {
+      if (!window.PptxGenJS) await cargarScript("pptxgen.bundle.js?v=1");
+      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=1");
+    }
+    async function presentacion(todo) {
+      if (!DATOS.length) return aviso("Primero cargue los datos.", true);
+      if (!cfg.ppt) return aviso("Este tablero todavía no tiene presentación.", true);
+      aviso("Armando la presentación…");
+      try {
+        await listoPpt();
+        var tabs = todo ? cfg.nombresPestanas.map(function (x, i) { return i + 1; }) : [TAB];
+        var secciones = tabs.filter(function (n) { return cfg.ppt[n]; }).map(function (n) {
+          var p = cfg.pestanasPpt ? cfg.pestanasPpt[n - 1] : null;
+          return { n: n, nombre: cfg.nombresPestanas[n - 1], titulo: p ? p.titulo : cfg.nombresPestanas[n - 1], sub: p ? p.sub : "",
+                   diapositivas: cfg.ppt[n](base(), ctx) };
+        });
+        await window.PptDEP.tablero({
+          tablero: cfg.nombre + (cfg.prototipo ? " · prototipo" : ""), filtros: ctx.filtrosTexto(), corte: META ? META.fecha : "",
+          alcance: $("alcance").textContent, secciones: secciones, todo: todo,
+          archivo: cfg.clave + (todo ? "-completo" : "-" + TAB)
+        });
+        aviso("");
+      } catch (e) { if (window.console) console.error(e); aviso("No se pudo armar la presentación. " + (e && e.message ? e.message : ""), true); }
+    }
+    async function informe() {
+      if (!cfg.informe) { location.href = "tablero-capacidad.html?descargar=informe"; return; }
+      if (!DATOS.length) return aviso("Primero cargue los datos.", true);
+      aviso("Armando el informe mensual…");
+      try { await listoPpt(); await cfg.informe(ctx); aviso(""); }
+      catch (e) { if (window.console) console.error(e); aviso("No se pudo armar el informe. " + (e && e.message ? e.message : ""), true); }
+    }
+    ctx.listoPpt = listoPpt;
+
     function aviso(txt, malo) { var e = $("estado"); e.textContent = txt || ""; e.classList.toggle("malo", !!malo); }
+
+    function vacioSinDatos() {
+      DATOS = []; META = null; pantalla("vacio");
+      $("hoja-actual").textContent = ""; $("corte").textContent = ""; $("origen").textContent = "";
+      $("vacio-t").textContent = "Conecte el archivo de datos";
+      $("btn-actualizar-vacio").classList.add("oculto");
+    }
 
     document.addEventListener("DOMContentLoaded", async function () {
       Array.prototype.forEach.call(document.querySelectorAll(".ilu-slot"), function (el) {
         el.outerHTML = ilustracion(el.getAttribute("data-ilu"));
       });
+      if (cfg.prototipo) {
+        var h1 = document.querySelector(".tb-top h1");
+        if (h1) h1.insertAdjacentHTML("afterend", '<span class="sello-proto">Prototipo · en construcción</span>');
+      }
       Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
         b.addEventListener("click", function () { irA(+b.getAttribute("data-t")); });
       });
@@ -636,56 +718,61 @@ window.TableroDEP = (function () {
         cfg.filtros.forEach(function (x) { FILTRO[x.campo] = ""; var s = $("f-" + x.campo); if (s) s.value = ""; });
         render();
       });
-      $("btn-exportar").addEventListener("click", exportar);
 
       var menu = document.querySelector(".menu");
       document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.open = false; });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") { menu.open = false; $("ayuda").close && $("ayuda").open && $("ayuda").close(); } });
       Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { menu.open = false; }); });
+      $("btn-exportar").addEventListener("click", exportar);
       $("btn-pdf-vista").addEventListener("click", function () { imprimir(false); });
       $("btn-pdf-todo").addEventListener("click", function () { imprimir(true); });
+      $("btn-ppt-vista").addEventListener("click", function () { presentacion(false); });
+      $("btn-ppt-todo").addEventListener("click", function () { presentacion(true); });
+      $("btn-informe").addEventListener("click", informe);
+      $("btn-ayuda").addEventListener("click", function () { $("ayuda").showModal(); });
+      $("ayuda-cerrar").addEventListener("click", function () { $("ayuda").close(); });
 
       async function cargar(fn) {
         aviso("Leyendo el archivo…");
         try { await fn(); aviso(""); }
         catch (e) {
-          if (e && (e.name === "AbortError" || /abort/i.test(e.message || ""))) { aviso(""); return; }
-          aviso(e && e.message === "permiso-denegado"
-            ? "Hay que permitir la lectura del archivo para poder actualizarlo."
-            : "No se pudo leer el archivo. " + (e && e.message ? e.message : ""), true);
+          var m = e && e.message || "";
+          if (e && (e.name === "AbortError" || /abort|cancelado/i.test(m))) { aviso(""); return; }
+          var msj = m === "permiso-denegado" ? "Hay que permitir la lectura del archivo para poder actualizarlo." : m;
+          if (!DATOS.length && $("elegir-hoja").classList.contains("oculto")) { $("vacio-e").textContent = msj; aviso(""); }
+          else if (!$("elegir-hoja").classList.contains("oculto")) { $("eh-error").textContent = msj; aviso(""); }
+          else aviso(msj, true);
         }
       }
-      $("btn-enlazar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
-      $("btn-actualizar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.actualizar(); }); });
-      $("btn-cambiar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
+      var completo = function () { $("vacio-e").textContent = ""; return cargar(function () { return window.DatosDEP.cargarCompleto(); }); };
+      var propio = function () { $("vacio-e").textContent = ""; return cargar(function () { return window.DatosDEP.cargarPropio(); }); };
+      var actualizar = function () { return cargar(function () { return window.DatosDEP.actualizar(); }); };
+      $("btn-completo").addEventListener("click", completo);
+      $("btn-propio").addEventListener("click", propio);
+      $("btn-actualizar-vacio").addEventListener("click", actualizar);
+      $("btn-actualizar").addEventListener("click", actualizar);
+      $("btn-m-completo").addEventListener("click", completo);
+      $("btn-m-propio").addEventListener("click", propio);
+      $("eh-cargar").addEventListener("click", confirmarHojas);
+      $("eh-cancelar").addEventListener("click", function () { if (DATOS.length) pantalla("cuerpo"); else pantalla("vacio"); });
       $("btn-desconectar").addEventListener("click", async function () {
-        if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que conecte otro. ¿Continuar?")) return;
+        if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que cargue otro. ¿Continuar?")) return;
         await window.DatosDEP.desconectar();
-        DATOS = []; META = null;
-        $("cuerpo").classList.add("oculto");
-        $("elegir-hoja").classList.add("oculto");
-        $("vacio").classList.remove("oculto");
-        $("hoja-actual").textContent = "";
-        $("vacio-t").textContent = "Conecte el archivo de datos";
-        $("btn-enlazar").textContent = "Conectar el archivo";
-        $("corte").textContent = ""; $("origen").textContent = ""; aviso("");
+        vacioSinDatos(); aviso("");
       });
-      if (!window.DatosDEP.soportaEnlace) {
-        $("txt-enlace").textContent = "Este navegador no recuerda el archivo; habrá que elegirlo cada vez. En Chrome o Edge sí queda enlazado.";
-      }
 
       var r = await window.DatosDEP.iniciar({
-        clave: cfg.clave, archivo: cfg.archivo, sinPreguntar: true,
-        hojaPorDefecto: cfg.hojaPorDefecto,
-        alCargar: function (filas, meta) {
-          arrancar(filas, meta).catch(function (e) { aviso("No se pudo armar el tablero. " + (e && e.message ? e.message : ""), true); });
+        clave: cfg.clave, hojas: cfg.hojas,
+        alCargar: function (tablas, meta) {
+          try { arrancar(tablas, meta); }
+          catch (e) { if (window.console) console.error(e); aviso("No se pudo armar el tablero. " + (e && e.message ? e.message : ""), true); }
         },
-        alPedirHoja: pedirHoja
+        alPedirHojas: pedirHojas
       });
       if (r && r.estado === "enlazado") {
-        $("vacio-t").textContent = "Su archivo ya está enlazado";
-        $("vacio-d").innerHTML = "Pulse <b>Actualizar</b> para leerlo con los últimos datos.";
-        $("btn-enlazar").textContent = "Actualizar";
+        $("vacio-t").textContent = "Archivo conectado";
+        $("btn-actualizar-vacio").classList.remove("oculto");
+        if (r.error) $("vacio-e").textContent = r.error;
       }
     });
 

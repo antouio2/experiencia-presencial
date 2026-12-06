@@ -15,7 +15,12 @@
   "use strict";
 
   /* ========================= CONFIG ========================= */
-  var HOJA = "Base Portafolio Actual";
+  /* hoja que usa el tablero: cómo suele llamarse y con qué columnas se reconoce */
+  var HOJAS = [
+    { id: "portafolio", etiqueta: "Portafolio del canal presencial", requerida: true,
+      nombres: ["Tabla Portafolio", "Base Portafolio Actual"],
+      columnas: ["TOTAL POBLACION ACTIVA", "PRESENCIA CANAL", "REGIONAL_NEPS"] }
+  ];
 
   var COLS = {
     muni:        ["MUNICIPIO", "MUNICIPIO POBLACION"],
@@ -31,7 +36,7 @@
     rc:          ["POBLACION RC"],
     rs:          ["POBLACION RS"],
     indigena:    ["TOTAL POBLACION INDIGENA ACTIVA"],
-    poblacion:   ["POBLACION DANE_2025"],
+    poblacion:   ["POBLACION DANE_2025", "POBLACION DANE_2026", "POBLACION DANE_2027", "POBLACION DANE"],
     regimen:     ["REGIMEN"],
     direccion:   ["DIRECCION"],
     horario:     ["HORARIO"],
@@ -130,6 +135,7 @@
       o.roles = {}; o.equipo = 0;
       rolesK.forEach(function (r) { var v = num(f[r.k]); o.roles[r.l] = v; o.equipo += v; });
       o.modelo = String(o.modelo || "").toUpperCase().trim() || "SIN DATO";
+      o.regimen = String(o.regimen || "").trim();
       o.muni = titulo(o.muni);
       o.depto = String(o.depto || "").trim().toUpperCase();
       o.regional = titulo(o.regional) || "Sin regional";
@@ -217,7 +223,7 @@
         var d = t.getAttribute("data-d");
         var real = null;
         DATOS.forEach(function (x) { if (x.depMapa === d) real = x.depto; });
-        if (real) { FILTRO.depto = FILTRO.depto === real ? "" : real; $("f-depto").value = FILTRO.depto || ""; render(); }
+        if (real && CTX) CTX.ponerFiltro("depto", real);
       }
     });
   }
@@ -550,175 +556,48 @@
       th.addEventListener("click", function () {
         var k = th.getAttribute("data-k");
         if (ORDEN.c === k) ORDEN.asc = !ORDEN.asc; else { ORDEN.c = k; ORDEN.asc = false; }
-        tab6(base());
+        tab6(CTX.base());
       });
     });
   }
 
-  /* ========================= RENDER ========================= */
-  function render() {
-    var f = base();
-    $("alcance").textContent = (FILTRO.regional || FILTRO.depto || FILTRO.modelo || FILTRO.regimen)
-      ? "Viendo " + mil(f.length) + " de " + mil(DATOS.length) + " municipios"
-      : "Viendo los " + mil(DATOS.length) + " municipios del país";
-    if (TAB === 1) tab1(f); else if (TAB === 2) tab2(f); else if (TAB === 3) tab3(f);
-    else if (TAB === 4) tab4(f); else if (TAB === 5) tab5(f); else tab6(f);
-  }
-
-  function irA(n) {
-    TAB = n;
-    var tn = TONOTAB[n - 1] || TONOTAB[0];
-    document.documentElement.style.setProperty("--tabc", tn.c);
-    document.documentElement.style.setProperty("--tabt", tn.t);
-    Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
-      b.classList.toggle("on", +b.getAttribute("data-t") === n);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) {
-      s.classList.toggle("oculto", +s.getAttribute("data-t") !== n);
-    });
-    render();
-  }
-
-  function opciones(sel, lista, etiqueta, bonito) {
-    sel.innerHTML = '<option value="">' + etiqueta + "</option>" +
-      lista.map(function (v) { return '<option value="' + esc(v) + '">' + esc(bonito ? titulo(v) : v) + "</option>"; }).join("");
-  }
-
-  function arrancar(filas, meta) {
-    DATOS = mapear(filas);
-    META = meta;
-    $("vacio").classList.add("oculto");
-    $("elegir-hoja").classList.add("oculto");
-    $("cuerpo").classList.remove("oculto");
-    $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
-    $("origen").textContent = meta.nombre.replace(/\.xlsx$/i, "").slice(0, 30);
-    $("hoja-actual").textContent = meta.hojas.length > 1 ? meta.hoja : "";
-    opciones($("f-regional"), unicos("regional"), "Todo el país");
-    opciones($("f-depto"), unicos("depto"), "Todos los departamentos", true);
-    opciones($("f-modelo"), unicos("modelo"), "Todos los tipos de punto");
-    opciones($("f-regimen"), unicos("regimen"), "Todos los regímenes");
-    $("aviso-dep").innerHTML = SIN_MAPA.length
-      ? "Estos departamentos del archivo no coinciden con el mapa y no se pintan: <b>" + esc(SIN_MAPA.join(", ")) + "</b>."
-      : "";
-    $("aviso-dep").classList.toggle("oculto", !SIN_MAPA.length);
-    irA(TAB);
-  }
-
-  /* el archivo no trae la hoja esperada: que la elija */
-  function pedirHoja(hojas, sugerida) {
-    $("vacio").classList.add("oculto");
-    $("cuerpo").classList.add("oculto");
-    $("elegir-hoja").classList.remove("oculto");
-    $("lista-hojas").innerHTML = hojas.map(function (h) {
-      return '<button class="btn' + (h === sugerida ? " pri" : "") + '" data-h="' + esc(h) + '">' + esc(h) +
-             (h === sugerida ? " ✓" : "") + "</button>";
-    }).join("");
-    Array.prototype.forEach.call($("lista-hojas").querySelectorAll("button"), function (b) {
-      b.addEventListener("click", function () {
-        window.DatosDEP.usarHoja(b.getAttribute("data-h")).catch(function (e) { aviso(e.message, true); });
-      });
-    });
-  }
-
-  /* ========================= EXPORTAR ========================= */
-  function exportar() {
-    var f = base();
-    var csv = [COLU.map(function (c) { return c.t; }).join(";")].concat(f.map(function (d) {
-      return COLU.map(function (c) { return '"' + String(d[c.k] == null ? "" : d[c.k]).replace(/"/g, '""') + '"'; }).join(";");
-    })).join("\r\n");
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "portafolio-canal-presencial.csv"; a.click();
-  }
-
-  /* ========================= IMPRESIÓN ========================= */
-  function imprimir(todo) {
-    var nombres = ["¿Dónde estamos?", "¿A cuánta gente atendemos?", "¿Cuántos puntos tenemos?",
-                   "¿Quién responde por cada zona?", "¿Con qué equipo contamos?", "¿Cómo es cada punto?"];
-    $("pr-cab").innerHTML = "<b>Tablero de portafolio</b>" +
-      "<span>" + (todo ? "Tablero completo" : nombres[TAB - 1]) + "</span>" +
-      "<span>" + ($("alcance").textContent || "") + "</span>" +
-      "<span>" + (META ? "Datos al " + esc(META.fecha) : "") + "</span>";
-    document.body.classList.add(todo ? "pr-todo" : "pr-vista");
-    if (todo) Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) { s.classList.remove("oculto"); });
-    window.print();
-  }
-  window.addEventListener("afterprint", function () {
-    document.body.classList.remove("pr-todo", "pr-vista");
-    irA(TAB);
+  /* ========================= MONTAJE ========================= */
+  /* la carga del archivo, filtros, menú, PDF y presentaciones los pone el
+     motor común (tablero-motor.js); aquí solo va lo propio del portafolio */
+  var CTX = null;
+  var T = window.TableroDEP;
+  CTX = T.montar({
+    clave: "portafolio", hojas: HOJAS,
+    nombre: "Tablero de portafolio",
+    nombresPestanas: ["¿Dónde estamos?", "¿A cuánta gente atendemos?", "¿Cuántos puntos tenemos?",
+                      "¿Quién responde por cada zona?", "¿Con qué equipo contamos?", "¿Cómo es cada punto?"],
+    tonos: TONOTAB,
+    mapear: function (tablas) {
+      DATOS = mapear(tablas.portafolio || []);
+      FILTRO = CTX.filtro;
+      setTimeout(function () {
+        $("aviso-dep").innerHTML = SIN_MAPA.length
+          ? "Estos departamentos del archivo no coinciden con el mapa y no se pintan: <b>" + esc(SIN_MAPA.join(", ")) + "</b>."
+          : "";
+        $("aviso-dep").classList.toggle("oculto", !SIN_MAPA.length);
+      }, 0);
+      return DATOS;
+    },
+    filtros: [
+      { campo: "regional", todos: "Todo el país" },
+      { campo: "depto", todos: "Todos los departamentos", bonito: titulo },
+      { campo: "modelo", todos: "Todos los tipos de punto" },
+      { campo: "regimen", todos: "Todos los regímenes" }
+    ],
+    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6 },
+    ppt: window.PPT_PORTAFOLIO ? window.PPT_PORTAFOLIO({ QUEBAR: QUEBAR, QUEES: QUEES, color: color, titulo: titulo }) : null,
+    alcance: function (f, total, hay) {
+      return hay ? "Viendo " + mil(f.length) + " de " + mil(total) + " municipios" : "Viendo los " + mil(total) + " municipios del país";
+    },
+    exportar: { archivo: "portafolio-canal-presencial.csv", cols: COLU }
   });
 
-  /* ========================= ARRANQUE ========================= */
-  function aviso(txt, malo) {
-    var e = $("estado"); e.textContent = txt || ""; e.classList.toggle("malo", !!malo);
-  }
-
-  document.addEventListener("DOMContentLoaded", async function () {
-    Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
-      b.addEventListener("click", function () { irA(+b.getAttribute("data-t")); });
-    });
-    ["regional", "depto", "modelo", "regimen"].forEach(function (c) {
-      $("f-" + c).addEventListener("change", function (e) { FILTRO[c] = e.target.value; render(); });
-    });
-    $("f-limpiar").addEventListener("click", function () {
-      FILTRO = {}; ["regional", "depto", "modelo", "regimen"].forEach(function (c) { $("f-" + c).value = ""; }); render();
-    });
-    $("buscar6").addEventListener("input", function (e) { BUSCA = e.target.value; tab6(base()); });
-    $("btn-exportar").addEventListener("click", exportar);
-
-    /* el menú de los tres puntos se cierra al hacer clic afuera, con Escape
-       o al elegir cualquier opción */
-    var menu = document.querySelector(".menu");
-    document.addEventListener("click", function (e) {
-      if (menu.open && !menu.contains(e.target)) menu.open = false;
-    });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.open = false; });
-    Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) {
-      b.addEventListener("click", function () { menu.open = false; });
-    });
-    $("btn-pdf-vista").addEventListener("click", function () { imprimir(false); });
-    $("btn-pdf-todo").addEventListener("click", function () { imprimir(true); });
-
-    async function cargar(fn) {
-      aviso("Leyendo el archivo…");
-      try { await fn(); aviso(""); }
-      catch (e) {
-        if (e && (e.name === "AbortError" || /abort/i.test(e.message || ""))) { aviso(""); return; }
-        aviso(e && e.message === "permiso-denegado"
-          ? "Hay que permitir la lectura del archivo para poder actualizarlo."
-          : "No se pudo leer el archivo. " + (e && e.message ? e.message : ""), true);
-      }
-    }
-    $("btn-enlazar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
-    $("btn-actualizar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.actualizar(); }); });
-    $("btn-cambiar").addEventListener("click", function () { cargar(function () { return window.DatosDEP.enlazar(); }); });
-    $("btn-desconectar").addEventListener("click", async function () {
-      if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que conecte otro. ¿Continuar?")) return;
-      await window.DatosDEP.desconectar();
-      DATOS = []; META = null;
-      $("cuerpo").classList.add("oculto");
-      $("elegir-hoja").classList.add("oculto");
-      $("vacio").classList.remove("oculto");
-      $("hoja-actual").textContent = "";
-      $("vacio-t").textContent = "Conecte el archivo de datos";
-      $("btn-enlazar").textContent = "Conectar el archivo";
-      $("corte").textContent = ""; $("origen").textContent = ""; aviso("");
-    });
-
-    if (!window.DatosDEP.soportaEnlace) {
-      $("txt-enlace").textContent = "Este navegador no recuerda el archivo; habrá que elegirlo cada vez. En Chrome o Edge sí queda enlazado.";
-    }
-
-    var r = await window.DatosDEP.iniciar({
-      clave: "portafolio",
-      hojaPorDefecto: HOJA,
-      alCargar: arrancar,
-      alPedirHoja: pedirHoja
-    });
-    if (r && r.estado === "enlazado") {
-      $("vacio-t").textContent = "Su archivo ya está enlazado";
-      $("vacio-d").innerHTML = "Pulse <b>Actualizar</b> para leerlo con los últimos datos.";
-      $("btn-enlazar").textContent = "Actualizar";
-    }
+  document.addEventListener("DOMContentLoaded", function () {
+    $("buscar6").addEventListener("input", function (e) { BUSCA = e.target.value; tab6(CTX.base()); });
   });
 })();

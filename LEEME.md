@@ -25,6 +25,7 @@ volverlos a subir.
 | `tablero-portafolio.html` | Tablero de portafolio (con la misma barra de pestañas) | |
 | `tablero-requerimientos.html` | Tablero de requerimientos | |
 | `tablero-mejora.html` | Tablero de planes de mejora | |
+| `tablero-capacidad.html` | Tablero de capacidad operativa (y el informe mensual) | |
 | `app-presentaciones.html` | Entrada del generador de presentaciones | |
 | `guia-edicion.html` | Guía de mantenimiento | |
 | `index.html`, `404.html` | Redirigen la raíz y los enlaces antiguos a su pestaña nueva | |
@@ -47,7 +48,10 @@ volverlos a subir.
 | `pagina-tableros.js` | Arma `tableros.html` |
 | `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
 | `tablero-motor.js`, `tablero-graficos.css` | Piezas comunes de los tableros de requerimientos y planes de mejora |
-| `tablero-requerimientos.js`, `tablero-mejora.js` | Lectura del Excel, indicadores y gráficos de cada tablero (bloque CONFIG al inicio) |
+| `tablero-requerimientos.js`, `tablero-mejora.js`, `tablero-capacidad.js` | Lectura del Excel, indicadores y gráficos de cada tablero (bloque CONFIG al inicio) |
+| `datos-dep.js`, `lector-xlsx.js` | Carga del archivo completo o de uno solo para el tablero; rechaza hojas y archivos con contraseña |
+| `tablero-ppt.js`, `pptxgen.bundle.js`, carpeta `ppt/` | Presentaciones en PowerPoint con la plantilla corporativa 2026 |
+| `tablero-*-ppt.js` | Diapositivas de cada tablero; `tablero-capacidad-ppt.js` arma también el informe mensual |
 
 ### Imágenes
 
