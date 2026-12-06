@@ -629,7 +629,7 @@ window.TableroDEP = (function () {
 
     function imprimir(todo) {
       $("pr-cab").innerHTML = "<b>" + esc(cfg.nombre) + "</b>" +
-        "<span>" + (todo ? "Tablero completo" : esc(cfg.nombresPestanas[TAB - 1])) + "</span>" +
+        "<span>" + (todo ? "Todas las pestañas" : esc(cfg.nombresPestanas[TAB - 1])) + "</span>" +
         "<span>" + esc($("alcance").textContent || "") + "</span>" +
         "<span>" + (META ? "Datos al " + esc(META.fecha) : "") + "</span>";
       document.body.classList.add(todo ? "pr-todo" : "pr-vista");
@@ -658,7 +658,7 @@ window.TableroDEP = (function () {
     }
     async function listoPpt() {
       if (!window.PptxGenJS) await cargarScript("pptxgen.bundle.js?v=1");
-      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=1");
+      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=2");
     }
     /* el nombre que se ve en la pestaña del tablero (sin la palabra "Tablero") */
     function nombreCorto() {

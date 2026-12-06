@@ -59,7 +59,7 @@
         lectura: [
           "Nivel de servicio de " + mes + ": " + (c.nivel == null ? "sin dato" : Math.round(c.nivel * 100) + "%") + ".",
           cumplen + " de " + niv.v.filter(function (v) { return v != null; }).length + " meses alcanzan la meta de " + K.META_SERVICIO + "%.",
-          "Variación frente al mes anterior: " + cv(K.variacion(c.nivel, a.nivel)) + "."] },
+          "Variación: " + cv(K.variacion(c.nivel, a.nivel)) + "."] },
       { titulo: "Espera y uso de la capacidad", sub: "Cómo evolucionan el tiempo en sala y la exigencia sobre las sedes",
         izq: { tipo: "linea", titulo: "Espera promedio en sala (minutos)", cats: esp.cats, series: [{ n: "Minutos", v: esp.v.map(r0) }], colores: ["E07A3F"] },
         der: { tipo: "col", titulo: "Uso de la capacidad (visitas / capacidad)", cats: uso.cats, series: [{ n: "Uso", v: uso.v.map(r0) }], pct: true, colores: ["96002E"] },

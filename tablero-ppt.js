@@ -193,7 +193,7 @@ window.PptDEP = (function () {
       var metaSerie = [{ name: txt(g.metaTxt || "Meta"), labels: cats, values: cats.map(function () { return g.meta; }) }];
       s.addChart([
         { type: p.charts.BAR, data: series, options: { barDir: "col", chartColors: (g.colores || SERIES).map(hex), barGapWidthPct: 60 } },
-        { type: p.charts.LINE, data: metaSerie, options: { chartColors: [C.rojo2], lineSize: 2, lineDash: "dash", lineDataSymbol: "none", showValue: false } }
+        { type: p.charts.LINE, data: metaSerie, options: { chartColors: [C.rojo2], lineSize: 2, lineDash: "dash", lineDataSymbol: "none", showValue: false, dataLabelPosition: "t" } }
       ], Object.assign(opt, { showLegend: true, valAxisMinVal: 0, valAxisMaxVal: g.max != null ? g.max : undefined }));
       return;
     }
@@ -339,7 +339,7 @@ window.PptDEP = (function () {
     var p = nuevaPres();
     p.title = o.tablero;
     var fecha = new Date().toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" });
-    portada(p, { titulo: o.tablero, subtitulo: o.todo ? "Tablero completo" : (o.secciones[0] ? o.secciones[0].nombre : ""),
+    portada(p, { titulo: o.tablero, subtitulo: o.todo ? "Todas las pestañas" : (o.secciones[0] ? o.secciones[0].nombre : ""),
       linea3: (o.corte ? "Datos al " + o.corte + " · " : "") + o.filtros });
     var pie = (o.corte ? "Corte: " + o.corte + "  ·  " : "") + o.filtros;
     o.secciones.forEach(function (sec) {
