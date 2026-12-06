@@ -482,7 +482,6 @@ window.TableroDEP = (function () {
       defecto: function(datos) -> {campo: valor},
       pintar: {1: fn(f, ctx), ...},
       ppt: {1: fn(f, ctx) -> [diapositivas], ...}   (opcional)
-      informe: function(ctx) (opcional; si no, lleva al tablero de capacidad)
       alcance: function(f, total, hayFiltro, F) -> texto,
       exportar: {cols:[{k,t}], archivo}
     }
@@ -582,7 +581,7 @@ window.TableroDEP = (function () {
       irA(TAB);
       if (primeraVez && PARAMS.get("descargar")) {
         var q = PARAMS.get("descargar");
-        setTimeout(function () { if (q === "informe") informe(); else presentacion(q === "tablero"); }, 400);
+        setTimeout(function () { presentacion(q === "tablero"); }, 400);
       }
       primeraVez = false;
     }
@@ -661,6 +660,11 @@ window.TableroDEP = (function () {
       if (!window.PptxGenJS) await cargarScript("pptxgen.bundle.js?v=1");
       if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=1");
     }
+    /* el nombre que se ve en la pestaña del tablero (sin la palabra "Tablero") */
+    function nombreCorto() {
+      var l = (window.TABLEROS || []).filter(function (t) { return t.clave === cfg.clave; })[0];
+      return l ? l.corto : cfg.nombre.replace(/^Tablero de\s+/i, "").replace(/^./, function (x) { return x.toUpperCase(); });
+    }
     async function presentacion(todo) {
       if (!DATOS.length) return aviso("Primero cargue los datos.", true);
       if (!cfg.ppt) return aviso("Este tablero todavía no tiene presentación.", true);
@@ -674,19 +678,12 @@ window.TableroDEP = (function () {
                    diapositivas: cfg.ppt[n](base(), ctx) };
         });
         await window.PptDEP.tablero({
-          tablero: cfg.nombre + (cfg.prototipo ? " · prototipo" : ""), filtros: ctx.filtrosTexto(), corte: META ? META.fecha : "",
+          tablero: nombreCorto(), filtros: ctx.filtrosTexto(), corte: META ? META.fecha : "",
           alcance: $("alcance").textContent, secciones: secciones, todo: todo,
           archivo: cfg.clave + (todo ? "-completo" : "-" + TAB)
         });
         aviso("");
       } catch (e) { if (window.console) console.error(e); aviso("No se pudo armar la presentación. " + (e && e.message ? e.message : ""), true); }
-    }
-    async function informe() {
-      if (!cfg.informe) { location.href = "tablero-capacidad.html?descargar=informe"; return; }
-      if (!DATOS.length) return aviso("Primero cargue los datos.", true);
-      aviso("Armando el informe mensual…");
-      try { await listoPpt(); await cfg.informe(ctx); aviso(""); }
-      catch (e) { if (window.console) console.error(e); aviso("No se pudo armar el informe. " + (e && e.message ? e.message : ""), true); }
     }
     ctx.listoPpt = listoPpt;
 
@@ -728,7 +725,6 @@ window.TableroDEP = (function () {
       $("btn-pdf-todo").addEventListener("click", function () { imprimir(true); });
       $("btn-ppt-vista").addEventListener("click", function () { presentacion(false); });
       $("btn-ppt-todo").addEventListener("click", function () { presentacion(true); });
-      $("btn-informe").addEventListener("click", informe);
       $("btn-ayuda").addEventListener("click", function () { $("ayuda").showModal(); });
       $("ayuda-cerrar").addEventListener("click", function () { $("ayuda").close(); });
 

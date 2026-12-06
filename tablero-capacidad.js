@@ -12,9 +12,21 @@
    Espera promedio     = promedio de "Promedio de Espera en Sala",
                          ponderado por visitas.
    Uso de capacidad    = visitas / capacidad del mes.
+   Nivel de capacidad  = viene de la base ("Medicion"): hasta 100%
+                         de uso es óptima, de 100% a 110% crítica y
+                         más de 110% muy crítica (sede sobre-ejecutada).
+                         Solo se miden OAA, PAF, PAA-R y POD.
    Sedes con sobrecarga = capacidad crítica + muy crítica, sobre
                          las sedes evaluadas (las "No resolutivo"
                          no se miden).
+   Disponibilidad      = parte del mes en que la sede pudo operar
+                         (las novedades diarias la reducen).
+   Asesores conectados = "Asesores_en_OAA" (los que se conectan al
+                         sistema de gestión de filas) frente a los
+                         contratados ("Asesores_Planta").
+   Visitas por población = visitas / afiliados de la regional (o
+                         departamento), tomados de la tabla de
+                         portafolio. Es el índice del informe mensual.
 
    PARA MANTENER: el bloque CONFIG es lo único que suele
    cambiar. Si en el Excel renombran una columna, se agrega el
@@ -32,7 +44,10 @@
       columnas: ["NombreOficina", "Total Visitas Efectivas", "Medicion", "Capacidad_Mes"] },
     { id: "novedades", etiqueta: "Novedades", requerida: false,
       nombres: ["Tabla novedades", "Novedades"],
-      columnas: ["NombreOficina", "Novedad", "Estado"] }
+      columnas: ["NombreOficina", "Novedad", "Estado"] },
+    { id: "portafolio", etiqueta: "Portafolio (afiliados por municipio)", requerida: false,
+      nombres: ["Tabla Portafolio", "Base Portafolio Actual"],
+      columnas: ["TOTAL POBLACION ACTIVA", "REGIONAL_NEPS"] }
   ];
 
   var COLS = {
@@ -105,7 +120,7 @@
     return i >= 0 ? i + 1 : 0;
   }
 
-  var NOV = [], TIPO_DE = {};
+  var NOV = [], TIPO_DE = {}, AFI = { reg: {}, dep: {}, total: 0 };
   function mapear(tablas) {
     var filas = tablas.capacidad || [];
     if (!filas.length) throw new Error("La hoja de capacidad está vacía.");
@@ -123,6 +138,7 @@
       o.tipo = T.limpio(o.tipo).toUpperCase() || "SD";
       ["disp", "nivel", "visitas", "asesOAA", "asesPlanta", "capMes", "uso", "promDia", "promAsesor"].forEach(function (c) { o[c] = numo(o[c]); });
       o.visitas = o.visitas || 0;
+      o.dif = o.asesOAA != null && o.asesPlanta != null ? o.asesOAA - o.asesPlanta : null;   /* conectados − contratados */
       o.espera = segundos(o.espera);
       var md = norm(o.medicion);
       var nv = NIVELES.filter(function (x) { return md.indexOf(x.busca) >= 0; });
@@ -138,6 +154,18 @@
 
     TIPO_DE = {};
     out.forEach(function (o) { TIPO_DE[norm(o.oficina)] = o.tipo; });
+
+    /* afiliados por regional y departamento, desde la tabla de portafolio */
+    AFI = { reg: {}, dep: {}, total: 0 };
+    var pf = tablas.portafolio;
+    if (pf && pf.length) {
+      var mp = indice(pf, { afi: ["TOTAL POBLACION ACTIVA"], reg: ["REGIONAL_NEPS"], dep: ["DEPARTAMENTO_NEPS", "DEPARTAMENTO POBLACION"] });
+      pf.forEach(function (f) {
+        var a = numo(f[mp.afi]) || 0; if (!a) return;
+        var r = regional(f[mp.reg]), d = T.depBonito(f[mp.dep]);
+        AFI.reg[r] = (AFI.reg[r] || 0) + a; AFI.dep[d] = (AFI.dep[d] || 0) + a; AFI.total += a;
+      });
+    }
 
     NOV = [];
     var nf = tablas.novedades;
@@ -304,7 +332,8 @@
       { n: Math.round(pct(oaa, c.vis)) + "<small>%</small>", t: "Visitas en oficinas OAA", d: mil(oaa) + " atenciones", ico: "obra" },
       { n: mil(f.length), t: "Sedes con registro", d: "en la selección", c: "c" },
       { n: c.ases ? mil(c.vis / c.ases) : "—", t: "Visitas por asesor", d: "asesores de planta, en el mes", c: "d" },
-      { n: topR ? esc(topR.k) : "—", t: "Regional con más visitas", d: topR ? Math.round(pct(calc(topR.f).vis, c.vis)) + "% del total" : "", c: "b" }
+      { n: topR ? esc(topR.k) : "—", t: "Regional con más visitas", d: topR ? Math.round(pct(calc(topR.f).vis, c.vis)) + "% del total" : "", c: "b" },
+      { n: mil(f.filter(function (d) { return d.dif != null && d.dif > 0; }).length), t: "Conectan más de lo contratado", d: mil(f.filter(function (d) { return d.dif != null && d.dif < 0; }).length) + " sedes conectan menos", c: "d" }
     ]);
     T.dona($("d3"), tipos.map(function (g) { return { l: TIPOS[g.k] || g.k, v: calc(g.f).vis, c: COLOR_TIPO[g.k] || "#7E8CA0" }; }), "visitas");
     T.barras($("b3"), regs.map(function (g) { return { k: g.k, v: calc(g.f).vis }; }), "#2E8B8B");
@@ -312,6 +341,20 @@
       var k = calc(g.f); return { k: TIPOS[g.k] || g.k, v: k.vis / k.ases, c: COLOR_TIPO[g.k], tip: mil(k.vis) + " visitas · " + mil(k.ases) + " asesores" };
     }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B");
     var tk = tipos.map(function (g) { return g.k; });
+    /* visitas por población (índice del informe) */
+    if (AFI.total) {
+      T.puntos($("l3b"), regs.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) {
+        var v = calc(g.f).vis / AFI.reg[g.k] * 100;
+        return { k: g.k, v: v, tip: mil(calc(g.f).vis) + " visitas · " + mil(AFI.reg[g.k]) + " afiliados" };
+      }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B", function (v) { return v.toFixed(1).replace(".", ",") + "%"; });
+    } else $("l3b").innerHTML = '<p class="sub">Para verlo, cargue el archivo completo: los afiliados salen de la tabla de portafolio.</p>';
+    /* conectados frente a contratados */
+    var dif = f.filter(function (d) { return d.dif != null && d.dif !== 0; }).sort(function (x, y) { return Math.abs(y.dif) - Math.abs(x.dif); });
+    $("t3b").innerHTML = "<tr><th>Sede</th><th>Tipo</th><th class=\"num\">Contratados</th><th class=\"num\">Conectados</th><th class=\"num\">Diferencia</th></tr>" +
+      (dif.slice(0, 12).map(function (d) {
+        return "<tr><td>" + esc(d.oficina) + "</td><td>" + esc(d.tipo) + '</td><td class="num">' + mil(d.asesPlanta) + '</td><td class="num">' + mil(d.asesOAA) +
+          '</td><td class="num"><span class="pill ' + (d.dif > 0 ? "al" : "ma") + '">' + (d.dif > 0 ? "+" : "") + mil(d.dif) + "</span></td></tr>";
+      }).join("") || '<tr><td colspan="5">Todas las sedes conectan los asesores que tienen contratados.</td></tr>');
     T.apiladas($("a3"), regs.map(function (g) {
       var p = {}; g.f.forEach(function (d) { p[d.tipo] = (p[d.tipo] || 0) + d.visitas; }); return { k: g.k, p: p };
     }), tk.map(function (k) { return { k: k, l: k, c: COLOR_TIPO[k] || "#7E8CA0" }; }), { pie: function (x, t) { return mil(t); } });
@@ -403,7 +446,9 @@
         { k: "medTxt", t: "Nivel de capacidad", f: function (v, d) { return '<span class="pill ' + ({ opt: "ok", cri: "al", muy: "ma" }[d.med] || "gr") + '">' + esc(v) + "</span>"; } },
         { k: "espera", t: "Espera", n: true, f: function (v) { return mmss(v); } },
         { k: "nivel", t: "Nivel de servicio", n: true, f: function (v) { return v == null ? "—" : '<span class="pill ' + (v * 100 >= META_SERVICIO ? "ok" : "ma") + '">' + Math.round(v * 100) + "%</span>"; } },
-        { k: "asesPlanta", t: "Asesores", n: true, f: function (v) { return v == null ? "—" : mil(v); } }
+        { k: "asesPlanta", t: "Contratados", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
+        { k: "asesOAA", t: "Conectados", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
+        { k: "disp", t: "Disponibilidad", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } }
       ],
       buscar: function (d) { return norm([d.oficina, d.muni, d.deptoTxt, d.regional, d.tipo].join(" ")); }
     });
@@ -439,8 +484,8 @@
     }
   });
 
-  /* para presentaciones e informe (tablero-capacidad-ppt.js) */
+  /* para las presentaciones (tablero-capacidad-ppt.js) */
   window.CAP_DEP = { calc: calc, calcNov: calcNov, novFiltradas: novFiltradas, mesSel: mesSel, grupos: grupos, pond: pond,
     mmss: mmss, NIVELES: NIVELES, TIPOS: TIPOS, COLOR_TIPO: COLOR_TIPO, META_SERVICIO: META_SERVICIO, NOV: function () { return NOV; },
-    anterior: anterior, mesesDe: mesesDe, variacion: variacion, ctx: CTX };
+    anterior: anterior, mesesDe: mesesDe, variacion: variacion, ctx: CTX, AFI: function () { return AFI; } };
 })();

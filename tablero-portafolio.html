@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="estilos.css?v=5">
 <link rel="stylesheet" href="tablero.css?v=12">
 <link rel="stylesheet" href="unificado.css?v=4">
-<link rel="stylesheet" href="tablero-graficos.css?v=3">
+<link rel="stylesheet" href="tablero-graficos.css?v=4">
 <style>.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}</style>
 </head>
 <body>
@@ -53,9 +53,8 @@
       <button id="btn-pdf-vista">PDF de esta vista</button>
       <button id="btn-pdf-todo">PDF del tablero completo</button>
       <button id="btn-exportar">Datos en Excel</button>
-      <button id="btn-ppt-vista">Presentación de esta vista</button>
-      <button id="btn-ppt-todo">Presentación del tablero completo</button>
-      <button id="btn-informe">Informe mensual</button>
+      <button id="btn-ppt-vista">PPTX de esta vista</button>
+      <button id="btn-ppt-todo">PPTX del tablero completo</button>
     </div>
   </details>
 </div></div>
@@ -249,14 +248,14 @@
 document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
 window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
 </script>
-<script src="tableros-lista.js?v=3"></script>
+<script src="tableros-lista.js?v=4"></script>
 <script>window.PINTAR_PESTANAS_TABLEROS("portafolio");</script>
 <script src="mapa-colombia.js?v=2"></script>
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=5"></script>
-<script src="tablero-motor.js?v=3"></script>
+<script src="tablero-motor.js?v=4"></script>
 <script src="tablero-portafolio-ppt.js?v=1"></script>
-<script src="tablero-portafolio.js?v=11"></script>
+<script src="tablero-portafolio.js?v=12"></script>
 <script>
 /* Si el navegador abrió una copia guardada y en el servidor hay una versión
    más nueva, la página se recarga sola una vez. Evita que la gente vea el
