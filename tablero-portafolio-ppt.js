@@ -30,7 +30,7 @@ window.PPT_PORTAFOLIO = function (H) {
         izq: { tipo: "mapa", valores: v, max100: true, fmt: function (x) { return x + "%"; } },
         lectura: ["Entre más oscuro, mayor porcentaje de municipios con punto de atención.",
           mil(con.length) + " de " + mil(f.length) + " municipios tienen dónde atender al afiliado."] },
-      { titulo: "Qué tipo de punto hay", sub: "Solo municipios que sí tienen atención",
+      { titulo: "Qué modelo hay", sub: "Solo municipios que sí tienen atención",
         izq: { tipo: "barra", cats: mod.map(function (x) { return nombre(x.k); }), series: [{ n: "Municipios", v: mod.map(function (x) { return x.v; }) }],
           colores: ["3B4C9E"] },
         lectura: mod.slice(0, 4).map(function (x) { return nombre(x.k) + ": " + mil(x.v) + " municipios."; }) },
@@ -73,13 +73,13 @@ window.PPT_PORTAFOLIO = function (H) {
         kpis: [{ n: mil(con.length), t: "Puntos de atención" }, { n: mil(res.length), t: "Resuelven en el sitio", d: pctS(res.length, con.length), c: "c" }],
         izq: { tipo: "mapa", valores: m, escala: ["EEF4E4", "D3E3B9", "B0CC85", "8DB357", "6B8E23", "45601A"] },
         lectura: ["Entre más oscuro, más puntos de atención hay en ese departamento."] },
-      { titulo: "Tipos de punto", sub: "Cuántos hay de cada modalidad",
+      { titulo: "Modelos", sub: "Cuántos hay de cada modalidad",
         izq: { tipo: "dona", cats: mod.map(function (x) { return nombre(x.k); }), series: [{ n: "Puntos", v: mod.map(function (x) { return x.v; }) }],
           colores: mod.map(function (x) { return H.color(x.k); }), centro: { n: mil(con.length), t: "puntos" } },
         lectura: Object.keys(H.QUEES).map(function (k) { return k + ": " + H.QUEES[k] + "."; }), tituloLectura: "Qué significa cada sigla" },
       { titulo: "Puntos por regional", sub: "Distribución en el territorio",
         izq: { tipo: "barra", cats: reg.map(function (x) { return x.k; }), series: [{ n: "Puntos", v: reg.map(function (x) { return x.v; }) }], colores: ["6B8E23"] } },
-      { titulo: "Regional y tipo de punto", sub: "Cómo se compone la red de cada regional",
+      { titulo: "Regional y modelo", sub: "Cómo se compone la red de cada regional",
         izq: { tipo: "apilada", cats: reg.map(function (x) { return x.k; }),
           series: mod.map(function (mo) { return { n: mo.k, v: reg.map(function (r) { return con.filter(function (d) { return d.regional === r.k && d.modelo === mo.k; }).length; }) }; }),
           colores: mod.map(function (mo) { return H.color(mo.k); }) } }
@@ -126,14 +126,14 @@ window.PPT_PORTAFOLIO = function (H) {
       { titulo: "Equipo por regional", sub: "Personas en los puntos de cada regional",
         izq: { tipo: "barra", cats: reg.map(function (x) { return x.k; }), series: [{ n: "Personas", v: reg.map(function (x) { return x.v; }) }], colores: ["3B4C9E"] } },
       { titulo: "Puntos sin equipo registrado", sub: "Revisar si falta el dato",
-        izq: { tipo: "tabla", cols: ["Municipio", "Departamento", "Regional", "Tipo de punto", "Afiliados"], anchos: [0.24, 0.22, 0.2, 0.18, 0.16],
+        izq: { tipo: "tabla", cols: ["Municipio", "Departamento", "Regional", "Modelo", "Afiliados"], anchos: [0.24, 0.22, 0.2, 0.18, 0.16],
           filas: sinEq.sort(function (a, b) { return b.afiliados - a.afiliados; }).slice(0, 12).map(function (d) { return [d.muni, t(d.depto), d.regional, d.modelo, mil(d.afiliados)]; }) } }
     ];
   };
 
   PPT[6] = function (f) {
     function tb(sub, lista) {
-      return { titulo: "¿Cómo es cada punto?", sub: sub, izq: { tipo: "tabla", cols: ["Municipio", "Departamento", "Tipo de punto", "Horario", "Equipo", "Afiliados"], anchos: [0.2, 0.18, 0.14, 0.22, 0.1, 0.16],
+      return { titulo: "¿Cómo es cada punto?", sub: sub, izq: { tipo: "tabla", cols: ["Municipio", "Departamento", "Modelo", "Horario", "Equipo", "Afiliados"], anchos: [0.2, 0.18, 0.14, 0.22, 0.1, 0.16],
         filas: lista.slice(0, 12).map(function (d) { return [d.muni, t(d.depto), d.modelo, d.horario || "—", mil(d.equipo), mil(d.afiliados)]; }) } };
     }
     var con = f.filter(function (d) { return d.hay; });

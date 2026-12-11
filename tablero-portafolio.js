@@ -66,7 +66,7 @@
   /* qué significa cada sigla, en palabras */
   var QUEES = {
     "OAA":"Oficina de atención al afiliado", "PAF":"Punto de atención funcional",
-    "PAA":"Punto de atención al afiliado", "PAA-R":"Punto de atención remoto",
+    "PAA":"Punto de atención al afiliado", "PAA-R":"Punto de atención al afiliado resolutivo",
     "A-IT":"Asesor itinerante", "POD":"Punto de orientación y direccionamiento",
     "CNP":"Municipio sin punto propio"
   };
@@ -74,7 +74,7 @@
   /* nombre corto para las barras */
   var QUEBAR = {
     "OAA":"Oficina (OAA)", "PAF":"Punto funcional (PAF)", "PAA":"Punto de atención (PAA)",
-    "PAA-R":"Punto remoto (PAA-R)", "A-IT":"Asesor itinerante", "POD":"Orientación (POD)",
+    "PAA-R":"Punto resolutivo (PAA-R)", "A-IT":"Asesor itinerante", "POD":"Orientación (POD)",
     "CNP":"Sin punto propio"
   };
 
@@ -101,7 +101,8 @@
   function esSi(v) { return norm(v) === "SI"; }
   function pct(a, b) { return b > 0 ? Math.round(a / b * 100) : 0; }
   function titulo(s) {
-    return String(s || "").toLowerCase().replace(/(^|[\s\-(/])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    return String(s || "").toLowerCase().replace(/(^|[\s\-(/])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); })
+      .replace(/\b(De|Del|Y|En|Por|Para)\b/g, function (m, p, i) { return i ? m.toLowerCase() : m; });
   }
 
   /* ========================= ESTADO ========================= */
@@ -348,6 +349,39 @@
         "%;background:" + PALETA[k % PALETA.length] + '" title="' + esc(o.d.l) + ": " + mil(o.d.v) + '">' +
         (grande ? '<span class="bq-l">' + esc(o.d.l) + '</span><span class="bq-v">' + mil(o.d.v) + "</span>" : "") + "</div>";
     }).join("") + "</div>";
+    var mapaB = cont.querySelector(".blk-map");
+    ajustarBloques(mapaB);
+    /* se vuelve a ajustar cuando cambia el tamaño o la pestaña se hace visible */
+    if (window.ResizeObserver) new ResizeObserver(function () { ajustarBloques(mapaB); }).observe(mapaB);
+  }
+
+  /* Ningún rótulo puede verse apretado ni cortado. Si el nombre no cabe
+     derecho y la caja es alta y angosta, se escribe en vertical; si
+     tampoco cabe, se achica un poco; y si aun así no cabe, se oculta
+     (el nombre y la cifra siguen al pasar el mouse). */
+  function cabe(b) {
+    var br = b.getBoundingClientRect();
+    return Array.prototype.every.call(b.children, function (c) {
+      var r = c.getBoundingClientRect();
+      return c.scrollWidth <= c.clientWidth + 1 && c.scrollHeight <= c.clientHeight + 1 &&
+        r.left >= br.left + 5 && r.right <= br.right - 5 && r.top >= br.top + 5 && r.bottom <= br.bottom - 5;
+    });
+  }
+  function ajustarBloques(mapaB) {
+    if (!mapaB || !mapaB.clientWidth) return;       /* pestaña oculta: se ajusta al mostrarse */
+    Array.prototype.forEach.call(mapaB.querySelectorAll(".bq"), function (b) {
+      if (!b.children.length) return;
+      b.classList.remove("vert", "chico", "sin");
+      if (cabe(b)) return;
+      var pruebas = b.clientHeight > b.clientWidth * 1.2 ? [["vert"], ["vert", "chico"], ["chico"]] : [["chico"], ["vert"], ["vert", "chico"]];
+      for (var i = 0; i < pruebas.length; i++) {
+        b.classList.remove("vert", "chico");
+        pruebas[i].forEach(function (c) { b.classList.add(c); });
+        if (cabe(b)) return;
+      }
+      b.classList.remove("vert", "chico");
+      b.classList.add("sin");
+    });
   }
 
   /* puntos sobre una línea */
@@ -520,7 +554,7 @@
   /* ===================== PESTAÑA 6 ===================== */
   var COLU = [
     { k: "muni", t: "Municipio" }, { k: "depto", t: "Departamento", tit: true }, { k: "regional", t: "Regional" },
-    { k: "modelo", t: "Tipo de punto", etq: true }, { k: "direccion", t: "Dirección" }, { k: "horario", t: "Horario" },
+    { k: "modelo", t: "Modelo", etq: true }, { k: "direccion", t: "Dirección" }, { k: "horario", t: "Horario" },
     { k: "estado", t: "Estado" }, { k: "equipo", t: "Equipo", n: true }, { k: "afiliados", t: "Afiliados", n: true },
     { k: "analista", t: "Analista", tit: true }
   ];
@@ -586,7 +620,7 @@
     filtros: [
       { campo: "regional", todos: "Todo el país" },
       { campo: "depto", todos: "Todos los departamentos", bonito: titulo },
-      { campo: "modelo", todos: "Todos los tipos de punto" },
+      { campo: "modelo", todos: "Todos los modelos" },
       { campo: "regimen", todos: "Todos los regímenes" }
     ],
     pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6 },

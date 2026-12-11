@@ -207,7 +207,8 @@ window.TableroDEP = (function () {
     });
     var t = mil(tot);
     cont.innerHTML = '<div class="dona"><svg viewBox="0 0 200 200">' + gajos +
-      '<text x="100" y="97" class="dt1" style="font-size:' + (t.length > 6 ? 20 : 25) + 'px">' + t + "</text>" +
+      /* la cifra del centro se achica según sus dígitos para no tocar el anillo */
+      '<text x="100" y="97" class="dt1" style="font-size:' + Math.min(25, Math.floor(98 / (t.length * 0.62))) + 'px">' + t + "</text>" +
       '<text x="100" y="116" class="dt2">' + esc(centro || "") + "</text></svg>" +
       '<div class="dleg">' + datos.map(function (d, k) {
         return '<span data-k="' + k + '"><i style="background:' + (d.c || PALETA[k % PALETA.length]) + '"></i><b>' + esc(d.l) +
@@ -278,6 +279,23 @@ window.TableroDEP = (function () {
           Math.max(2, ancho) + '%">' + seg + '</span></span><span class="apl-v">' + pie + "</span></div>";
       }).join("") + "</div>";
     tips(cont);
+    vigilar(cont, encajar);
+  }
+
+  /* Ningún rótulo dentro de una barra puede verse cortado: si la cifra no
+     cabe en su tramo se oculta (sigue en el recuadro al pasar el mouse).
+     Se revisa otra vez al cambiar el tamaño o al mostrarse la pestaña. */
+  function encajar(cont) {
+    Array.prototype.forEach.call(cont.querySelectorAll(".apl-b em"), function (e) {
+      var i = e.parentNode;
+      if (!i.clientWidth) return;
+      e.style.visibility = "";
+      if (e.offsetWidth > i.clientWidth - 6) e.style.visibility = "hidden";
+    });
+  }
+  function vigilar(cont, fn) {
+    fn(cont);
+    if (window.ResizeObserver && !cont._vigila) { cont._vigila = new ResizeObserver(function () { fn(cont); }); cont._vigila.observe(cont); }
   }
 
   /* ===================== COLUMNAS POR MES ===================== */

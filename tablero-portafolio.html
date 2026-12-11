@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Tablero de portafolio · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=12">
+<link rel="stylesheet" href="tablero.css?v=13">
 <link rel="stylesheet" href="unificado.css?v=4">
-<link rel="stylesheet" href="tablero-graficos.css?v=4">
+<link rel="stylesheet" href="tablero-graficos.css?v=6">
 <style>.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}</style>
 </head>
 <body>
@@ -101,7 +101,7 @@
     <div class="tb-filtros">
       <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
       <div class="tb-f"><label>Departamento</label><select id="f-depto"></select></div>
-      <div class="tb-f"><label>Tipo de punto</label><select id="f-modelo"></select></div>
+      <div class="tb-f"><label>Modelo</label><select id="f-modelo"></select></div>
       <div class="tb-f"><label>Régimen</label><select id="f-regimen"></select></div>
       <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
     </div>
@@ -121,7 +121,7 @@
           <div class="panelx" style="margin-bottom:16px"><h3>Cuánto del territorio está cubierto</h3>
             <p class="sub">Municipios con punto sobre el total de la selección.</p>
             <div class="medidor" id="g1"></div></div>
-          <div class="panelx"><h3>Qué tipo de punto hay</h3><p class="sub">Solo municipios que sí tienen atención.</p>
+          <div class="panelx"><h3>Qué modelo hay</h3><p class="sub">Solo municipios que sí tienen atención.</p>
             <div class="barras" id="b1"></div></div>
         </div>
       </div>
@@ -153,7 +153,7 @@
 
     <!-- 3 -->
     <section class="hoja oculto" data-t="3">
-      <div class="hoja-h"><h2>¿Cuántos puntos tenemos y de qué tipo?</h2>
+      <div class="hoja-h"><h2>¿Cuántos puntos tenemos y de qué modelo?</h2>
         <p>No todos los puntos son iguales: unos son oficinas completas, otros resuelven lo básico y otros llegan de forma itinerante. Esto muestra cuántos hay de cada clase y dónde están.</p></div>
       <div class="tb-kpis" id="k3"></div>
       <div class="tb-grid">
@@ -162,8 +162,8 @@
           <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
         <div>
           <div class="panelx" style="margin-bottom:16px"><h3>Composición de la red</h3>
-            <p class="sub">Qué parte del total representa cada tipo de punto.</p><div id="p3"></div></div>
-          <div class="panelx" style="margin-bottom:16px"><h3>Puntos por tipo</h3>
+            <p class="sub">Qué parte del total representa cada modelo.</p><div id="p3"></div></div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Puntos por modelo</h3>
             <p class="sub">Cuántos hay de cada clase.</p><div class="barras" id="b3"></div>
             <div class="leymod" id="leyenda-modelos"></div></div>
           <div class="panelx"><h3>Puntos por regional</h3>
@@ -253,9 +253,9 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="mapa-colombia.js?v=2"></script>
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=5"></script>
-<script src="tablero-motor.js?v=6"></script>
-<script src="tablero-portafolio-ppt.js?v=1"></script>
-<script src="tablero-portafolio.js?v=12"></script>
+<script src="tablero-motor.js?v=7"></script>
+<script src="tablero-portafolio-ppt.js?v=2"></script>
+<script src="tablero-portafolio.js?v=13"></script>
 <script>
 /* Si el navegador abrió una copia guardada y en el servidor hay una versión
    más nueva, la página se recarga sola una vez. Evita que la gente vea el

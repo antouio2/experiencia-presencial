@@ -6,10 +6,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Tablero de capacidad operativa · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=11">
+<link rel="stylesheet" href="tablero.css?v=13">
 <link rel="stylesheet" href="unificado.css?v=4">
-<link rel="stylesheet" href="tablero-graficos.css?v=4">
-<style>.tb-filtros{grid-template-columns:repeat(5,minmax(0,1fr)) auto}</style>
+<link rel="stylesheet" href="tablero-graficos.css?v=6">
+<style>.tb-filtros{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+#t3b td:first-child{white-space:normal;min-width:130px}#t3b th,#t3b td{padding-left:8px;padding-right:8px}
+.tb-tabla .cab .nota{font-size:12px;color:var(--soft);margin-top:2px}</style>
 </head>
 <body>
 <div id="bar"></div>
@@ -91,8 +93,8 @@
 
     <div class="tb-tabs">
       <button class="tb-tab on" data-t="1" style="--ct:#F1F3FC;--c:#3B4C9E">¿Cómo vamos?<small>visitas y servicio</small></button>
-      <button class="tb-tab" data-t="2" style="--ct:#FBEFEE;--c:#C0392B">¿Dónde hay presión?<small>capacidad por sede</small></button>
-      <button class="tb-tab" data-t="3" style="--ct:#EDF7F7;--c:#2E8B8B">¿Cómo se reparte?<small>tipos de punto</small></button>
+      <button class="tb-tab" data-t="2" style="--ct:#FBEFEE;--c:#C0392B">¿Dónde hay presión?<small>capacidad por oficina</small></button>
+      <button class="tb-tab" data-t="3" style="--ct:#EDF7F7;--c:#2E8B8B">¿Cómo se reparte?<small>tipos de oficina</small></button>
       <button class="tb-tab" data-t="4" style="--ct:#FCF4EA;--c:#C77D2E">¿Cuánto esperan?<small>tiempos de espera</small></button>
       <button class="tb-tab" data-t="5" style="--ct:#F7F1FA;--c:#8E5BA6">¿Cuáles son las novedades?<small>incidentes</small></button>
       <button class="tb-tab" data-t="6" style="--ct:#EFF5FB;--c:#2F6FA8">Uno por uno<small>detalle por oficina</small></button>
@@ -102,7 +104,7 @@
       <div class="tb-f"><label>Mes</label><select id="f-mes"></select></div>
       <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
       <div class="tb-f"><label>Departamento</label><select id="f-deptoTxt"></select></div>
-      <div class="tb-f"><label>Tipo de punto</label><select id="f-tipo"></select></div>
+      <div class="tb-f"><label>Tipo de oficina</label><select id="f-tipo"></select></div>
       <div class="tb-f"><label>Nivel de capacidad</label><select id="f-medTxt"></select></div>
       <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
     </div>
@@ -114,9 +116,9 @@
         <p>Cuántas visitas atendimos, a qué ritmo y con qué servicio. El mes elegido se compara con el anterior.</p></div><span class="ilu-slot" data-ilu="meta"></span></div>
       <div class="tb-kpis" id="k1"></div>
       <div class="tb-g3">
-        <div class="panelx"><h3>Nivel de servicio</h3><p class="sub">Promedio ponderado por visitas. La marca punteada es la meta.</p><div class="medidor" id="g1a"></div></div>
+        <div class="panelx"><h3>Nivel de servicio</h3><p class="sub">Promedio ponderado por visitas del período elegido. La marca punteada es la meta.</p><div class="medidor" id="g1a"></div></div>
         <div class="panelx"><h3>Tiempo promedio de espera</h3><p class="sub">En sala, ponderado por visitas.</p><div id="e1"></div></div>
-        <div class="panelx"><h3>Disponibilidad operativa</h3><p class="sub">Parte del mes en que las sedes pudieron operar.</p><div class="medidor" id="g1b"></div></div>
+        <div class="panelx"><h3>Disponibilidad operativa</h3><p class="sub">Parte del mes en que las oficinas pudieron operar (promedio de las oficinas).</p><div class="medidor" id="g1b"></div></div>
       </div>
       <div class="panelx"><h3>Mes a mes</h3><p class="sub">Elija qué ver. El mes seleccionado se resalta.</p>
         <div class="chips" id="c1"></div><div id="col1"></div></div>
@@ -125,52 +127,56 @@
     <!-- 2 -->
     <section class="hoja oculto" data-t="2">
       <div class="hoja-h con-ilu"><div><h2>¿Dónde está la presión sobre la capacidad?</h2>
-        <p>Cada sede resolutiva (OAA, PAF, PAA-R y POD) se mide contra su capacidad del mes: hasta 100% de uso es óptima, de 100% a 110% crítica y más de 110% muy crítica, es decir, sobre-ejecutada.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
+        <p>Cada oficina resolutiva (OAA, PAF, PAA-R y POD) se mide contra su capacidad del mes: hasta 100% de uso es óptima, de 100% a 110% crítica y más de 110% muy crítica, es decir, sobre-ejecutada.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
       <div class="tb-kpis" id="k2"></div>
       <div class="tb-grid">
-        <div class="panelx"><h3>Sedes con sobrecarga por departamento</h3><p class="sub">Porcentaje de sedes en capacidad crítica o muy crítica. Entre más rojo, más presión.</p>
+        <div class="panelx"><h3>Oficinas con sobrecarga por departamento</h3><p class="sub">Porcentaje de oficinas evaluadas en capacidad crítica o muy crítica. Entre más rojo, más presión.</p>
           <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
         <div>
-          <div class="panelx" style="margin-bottom:16px"><h3>Segmentación de presión</h3><p class="sub">Sedes evaluadas según su nivel de capacidad.</p><div id="d2"></div></div>
-          <div class="panelx"><h3>Por regional</h3><p class="sub">Sedes en cada nivel; a la derecha, el porcentaje con sobrecarga.</p><div id="a2"></div></div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Segmentación de presión</h3><p class="sub">Oficinas evaluadas según su nivel de capacidad.</p><div id="d2"></div></div>
+          <div class="panelx"><h3>Por regional</h3><p class="sub">Oficinas en cada nivel; a la derecha, el porcentaje con sobrecarga.</p><div id="a2"></div></div>
         </div>
       </div>
-      <div class="panelx"><h3>Las sedes más exigidas</h3><p class="sub">Visitas del mes frente a su capacidad. Por encima de 100% la sede atiende más de lo que su capacidad permite.</p>
-        <div class="abiertos" id="ab2"></div></div>
+      <div class="tb-g2 balanceo">
+        <div class="panelx"><h3>Las oficinas más exigidas</h3><p class="sub">Atienden más de lo que su capacidad permite (más de 100% de uso). Son las que necesitan apoyo. Con todos los meses, el uso es el promedio de sus meses.</p>
+          <div class="abiertos" id="ab2"></div></div>
+        <div class="panelx verde"><h3>Las oficinas menos exigidas</h3><p class="sub">Tienen capacidad libre. Sirven de referencia para balancear la carga con las más exigidas; filtre por regional o departamento para comparar oficinas cercanas.</p>
+          <div class="abiertos" id="ab2b"></div></div>
+      </div>
     </section>
 
     <!-- 3 -->
     <section class="hoja oculto" data-t="3">
       <div class="hoja-h con-ilu"><div><h2>¿Cómo se reparte la atención?</h2>
-        <p>Qué tipo de punto atiende a quién, cuánto le toca a cada asesor, si se conectan los asesores contratados y cuántas visitas hay frente a la población afiliada.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
+        <p>Qué tipo de oficina atiende a quién, cuánto le toca a cada asesor, si se conectan los asesores contratados y cuántas visitas hay frente a la población afiliada.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
       <div class="tb-kpis" id="k3"></div>
       <div class="tb-grid">
-        <div class="panelx"><h3>Visitas por tipo de punto</h3><p class="sub">Participación de cada modalidad en el mes.</p><div id="d3"></div></div>
+        <div class="panelx"><h3>Visitas por tipo de oficina</h3><p class="sub">Participación de cada tipo de oficina en el período elegido.</p><div id="d3"></div></div>
         <div class="panelx"><h3>Visitas por regional</h3><p class="sub">Atenciones efectivas en la selección.</p><div class="barras" id="b3"></div></div>
       </div>
       <div class="tb-g2">
-        <div class="panelx"><h3>Visitas por asesor</h3><p class="sub">Promedio de atenciones por asesor de planta en cada tipo de punto.</p><div id="l3"></div></div>
-        <div class="panelx"><h3>Regional y tipo de punto</h3><p class="sub">Cómo se reparten las visitas de cada regional.</p><div id="a3"></div></div>
+        <div class="panelx"><h3>Visitas por asesor</h3><p class="sub">Visitas al mes por asesor de planta en cada tipo de oficina.</p><div id="l3"></div></div>
+        <div class="panelx"><h3>Regional y tipo de oficina</h3><p class="sub">Cómo se reparten las visitas de cada regional.</p><div id="a3"></div></div>
       </div>
       <div class="tb-g2">
-        <div class="panelx"><h3>Visitas por población</h3><p class="sub">Visitas del mes por cada 100 afiliados de la regional.</p><div id="l3b"></div></div>
-        <div class="tb-tabla"><div class="cab"><h3>Conectados frente a contratados</h3></div><div class="tb-scroll"><table class="dt" id="t3b"></table></div></div>
+        <div class="panelx"><h3>Visitas por población</h3><p class="sub">Visitas de un mes por cada 100 afiliados de la regional.</p><div id="l3b"></div></div>
+        <div class="tb-tabla"><div class="cab"><div><h3>Conectados frente a contratados</h3><p class="nota" id="t3b-n"></p></div></div><div class="tb-scroll"><table class="dt" id="t3b"></table></div></div>
       </div>
     </section>
 
     <!-- 4 -->
     <section class="hoja oculto" data-t="4">
       <div class="hoja-h con-ilu"><div><h2>¿Cuánto esperan los afiliados?</h2>
-        <p>Tiempo en sala antes de ser atendidos y nivel de servicio por regional y por sede.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
+        <p>Tiempo en sala antes de ser atendidos y nivel de servicio por regional y por oficina.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
       <div class="tb-kpis" id="k4"></div>
       <div class="tb-g2">
         <div class="panelx"><h3>Nivel de servicio por regional</h3><p class="sub">La línea punteada es la meta.</p><div id="l4"></div></div>
         <div class="panelx"><h3>Espera promedio por regional</h3><p class="sub">Minutos en sala, ponderados por visitas.</p><div class="barras" id="b4"></div></div>
       </div>
       <div class="tb-g2">
-        <div class="panelx"><h3>Sedes según su espera</h3><p class="sub">Cuántas sedes caen en cada rango de minutos.</p><div class="barras" id="b4b"></div></div>
-        <div class="panelx"><h3>Las esperas más largas</h3><p class="sub">Sedes con mayor tiempo promedio en sala.</p><div class="abiertos" id="ab4"></div></div>
+        <div class="panelx"><h3>Oficinas según su espera</h3><p class="sub">Cuántas oficinas caen en cada rango de minutos.</p><div class="barras" id="b4b"></div></div>
+        <div class="panelx"><h3>Las esperas más largas</h3><p class="sub">Oficinas con mayor tiempo promedio en sala.</p><div class="abiertos" id="ab4"></div></div>
       </div>
     </section>
 
@@ -192,11 +198,11 @@
 
     <!-- 6 -->
     <section class="hoja oculto" data-t="6">
-      <div class="hoja-h con-ilu"><div><h2>¿Cómo está cada sede?</h2>
-        <p>Todas las sedes del mes elegido con sus visitas, capacidad, espera y servicio. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo está cada oficina?</h2>
+        <p id="p6">Todas las oficinas del mes elegido con sus visitas, capacidad, espera y servicio. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
       <div class="tb-tabla">
         <div class="cab"><h3>Detalle</h3>
-          <input id="buscar6" type="search" placeholder="Buscar sede, municipio o departamento" autocomplete="off"></div>
+          <input id="buscar6" type="search" placeholder="Buscar oficina, municipio o departamento" autocomplete="off"></div>
         <div class="tb-scroll"><table class="dt"><thead id="th6"></thead><tbody id="tb6"></tbody></table></div>
         <div class="tb-pie" id="pie6"></div>
       </div>
@@ -237,8 +243,8 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="mapa-colombia.js?v=2"></script>
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=5"></script>
-<script src="tablero-motor.js?v=6"></script>
-<script src="tablero-capacidad.js?v=4"></script>
-<script src="tablero-capacidad-ppt.js?v=5"></script>
+<script src="tablero-motor.js?v=7"></script>
+<script src="tablero-capacidad.js?v=5"></script>
+<script src="tablero-capacidad-ppt.js?v=6"></script>
 </body>
 </html>

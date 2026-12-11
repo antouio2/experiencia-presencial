@@ -285,11 +285,16 @@ table.dt tr:hover td{background:var(--tint)}
 .bq:hover{filter:brightness(1.12)}
 .bq-l{font-size:10.5px;font-weight:700;line-height:1.1;text-align:center;padding:0 3px}
 .bq-v{font-size:10px;opacity:.88;margin-top:1px}
+.bq-l,.bq-v{max-width:100%;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.bq.vert{flex-direction:row-reverse;gap:2px}
+.bq.vert .bq-l,.bq.vert .bq-v{writing-mode:vertical-rl;transform:rotate(180deg);max-width:none;max-height:100%;margin:0;padding:3px 0}
+.bq.chico .bq-l{font-size:8.5px}.bq.chico .bq-v{font-size:8px}
+.bq.sin .bq-l,.bq.sin .bq-v{display:none}
 
 /* ---------- puntos sobre línea ---------- */
 .lolly{display:flex;flex-direction:column;gap:11px}
 .lp{display:grid;grid-template-columns:140px 1fr 56px;gap:10px;align-items:center;font-size:12.5px}
-.lp-l{color:var(--body);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-l{color:var(--body);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .lp-t{position:relative;height:12px;display:flex;align-items:center}
 .lp-t::before{content:"";position:absolute;left:0;right:0;height:2px;background:var(--line2);border-radius:2px}
 .lp-i{position:absolute;left:0;height:3px;border-radius:2px}

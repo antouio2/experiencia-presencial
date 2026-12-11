@@ -3,23 +3,23 @@
    Dirección de Experiencia Presencial · Nueva EPS
 
    Lee dos tablas del archivo completo:
-   - "Tabla capacidad operativa": una fila por sede y mes.
+   - "Tabla capacidad operativa": una fila por oficina y mes.
    - "Tabla novedades": una fila por incidente (opcional).
 
    Cómo se calcula:
    Nivel de servicio   = promedio de "Promedio de 15 Minutos",
-                         ponderado por las visitas de cada sede.
+                         ponderado por las visitas de cada oficina.
    Espera promedio     = promedio de "Promedio de Espera en Sala",
                          ponderado por visitas.
    Uso de capacidad    = visitas / capacidad del mes.
    Nivel de capacidad  = viene de la base ("Medicion"): hasta 100%
                          de uso es óptima, de 100% a 110% crítica y
-                         más de 110% muy crítica (sede sobre-ejecutada).
+                         más de 110% muy crítica (oficina sobre-ejecutada).
                          Solo se miden OAA, PAF, PAA-R y POD.
-   Sedes con sobrecarga = capacidad crítica + muy crítica, sobre
-                         las sedes evaluadas (las "No resolutivo"
+   Oficinas con sobrecarga = capacidad crítica + muy crítica, sobre
+                         las oficinas evaluadas (las "No resolutivo"
                          no se miden).
-   Disponibilidad      = parte del mes en que la sede pudo operar
+   Disponibilidad      = parte del mes en que la oficina pudo operar
                          (las novedades diarias la reducen).
    Asesores conectados = "Asesores_en_OAA" (los que se conectan al
                          sistema de gestión de filas) frente a los
@@ -52,7 +52,7 @@
 
   var COLS = {
     anio: ["Año", "AÑO"], mes: ["Mes"], dane: ["Dane"], regional: ["Regional"], zonal: ["Zonal"],
-    depto: ["Departamento"], muni: ["Municipio"], oficina: ["NombreOficina"],
+    depto: ["Departamento"], muni: ["Municipio"], oficina: ["NombreOficina"], id: ["Id_Digiturno"],
     disp: ["Disponibilidad Operativa"], nivel: ["Promedio de 15 Minutos"], espera: ["Promedio de Espera en Sala"],
     visitas: ["Total Visitas Efectivas"], asesOAA: ["Asesores_en_OAA"], asesPlanta: ["Asesores_Planta"],
     capMes: ["Capacidad_Mes"], uso: ["%Capacidad_Uso"], promDia: ["Promedio Dia"], promAsesor: ["Promedio_Asesor"],
@@ -79,8 +79,10 @@
   var REGIONALES = { CENTRO: "Centro", CENTROORIENTE: "Centro Oriente", CENTROOCCIDENTE: "Centro Occidente", NORTE: "Norte",
     NOROCCIDENTE: "Noroccidente", NORORIENTE: "Nororiente", SUROCCIDENTE: "Suroccidente", SURORIENTE: "Suroriente" };
   var TIPOS = { OAA: "Oficina de atención (OAA)", PAF: "Punto funcional (PAF)", PAA: "Punto de atención (PAA)",
-    "PAA-R": "Punto resolutivo (PAA-R)", POD: "Orientación (POD)", SD: "Sin dato" };
-  var COLOR_TIPO = { OAA: "#3B4C9E", PAF: "#2E8B8B", PAA: "#6B8E23", "PAA-R": "#C77D2E", POD: "#B04A6E", SD: "#B9C4D4" };
+    "PAA-R": "Punto resolutivo (PAA-R)", POD: "Orientación (POD)", "A-IT": "Asesor itinerante (A-IT)", SD: "Sin dato" };
+  var TIPOS_CORTO = { OAA: "Oficina (OAA)", PAF: "Funcional (PAF)", PAA: "Atención (PAA)", "PAA-R": "Resolutivo (PAA-R)",
+    POD: "Orientación (POD)", "A-IT": "Itinerante (A-IT)", SD: "Sin dato" };
+  var COLOR_TIPO = { OAA: "#3B4C9E", PAF: "#2E8B8B", PAA: "#6B8E23", "PAA-R": "#C77D2E", POD: "#B04A6E", "A-IT": "#8E5BA6", SD: "#B9C4D4" };
 
   /* ========================= LECTURA ========================= */
   function indice(filas, cols) {
@@ -120,7 +122,8 @@
     return i >= 0 ? i + 1 : 0;
   }
 
-  var NOV = [], TIPO_DE = {}, AFI = { reg: {}, dep: {}, total: 0 };
+  function codDane(v) { var n = parseInt(String(v == null ? "" : v).replace(/\D/g, ""), 10); return n ? String(n).padStart(5, "0") : ""; }
+  var NOV = [], TIPO_DE = {}, AFI = { reg: {}, dep: {}, dane: {}, total: 0 };
   function mapear(tablas) {
     var filas = tablas.capacidad || [];
     if (!filas.length) throw new Error("La hoja de capacidad está vacía.");
@@ -135,6 +138,8 @@
       o.zonal = titulo(String(o.zonal || "").replace(/^\s*zonal\s+/i, ""));
       o.deptoTxt = T.depBonito(o.depto); o.depMapa = T.depMapa(o.depto);
       o.muni = titulo(o.muni);
+      o.dane = codDane(o.dane);
+      o.id = T.limpio(o.id);
       o.tipo = T.limpio(o.tipo).toUpperCase() || "SD";
       ["disp", "nivel", "visitas", "asesOAA", "asesPlanta", "capMes", "uso", "promDia", "promAsesor"].forEach(function (c) { o[c] = numo(o[c]); });
       o.visitas = o.visitas || 0;
@@ -156,16 +161,22 @@
     out.forEach(function (o) { TIPO_DE[norm(o.oficina)] = o.tipo; });
 
     /* afiliados por regional y departamento, desde la tabla de portafolio */
-    AFI = { reg: {}, dep: {}, total: 0 };
+    /* el portafolio repite el municipio cuando tiene varias oficinas:
+       los afiliados se cuentan una sola vez por código DANE */
+    AFI = { reg: {}, dep: {}, dane: {}, total: 0 };
     var pf = tablas.portafolio;
     if (pf && pf.length) {
-      var mp = indice(pf, { afi: ["TOTAL POBLACION ACTIVA"], reg: ["REGIONAL_NEPS"], dep: ["DEPARTAMENTO_NEPS", "DEPARTAMENTO POBLACION"] });
+      var mp = indice(pf, { afi: ["TOTAL POBLACION ACTIVA"], reg: ["REGIONAL_NEPS"], dep: ["DEPARTAMENTO_NEPS", "DEPARTAMENTO POBLACION"], dane: ["CODIGO_DANE"] });
       pf.forEach(function (f) {
         var a = numo(f[mp.afi]) || 0; if (!a) return;
+        var cd = mp.dane ? codDane(f[mp.dane]) : "";
+        if (cd) { if (AFI.dane[cd] != null) return; AFI.dane[cd] = a; }
         var r = regional(f[mp.reg]), d = T.depBonito(f[mp.dep]);
         AFI.reg[r] = (AFI.reg[r] || 0) + a; AFI.dep[d] = (AFI.dep[d] || 0) + a; AFI.total += a;
       });
     }
+
+    out.forEach(function (o) { o.afiMuni = o.dane && AFI.dane[o.dane] != null ? AFI.dane[o.dane] : null; });
 
     NOV = [];
     var nf = tablas.novedades;
@@ -207,7 +218,7 @@
       if (d.muni) munis[d.muni + "|" + d.deptoTxt] = 1;
       if (d.disp != null) { dispS += d.disp; dispN++; }
     });
-    return { vis: vis, cap: cap, dia: dia, ases: ases, op: op, ev: ev, sob: sob, muy: muy, sedes: f.length,
+    return { vis: vis, cap: cap, dia: dia, ases: ases, op: op, ev: ev, sob: sob, muy: muy, oficinas: f.length,
       munis: Object.keys(munis).length, nivel: pond(f, "nivel"), espera: pond(f, "espera"),
       disp: dispN ? dispS / dispN : null, uso: cap ? vis / cap : null };
   }
@@ -238,39 +249,106 @@
       return true;
     });
   }
-  /* el mes anterior con los mismos filtros (menos el mes) */
+  /* el mes anterior con los mismos filtros (menos el mes).
+     Con "Todos los meses" no hay contra qué comparar. */
   function anterior(ctx) {
+    if (varios(ctx)) return [];
     var m = mesSel(ctx);
     return ctx.base(["mes"]).filter(function (d) { return d.mesN === m - 1; });
+  }
+
+  /* ---------- varios meses: una fila por oficina ----------
+     Con "Todos los meses" la base trae una fila por oficina y por mes.
+     Para no contar diez veces la misma oficina, cada una se resume así:
+     - visitas y capacidad del mes: se suman;
+     - uso de capacidad: promedio de su % de uso de cada mes (igual que
+       la tabla dinámica "Promedio de %Capacidad_Uso" del archivo);
+     - nivel de capacidad: se recalcula con ese promedio y los mismos
+       umbrales (hasta 100% óptima, 100% a 110% crítica, más de 110% muy crítica);
+     - asesores, visitas por día y disponibilidad: promedio de los meses;
+     - espera y nivel de servicio: ponderados por visitas.
+     Así los totales de visitas suman y lo demás promedia. */
+  function varios(ctx) { return !ctx.filtro.mes; }
+  function nivelPorUso(u) { return u == null ? "" : (u <= 1 ? "opt" : (u <= 1.1 ? "cri" : "muy")); }
+  function porOficina(f) {
+    var m = {}, orden = [];
+    f.forEach(function (d) { var k = d.id || norm(d.oficina + "|" + d.muni); if (!m[k]) { m[k] = []; orden.push(k); } m[k].push(d); });
+    return orden.map(function (k) {
+      var g = m[k];
+      if (g.length === 1) { var u = Object.assign({}, g[0]); u.nMeses = 1; return u; }
+      g.sort(function (a, b) { return a.mesN - b.mesN; });
+      var ult = g[g.length - 1], o = Object.assign({}, ult);
+      function prom(c) { var s = 0, n = 0; g.forEach(function (d) { if (d[c] != null) { s += d[c]; n++; } }); return n ? s / n : null; }
+      function suma(c) { var s = 0, n = 0; g.forEach(function (d) { if (d[c] != null) { s += d[c]; n++; } }); return n ? s : null; }
+      o.visitas = suma("visitas") || 0; o.capMes = suma("capMes");
+      o.uso = prom("uso"); o.disp = prom("disp"); o.promDia = prom("promDia"); o.promAsesor = prom("promAsesor");
+      o.asesPlanta = prom("asesPlanta"); o.asesOAA = prom("asesOAA"); o.dif = prom("dif");
+      o.nivel = pond(g, "nivel"); o.espera = pond(g, "espera");
+      if (o.nivel == null) o.nivel = prom("nivel");
+      if (o.espera == null) o.espera = prom("espera");
+      var evaluada = g.some(function (d) { return d.evaluada; });
+      o.med = evaluada ? (nivelPorUso(o.uso) || ult.med) : (g.some(function (d) { return d.med === "nr"; }) ? "nr" : ult.med);
+      var nv = NIVELES.filter(function (x) { return x.k === o.med; })[0];
+      o.medTxt = nv ? nv.l : "Sin medición";
+      o.evaluada = o.med === "opt" || o.med === "cri" || o.med === "muy";
+      o.sobre = o.med === "cri" || o.med === "muy";
+      o.nMeses = g.length;
+      return o;
+    });
+  }
+  /* las filas que usa cada pestaña: tal cual con un mes, por oficina con varios */
+  function vista(f, ctx) {
+    if (!varios(ctx)) return f;
+    var o = porOficina(ctx.base(["medTxt"]));
+    return ctx.filtro.medTxt ? o.filter(function (d) { return d.medTxt === ctx.filtro.medTxt; }) : o;
+  }
+  function nMeses(ctx) { return varios(ctx) ? (mesesDe(ctx.base(["mes"])).length || 1) : 1; }
+  /* "octubre" o "enero a octubre" */
+  function periodo(ctx) {
+    if (!varios(ctx)) return (T.MESES_L[mesSel(ctx) - 1] || "el mes").toLowerCase();
+    var ms = mesesDe(ctx.base(["mes"]));
+    if (!ms.length) return "todo el período";
+    var a = T.MESES_L[ms[0] - 1].toLowerCase(), b = T.MESES_L[ms[ms.length - 1] - 1].toLowerCase();
+    return ms.length === 1 ? a : a + " a " + b;
   }
 
   /* ===================== 1. ¿CÓMO VAMOS? ===================== */
   var VER1 = "vis";
   function tab1(f, ctx) {
-    var c = calc(f), m = mesSel(ctx), a = calc(anterior(ctx));
-    var acum = ctx.base(["mes"]).filter(function (d) { return d.mesN <= m; }).reduce(function (s, d) { return s + d.visitas; }, 0);
-    var nM = mesesDe(ctx.base(["mes"]).filter(function (d) { return d.mesN <= m; })).length || 1;
-    T.kpis($("k1"), [
-      { n: mil(c.vis), t: "Visitas de " + (T.MESES_L[m - 1] || "el mes").toLowerCase(), d: cvTxt(variacion(c.vis, a.vis)), ico: "gente" },
-      { n: mil(acum), t: "Visitas acumuladas", d: "enero a " + (T.MESES_L[m - 1] || "").toLowerCase() + " · " + mil(acum / nM) + " por mes", c: "c" },
-      { n: mil(c.dia), t: "Visitas por día", d: cvTxt(variacion(c.dia, a.dia)), c: "d" },
-      { n: mil(c.op), t: "Sedes operando", d: mil(c.munis) + " municipios con presencia", ico: "obra" },
-      { n: mil(c.ases), t: "Asesores en planta", d: c.ases ? mil(c.vis / c.ases) + " visitas por asesor" : "", c: "c", ico: "check" }
-    ]);
+    var V = varios(ctx), O = vista(f, ctx), c = calc(O), m = mesSel(ctx), a = calc(anterior(ctx)), nM = nMeses(ctx), per = periodo(ctx);
+    if (V) {
+      T.kpis($("k1"), [
+        { n: mil(c.vis), t: "Visitas de " + per, d: "total de los " + nM + " meses", ico: "gente" },
+        { n: mil(c.vis / nM), t: "Promedio mensual de visitas", d: "visitas de " + per + " entre " + nM + " meses", c: "c" },
+        { n: mil(c.dia), t: "Visitas por día (promedio mensual)", d: "promedio de los meses", c: "d" },
+        { n: mil(c.op), t: "Oficinas operando", d: mil(c.munis) + " municipios con presencia", ico: "obra" },
+        { n: mil(c.ases), t: "Asesores en planta (promedio mensual)", d: c.ases ? mil(c.vis / nM / c.ases) + " visitas por asesor al mes" : "", c: "c", ico: "check" }
+      ]);
+    } else {
+      var acum = ctx.base(["mes"]).filter(function (d) { return d.mesN <= m; }).reduce(function (s, d) { return s + d.visitas; }, 0);
+      var nA = mesesDe(ctx.base(["mes"]).filter(function (d) { return d.mesN <= m; })).length || 1;
+      T.kpis($("k1"), [
+        { n: mil(c.vis), t: "Visitas de " + per, d: cvTxt(variacion(c.vis, a.vis)), ico: "gente" },
+        { n: mil(acum), t: "Visitas acumuladas del año", d: "enero a " + per + " · " + mil(acum / nA) + " por mes", c: "c" },
+        { n: mil(c.dia), t: "Visitas por día", d: cvTxt(variacion(c.dia, a.dia)), c: "d" },
+        { n: mil(c.op), t: "Oficinas operando", d: mil(c.munis) + " municipios con presencia", ico: "obra" },
+        { n: mil(c.ases), t: "Asesores en planta", d: c.ases ? mil(c.vis / c.ases) + " visitas por asesor en el mes" : "", c: "c", ico: "check" }
+      ]);
+    }
     var ns = c.nivel == null ? 0 : c.nivel * 100;
-    T.medidor($("g1a"), ns, c.nivel == null ? "sin dato" : "<b>" + pctTxt(ns) + "</b> · meta " + META_SERVICIO + "% · " + cvTxt(variacion(c.nivel, a.nivel)),
+    T.medidor($("g1a"), ns, c.nivel == null ? "sin dato" : "<b>" + pctTxt(ns) + "</b> · meta " + META_SERVICIO + "%" + (V ? " · " + per : " · " + cvTxt(variacion(c.nivel, a.nivel))),
       T.semaforo(ns, R_SERVICIO).c, META_SERVICIO);
     $("e1").innerHTML = '<div class="espera-g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
-      '<div><div class="espera-n">' + mmss(c.espera) + '</div><div class="espera-d">minutos en sala, en promedio</div>' +
+      '<div><div class="espera-n">' + mmss(c.espera) + '</div><div class="espera-d">minutos en sala, en promedio' + (V ? " (" + per + ")" : "") + '</div>' +
       '<div class="espera-d">' + cvTxt(variacion(c.espera, a.espera), true) + "</div></div></div>";
-    T.medidor($("g1b"), c.disp == null ? 0 : c.disp * 100, c.disp == null ? "sin dato" : "promedio de las sedes en el mes", "#3B4C9E");
+    T.medidor($("g1b"), c.disp == null ? 0 : c.disp * 100, c.disp == null ? "sin dato" : (V ? "promedio de las oficinas, " + per : "promedio de las oficinas en el mes"), "#3B4C9E");
 
     var VISTAS = [
       { k: "vis", l: "Visitas", fn: function (g) { return g.vis; } },
       { k: "niv", l: "Nivel de servicio", fn: function (g) { return g.nivel == null ? null : g.nivel * 100; }, pct: true },
       { k: "esp", l: "Espera (min)", fn: function (g) { return g.espera == null ? null : g.espera / 60; } },
       { k: "uso", l: "Uso de capacidad", fn: function (g) { return g.uso == null ? null : g.uso * 100; }, pct: true },
-      { k: "sob", l: "Sedes con sobrecarga", fn: function (g) { return g.ev ? g.sob / g.ev * 100 : null; }, pct: true }
+      { k: "sob", l: "Oficinas con sobrecarga", fn: function (g) { return g.ev ? g.sob / g.ev * 100 : null; }, pct: true }
     ];
     $("c1").innerHTML = VISTAS.map(function (v) { return '<button class="chip' + (v.k === VER1 ? " on" : "") + '" data-k="' + v.k + '">' + v.l + "</button>"; }).join("");
     Array.prototype.forEach.call($("c1").querySelectorAll(".chip"), function (b) { b.onclick = function () { VER1 = b.getAttribute("data-k"); tab1(ctx.base(), ctx); }; });
@@ -281,7 +359,7 @@
       etiquetas: meses.map(function (x) { return T.MESES[x - 1]; }), etiquetasLargas: meses.map(function (x) { return T.MESES_L[x - 1]; }),
       barras: [{ n: vv.l, v: vals, c: function (v, i) {
         if (vv.k === "niv") return T.semaforo(v, R_SERVICIO).c;
-        return meses[i] === m ? "#3B4C9E" : "#A9B6E0";
+        return V || meses[i] === m ? "#3B4C9E" : "#A9B6E0";
       } }],
       meta: vv.k === "niv" ? { v: META_SERVICIO, t: "Meta " + META_SERVICIO + "%" } : null, pct: !!vv.pct
     });
@@ -289,13 +367,13 @@
 
   /* ===================== 2. PRESIÓN ===================== */
   function tab2(f, ctx) {
-    var c = calc(f), ev = f.filter(function (d) { return d.evaluada; });
+    var V = varios(ctx), O = vista(f, ctx), c = calc(O), ev = O.filter(function (d) { return d.evaluada; }), per = periodo(ctx);
     var a = calc(anterior(ctx));
     T.kpis($("k2"), [
-      { n: mil(c.ev), t: "Sedes evaluadas", d: "resolutivas, medidas contra su capacidad", ico: "obra" },
-      { n: mil(c.sob), t: "Sedes con sobrecarga", d: Math.round(pct(c.sob, c.ev)) + "% de las evaluadas", c: c.sob ? "m" : "ok", ico: "alerta" },
-      { n: mil(c.muy), t: "En capacidad muy crítica", d: Math.round(pct(c.muy, c.ev)) + "% · " + cvTxt(variacion(c.muy, a.muy), true), c: "b" },
-      { n: c.uso == null ? "—" : Math.round(c.uso * 100) + "<small>%</small>", t: "Uso de la capacidad", d: "visitas sobre la capacidad del mes", c: "d" }
+      { n: mil(c.ev), t: "Oficinas evaluadas", d: V ? "resolutivas · nivel según su uso promedio de " + per : "resolutivas, medidas contra su capacidad", ico: "obra" },
+      { n: mil(c.sob), t: "Oficinas con sobrecarga", d: Math.round(pct(c.sob, c.ev)) + "% de las evaluadas", c: c.sob ? "m" : "ok", ico: "alerta" },
+      { n: mil(c.muy), t: "En capacidad muy crítica", d: Math.round(pct(c.muy, c.ev)) + "%" + (V ? " de las evaluadas" : " · " + cvTxt(variacion(c.muy, a.muy), true)), c: "b" },
+      { n: c.uso == null ? "—" : Math.round(c.uso * 100) + "<small>%</small>", t: "Uso de la capacidad", d: V ? "visitas de " + per + " sobre su capacidad" : "visitas sobre la capacidad del mes", c: "d" }
     ]);
     var tot = {}, sob = {};
     ev.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.sobre) sob[d.depMapa] = (sob[d.depMapa] || 0) + 1; });
@@ -303,58 +381,75 @@
     T.mapa($("m2"), v, {
       escala: ["#FDF1EF", "#F8D3CD", "#EFA79C", "#E07A6B", "#C0392B", "#8E2318"],
       fmt: function (x) { return x + "%"; },
-      etiqueta: function (val, d) { return tot[d] ? (sob[d] || 0) + " de " + tot[d] + " sedes con sobrecarga<br>" + val + "%" : "sin sedes evaluadas"; },
+      etiqueta: function (val, d) { return tot[d] ? (sob[d] || 0) + " de " + tot[d] + " oficinas con sobrecarga<br>" + val + "%" : "sin oficinas evaluadas"; },
       alClic: function (dm) { var r = null; ctx.datos().forEach(function (d) { if (d.depMapa === dm) r = d.deptoTxt; }); if (r) ctx.ponerFiltro("deptoTxt", r); }
     });
     var nv3 = NIVELES.slice(0, 3);
-    T.dona($("d2"), nv3.map(function (n) { return { l: n.l.replace("Capacidad ", ""), v: ev.filter(function (d) { return d.med === n.k; }).length, c: n.c }; }), "sedes");
+    T.dona($("d2"), nv3.map(function (n) { return { l: n.l.replace("Capacidad ", ""), v: ev.filter(function (d) { return d.med === n.k; }).length, c: n.c }; }), "oficinas");
     T.apiladas($("a2"), grupos(ev, "regional").sort(function (x, y) { return y.f.length - x.f.length; }).map(function (g) {
       var p = {}; g.f.forEach(function (d) { p[d.med] = (p[d.med] || 0) + 1; }); return { k: g.k, p: p };
     }), nv3.map(function (n) { return { k: n.k, l: n.l.replace("Capacidad ", ""), c: n.c }; }),
       { pie: function (x, t) { return mil(t) + "<small>" + Math.round(pct((x.p.cri || 0) + (x.p.muy || 0), t)) + "% sobrecarga</small>"; } });
-    var top = ev.filter(function (d) { return d.uso != null; }).sort(function (x, y) { return y.uso - x.uso; }).slice(0, 12);
-    $("ab2").innerHTML = top.length ? top.map(function (d) {
-      return '<div class="ab' + (d.med === "muy" ? " rojo" : "") + '"><div class="ab-h"><span class="ab-c">' + esc(d.tipo) + " · " + esc(d.regional) + "</span>" +
-        '<span class="ab-d">' + Math.round(d.uso * 100) + "% de su capacidad</span></div>" +
-        '<div class="ab-m">' + esc(d.oficina) + "</div>" +
-        '<div class="ab-t">' + esc(d.muni + " · " + d.deptoTxt) + "</div>" +
-        '<div class="ab-p">' + mil(d.visitas) + " visitas · capacidad " + mil(d.capMes || 0) + (d.asesPlanta != null ? " · " + mil(d.asesPlanta) + " asesores" : "") + "</div></div>";
-    }).join("") : '<p class="sub">Sin sedes evaluadas en esta selección.</p>';
+
+    /* más y menos exigidas, lado a lado, para balancear cargas */
+    var conUso = ev.filter(function (d) { return d.uso != null && d.uso > 0; });
+    var altas = conUso.slice().sort(function (x, y) { return y.uso - x.uso; }).slice(0, 8);
+    var bajas = conUso.slice().sort(function (x, y) { return x.uso - y.uso; }).filter(function (d) { return altas.indexOf(d) < 0; }).slice(0, 8);
+    $("ab2").innerHTML = altas.length ? altas.map(function (d) { return tarjetaUso(d, true, V); }).join("") : '<p class="sub">Sin oficinas evaluadas en esta selección.</p>';
+    $("ab2b").innerHTML = bajas.length ? bajas.map(function (d) { return tarjetaUso(d, false, V); }).join("") : '<p class="sub">Sin oficinas evaluadas en esta selección.</p>';
+  }
+  /* tarjeta de una oficina con su uso de capacidad y cuánto le sobra o le falta al mes */
+  function tarjetaUso(d, alta, V) {
+    var n = d.nMeses || 1, visM = d.visitas / n, capM = (d.capMes || 0) / n, dif = Math.round(visM - capM);
+    var clase = alta ? (d.med === "muy" ? " rojo" : "") : " verde";
+    var hueco = !capM ? "" : (dif > 0 ? "≈ " + mil(dif) + " visitas al mes por encima de su capacidad"
+      : (dif < 0 ? "≈ " + mil(-dif) + " visitas al mes de capacidad libre" : "justo en su capacidad"));
+    return '<div class="ab' + clase + '"><div class="ab-h"><span class="ab-c">' + esc(d.tipo) + " · " + esc(d.regional) + "</span>" +
+      '<span class="ab-d">' + Math.round(d.uso * 100) + "% de uso</span></div>" +
+      '<div class="ab-m">' + esc(d.oficina) + "</div>" +
+      '<div class="ab-t">' + esc(d.muni + " · " + d.deptoTxt) + "</div>" +
+      '<div class="ab-p">' + (V ? "Al mes, en promedio: " : "En el mes: ") + mil(visM) + " visitas · capacidad " + mil(capM) +
+        (d.asesPlanta != null ? " · " + mil(d.asesPlanta) + (Math.round(d.asesPlanta) === 1 ? " asesor" : " asesores") : "") + "</div>" +
+      (hueco ? '<div class="ab-p ab-hueco">' + hueco + "</div>" : "") + "</div>";
   }
 
   /* ===================== 3. REPARTO ===================== */
   function tab3(f, ctx) {
-    var c = calc(f), tipos = grupos(f, "tipo").sort(porVisitas);
-    var oaa = f.filter(function (d) { return d.tipo === "OAA"; }).reduce(function (s, d) { return s + d.visitas; }, 0);
-    var regs = grupos(f, "regional").sort(porVisitas);
+    var V = varios(ctx), O = vista(f, ctx), c = calc(O), nM = nMeses(ctx), per = periodo(ctx), tipos = grupos(O, "tipo").sort(porVisitas);
+    var oaa = O.filter(function (d) { return d.tipo === "OAA"; }).reduce(function (s, d) { return s + d.visitas; }, 0);
+    var regs = grupos(O, "regional").sort(porVisitas);
     var topR = regs[0];
+    var mas = O.filter(function (d) { return d.dif != null && Math.round(d.dif) > 0; }).length, menos = O.filter(function (d) { return d.dif != null && Math.round(d.dif) < 0; }).length;
     T.kpis($("k3"), [
-      { n: Math.round(pct(oaa, c.vis)) + "<small>%</small>", t: "Visitas en oficinas OAA", d: mil(oaa) + " atenciones", ico: "obra" },
-      { n: mil(f.length), t: "Sedes con registro", d: "en la selección", c: "c" },
-      { n: c.ases ? mil(c.vis / c.ases) : "—", t: "Visitas por asesor", d: "asesores de planta, en el mes", c: "d" },
+      { n: Math.round(pct(oaa, c.vis)) + "<small>%</small>", t: "Visitas en oficinas OAA", d: mil(oaa) + " atenciones" + (V ? " en " + per : ""), ico: "obra" },
+      { n: mil(O.length), t: "Oficinas con registro", d: V ? "distintas, en " + per : "en la selección", c: "c" },
+      { n: c.ases ? mil(c.vis / nM / c.ases) : "—", t: "Visitas por asesor al mes", d: V ? "promedio de " + per : "asesores de planta, en el mes", c: "d" },
       { n: topR ? esc(topR.k) : "—", t: "Regional con más visitas", d: topR ? Math.round(pct(calc(topR.f).vis, c.vis)) + "% del total" : "", c: "b" },
-      { n: mil(f.filter(function (d) { return d.dif != null && d.dif > 0; }).length), t: "Conectan más de lo contratado", d: mil(f.filter(function (d) { return d.dif != null && d.dif < 0; }).length) + " sedes conectan menos", c: "d" }
+      { n: mil(mas), t: "Conectan más de lo contratado", d: mil(menos) + " oficinas conectan menos" + (V ? " (promedio mensual)" : ""), c: "d" }
     ]);
     T.dona($("d3"), tipos.map(function (g) { return { l: TIPOS[g.k] || g.k, v: calc(g.f).vis, c: COLOR_TIPO[g.k] || "#7E8CA0" }; }), "visitas");
     T.barras($("b3"), regs.map(function (g) { return { k: g.k, v: calc(g.f).vis }; }), "#2E8B8B");
     T.puntos($("l3"), tipos.filter(function (g) { return calc(g.f).ases; }).map(function (g) {
-      var k = calc(g.f); return { k: TIPOS[g.k] || g.k, v: k.vis / k.ases, c: COLOR_TIPO[g.k], tip: mil(k.vis) + " visitas · " + mil(k.ases) + " asesores" };
+      var k = calc(g.f); return { k: TIPOS_CORTO[g.k] || g.k, v: k.vis / nM / k.ases, c: COLOR_TIPO[g.k], tip: mil(k.vis / nM) + " visitas al mes · " + mil(k.ases) + " asesores" };
     }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B");
     var tk = tipos.map(function (g) { return g.k; });
-    /* visitas por población (índice del informe) */
+    /* visitas por población (índice del informe): visitas de un mes por cada 100 afiliados */
     if (AFI.total) {
       T.puntos($("l3b"), regs.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) {
-        var v = calc(g.f).vis / AFI.reg[g.k] * 100;
-        return { k: g.k, v: v, tip: mil(calc(g.f).vis) + " visitas · " + mil(AFI.reg[g.k]) + " afiliados" };
+        var vm = calc(g.f).vis / nM, v = vm / AFI.reg[g.k] * 100;
+        return { k: g.k, v: v, tip: mil(vm) + " visitas al mes · " + mil(AFI.reg[g.k]) + " afiliados" };
       }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B", function (v) { return v.toFixed(1).replace(".", ",") + "%"; });
     } else $("l3b").innerHTML = '<p class="sub">Para verlo, cargue el archivo completo: los afiliados salen de la tabla de portafolio.</p>';
     /* conectados frente a contratados */
-    var dif = f.filter(function (d) { return d.dif != null && d.dif !== 0; }).sort(function (x, y) { return Math.abs(y.dif) - Math.abs(x.dif); });
-    $("t3b").innerHTML = "<tr><th>Sede</th><th>Tipo</th><th class=\"num\">Contratados</th><th class=\"num\">Conectados</th><th class=\"num\">Diferencia</th></tr>" +
+    var dif = O.filter(function (d) { return d.dif != null && Math.round(d.dif) !== 0; }).sort(function (x, y) { return Math.abs(y.dif) - Math.abs(x.dif); });
+    var pm = "";
+    $("t3b-n").textContent = V ? "Asesores en promedio mensual, " + periodo(ctx) + "." : "Asesores del mes.";
+    $("t3b").innerHTML = "<tr><th>Oficina</th><th>Tipo</th><th class=\"num\">Contratados" + pm + "</th><th class=\"num\">Conectados" + pm + "</th><th class=\"num\">Diferencia</th></tr>" +
       (dif.slice(0, 12).map(function (d) {
+        var df = Math.round(d.dif);
         return "<tr><td>" + esc(d.oficina) + "</td><td>" + esc(d.tipo) + '</td><td class="num">' + mil(d.asesPlanta) + '</td><td class="num">' + mil(d.asesOAA) +
-          '</td><td class="num"><span class="pill ' + (d.dif > 0 ? "al" : "ma") + '">' + (d.dif > 0 ? "+" : "") + mil(d.dif) + "</span></td></tr>";
-      }).join("") || '<tr><td colspan="5">Todas las sedes conectan los asesores que tienen contratados.</td></tr>');
+          '</td><td class="num"><span class="pill ' + (df > 0 ? "al" : "ma") + '">' + (df > 0 ? "+" : "") + mil(df) + "</span></td></tr>";
+      }).join("") || '<tr><td colspan="5">Todas las oficinas conectan los asesores que tienen contratados.</td></tr>');
     T.apiladas($("a3"), regs.map(function (g) {
       var p = {}; g.f.forEach(function (d) { p[d.tipo] = (p[d.tipo] || 0) + d.visitas; }); return { k: g.k, p: p };
     }), tk.map(function (k) { return { k: k, l: k, c: COLOR_TIPO[k] || "#7E8CA0" }; }), { pie: function (x, t) { return mil(t); } });
@@ -364,16 +459,18 @@
   var RANGOS = [{ k: "Menos de 15 min", a: 0, b: 900 }, { k: "15 a 30 min", a: 900, b: 1800 }, { k: "30 a 60 min", a: 1800, b: 3600 },
                 { k: "60 a 90 min", a: 3600, b: 5400 }, { k: "Más de 90 min", a: 5400, b: 1e9 }];
   function tab4(f, ctx) {
+    var V = varios(ctx), per = periodo(ctx);
+    f = vista(f, ctx);
     var c = calc(f), a = calc(anterior(ctx));
     var conE = f.filter(function (d) { return d.espera != null; });
     var largas = conE.filter(function (d) { return d.espera >= 3600; }).length;
     var cumplen = f.filter(function (d) { return d.nivel != null; });
     var ok = cumplen.filter(function (d) { return d.nivel * 100 >= META_SERVICIO; }).length;
     T.kpis($("k4"), [
-      { n: mmss(c.espera), t: "Espera promedio", d: cvTxt(variacion(c.espera, a.espera), true), ico: "reloj" },
-      { n: c.nivel == null ? "—" : pctTxt(c.nivel * 100), t: "Nivel de servicio", d: "meta " + META_SERVICIO + "% · " + cvTxt(variacion(c.nivel, a.nivel)), c: c.nivel != null && c.nivel * 100 >= META_SERVICIO ? "ok" : "m" },
-      { n: mil(ok), t: "Sedes que cumplen la meta", d: Math.round(pct(ok, cumplen.length)) + "% de las sedes medidas", c: "c" },
-      { n: mil(largas), t: "Sedes con espera de una hora o más", d: Math.round(pct(largas, conE.length)) + "% de las sedes medidas", c: largas ? "b" : "ok" }
+      { n: mmss(c.espera), t: "Espera promedio", d: V ? "ponderada por visitas, " + per : cvTxt(variacion(c.espera, a.espera), true), ico: "reloj" },
+      { n: c.nivel == null ? "—" : pctTxt(c.nivel * 100), t: "Nivel de servicio", d: "meta " + META_SERVICIO + "%" + (V ? " · promedio de " + per : " · " + cvTxt(variacion(c.nivel, a.nivel))), c: c.nivel != null && c.nivel * 100 >= META_SERVICIO ? "ok" : "m" },
+      { n: mil(ok), t: "Oficinas que cumplen la meta", d: Math.round(pct(ok, cumplen.length)) + "% de las oficinas medidas", c: "c" },
+      { n: mil(largas), t: V ? "Oficinas con espera promedio de una hora o más" : "Oficinas con espera de una hora o más", d: Math.round(pct(largas, conE.length)) + "% de las oficinas medidas", c: largas ? "b" : "ok" }
     ]);
     var regs = grupos(f, "regional").sort(porVisitas);
     T.puntos($("l4"), regs.map(function (g) { var n = pond(g.f, "nivel"); return { k: g.k, v: n == null ? 0 : n * 100, c: T.semaforo(n * 100, R_SERVICIO).c }; })
@@ -405,10 +502,10 @@
     }
     var n = novFiltradas(ctx), c = calcNov(n), m = mesSel(ctx);
     var prev = novFiltradas(ctx, true).filter(function (d) { return d.mesN === m - 1; });
-    var red = calc(f).sedes;
+    var red = calc(vista(f, ctx)).oficinas;
     T.kpis($("k5"), [
-      { n: mil(c.tot), t: "Novedades registradas", d: ctx.filtro.mes ? cvTxt(variacion(c.tot, prev.length), true) : "en la selección", ico: "alerta" },
-      { n: mil(c.ofi), t: "Sedes con novedades", d: red ? Math.round(pct(c.ofi, red)) + "% de las sedes con registro" : "", c: "b", ico: "obra" },
+      { n: mil(c.tot), t: "Novedades registradas", d: ctx.filtro.mes ? cvTxt(variacion(c.tot, prev.length), true) : "total de " + periodo(ctx), ico: "alerta" },
+      { n: mil(c.ofi), t: "Oficinas con novedades", d: red ? Math.round(pct(c.ofi, red)) + "% de las oficinas con registro" : "", c: "b", ico: "obra" },
       { n: Math.round(pct(c.cer, c.tot)) + "<small>%</small>", t: "Ya cerradas", d: mil(c.cer) + " de " + mil(c.tot), c: "ok", ico: "check" },
       { n: c.dias == null ? "—" : c.dias.toFixed(1).replace(".", ","), t: "Días de afectación", d: "duración promedio", c: "d", ico: "reloj" },
       { n: mil(c.pen), t: "Pendientes", d: c.pen ? "sin cerrar todavía" : "todas cerradas", c: c.pen ? "m" : "ok" }
@@ -436,19 +533,30 @@
 
   /* ===================== 6. DETALLE ===================== */
   var pintarTabla = null;
-  function tab6(f) {
+  function tab6(f, ctx) {
+    var V = varios(ctx);
+    f = vista(f, ctx);
+    /* días con novedad de cada oficina en la selección */
+    var dn = {};
+    novFiltradas(ctx).forEach(function (n) { if (n.dias != null) { var k = norm(n.oficina); dn[k] = (dn[k] || 0) + n.dias; } });
+    f.forEach(function (d) { d.diasNov = NOV.length ? (dn[norm(d.oficina)] || 0) : null; });
+    $("p6").textContent = V
+      ? "Con todos los meses, cada oficina aparece una sola vez: visitas y capacidad suman los " + nMeses(ctx) + " meses, el uso de capacidad es el promedio de su uso mensual y asesores y disponibilidad son promedios mensuales. Pulse un título de columna para ordenar."
+      : "Todas las oficinas del mes elegido con sus visitas, capacidad, espera y servicio. Pulse un título de columna para ordenar.";
     if (!pintarTabla) pintarTabla = T.tabla({
       th: "th6", tb: "tb6", pie: "pie6", buscador: "buscar6", orden: "visitas",
       cols: [
-        { k: "oficina", t: "Sede" }, { k: "muni", t: "Municipio" }, { k: "deptoTxt", t: "Departamento" }, { k: "regional", t: "Regional" },
-        { k: "tipo", t: "Tipo" }, { k: "visitas", t: "Visitas", n: true }, { k: "capMes", t: "Capacidad", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
-        { k: "uso", t: "Uso", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } },
+        { k: "oficina", t: "Oficina" }, { k: "muni", t: "Municipio" }, { k: "deptoTxt", t: "Departamento" }, { k: "regional", t: "Regional" },
+        { k: "tipo", t: "Tipo de oficina" }, { k: "visitas", t: "Visitas", n: true }, { k: "capMes", t: "Capacidad", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
+        { k: "uso", t: "Uso de capacidad", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } },
         { k: "medTxt", t: "Nivel de capacidad", f: function (v, d) { return '<span class="pill ' + ({ opt: "ok", cri: "al", muy: "ma" }[d.med] || "gr") + '">' + esc(v) + "</span>"; } },
         { k: "espera", t: "Espera", n: true, f: function (v) { return mmss(v); } },
         { k: "nivel", t: "Nivel de servicio", n: true, f: function (v) { return v == null ? "—" : '<span class="pill ' + (v * 100 >= META_SERVICIO ? "ok" : "ma") + '">' + Math.round(v * 100) + "%</span>"; } },
         { k: "asesPlanta", t: "Contratados", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
         { k: "asesOAA", t: "Conectados", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
-        { k: "disp", t: "Disponibilidad", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } }
+        { k: "disp", t: "Disponibilidad", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } },
+        { k: "diasNov", t: "Días con novedad", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
+        { k: "afiMuni", t: "Afiliados del municipio", n: true, f: function (v) { return v == null ? "—" : mil(v); } }
       ],
       buscar: function (d) { return norm([d.oficina, d.muni, d.deptoTxt, d.regional, d.tipo].join(" ")); }
     });
@@ -467,18 +575,21 @@
       { campo: "mes", todos: "Todos los meses", orden: function (a, b) { return a - b; }, bonito: function (v) { return T.MESES_L[+v - 1] || v; } },
       { campo: "regional", todos: "Todas las regionales" },
       { campo: "deptoTxt", todos: "Todos los departamentos" },
-      { campo: "tipo", todos: "Todos los tipos", bonito: function (v) { return TIPOS[v] || v; } },
+      { campo: "tipo", todos: "Todos los tipos de oficina", bonito: function (v) { return TIPOS[v] || v; } },
       { campo: "medTxt", todos: "Todos los niveles" }
     ],
     defecto: function (datos) { var m = 0; datos.forEach(function (d) { if (d.mesN > m) m = d.mesN; }); return { mes: m ? String(m) : "" }; },
     pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6 },
     alcance: function (f, total, hay, F) {
-      return "Viendo " + mil(f.length) + " registros de sedes" + (F.mes ? " · " + T.MESES_L[+F.mes - 1].toLowerCase() : " · todos los meses");
+      if (F.mes) return "Viendo " + mil(f.length) + " oficinas · " + T.MESES_L[+F.mes - 1].toLowerCase();
+      var ms = mesesDe(f);
+      return "Viendo " + mil(porOficina(f).length) + " oficinas · todos los meses" + (ms.length ? " (" + T.MESES_L[ms[0] - 1].toLowerCase() + " a " + T.MESES_L[ms[ms.length - 1] - 1].toLowerCase() + ")" : "") +
+        " · los totales suman los meses y los porcentajes y promedios se promedian";
     },
     exportar: {
       archivo: "capacidad-operativa-dep.csv",
-      cols: [{ k: "mes", t: "Mes" }, { k: "oficina", t: "Sede" }, { k: "muni", t: "Municipio" }, { k: "deptoTxt", t: "Departamento" },
-             { k: "regional", t: "Regional" }, { k: "tipo", t: "Tipo" }, { k: "visitas", t: "Visitas" }, { k: "capMes", t: "Capacidad" },
+      cols: [{ k: "mes", t: "Mes" }, { k: "oficina", t: "Oficina" }, { k: "muni", t: "Municipio" }, { k: "deptoTxt", t: "Departamento" },
+             { k: "regional", t: "Regional" }, { k: "tipo", t: "Tipo de oficina" }, { k: "visitas", t: "Visitas" }, { k: "capMes", t: "Capacidad" },
              { k: "uso", t: "Uso de capacidad" }, { k: "medTxt", t: "Nivel de capacidad" }, { k: "nivel", t: "Nivel de servicio" },
              { k: "asesPlanta", t: "Asesores de planta" }, { k: "disp", t: "Disponibilidad operativa" }]
     }
@@ -487,5 +598,6 @@
   /* para las presentaciones (tablero-capacidad-ppt.js) */
   window.CAP_DEP = { calc: calc, calcNov: calcNov, novFiltradas: novFiltradas, mesSel: mesSel, grupos: grupos, pond: pond,
     mmss: mmss, NIVELES: NIVELES, TIPOS: TIPOS, COLOR_TIPO: COLOR_TIPO, META_SERVICIO: META_SERVICIO, NOV: function () { return NOV; },
-    anterior: anterior, mesesDe: mesesDe, variacion: variacion, ctx: CTX, AFI: function () { return AFI; } };
+    anterior: anterior, mesesDe: mesesDe, variacion: variacion, ctx: CTX, AFI: function () { return AFI; },
+    vista: vista, varios: varios, periodo: periodo, nMeses: nMeses };
 })();
