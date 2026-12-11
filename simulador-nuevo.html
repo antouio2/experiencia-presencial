@@ -173,16 +173,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .vars-acc{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;padding:6px 0 8px}
 .btn.chico{padding:6px 11px;font-size:12px;border-radius:8px}
 
-.vista{display:grid;grid-template-columns:236px minmax(0,1fr);border-bottom:1px solid var(--line)}
-.vista.der{grid-template-columns:minmax(0,1fr) 236px}
+.vista{display:grid;grid-template-columns:252px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.vista.der{grid-template-columns:minmax(0,1fr) 252px}
 .vista.der .kpis{order:2;border-right:0;border-left:1px solid var(--line)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;border-right:1px solid var(--line);background:#fff}
-.kpi{padding:10px 12px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);cursor:help;position:relative;min-width:0}
+.kpi{padding:6px 10px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);cursor:help;position:relative;min-width:0}
 .kpi:nth-child(2n){border-right:0}
 .kpi:nth-last-child(-n+2){border-bottom:0}
 .kpi .v{font-size:19px;font-weight:800;color:var(--ink);line-height:1.15;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .v small{font-size:12px;font-weight:700;color:var(--soft);letter-spacing:0}
-.kpi .l{font-size:11.5px;font-weight:650;color:var(--soft);margin-top:1px;line-height:1.25}
+.kpi .l{font-size:11px;font-weight:650;color:var(--soft);margin-top:1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .d{font-size:10.5px;color:var(--soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi.bad .v{color:var(--bad)} .kpi.warn .v{color:#C27C14} .kpi.good .v{color:var(--ok)}
 .kpi.bad:before,.kpi.warn:before,.kpi.good:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px}
@@ -195,8 +195,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .lect li i{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;flex-shrink:0;margin-top:1px;font-style:normal;font-size:11px;font-weight:900;color:#fff}
 .lect li.ok i{background:var(--ok)} .lect li.warn i{background:var(--warn)} .lect li.bad i{background:var(--bad)} .lect li.info i{background:var(--p)}
 
-.escenario-stage{position:relative;padding:10px;display:flex;align-items:center;background:linear-gradient(180deg,#FBFDFF,#F3F8FC)}
-.escenario-stage svg{width:100%;height:auto;display:block}
+.escenario-stage{position:relative;padding:8px;display:flex;align-items:stretch;background:linear-gradient(180deg,#FBFDFF,#F3F8FC)}
+.escenario-stage svg{width:100%;height:100%;display:block}
 .stage-t{position:absolute;left:22px;top:16px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);font-weight:750}
 .reloj{position:absolute;right:16px;top:8px;background:rgba(14,63,96,.92);color:#fff;border-radius:12px;padding:6px 12px;text-align:right;box-shadow:0 8px 20px rgba(14,63,96,.25);pointer-events:none}
 .reloj b{display:block;color:#fff;font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -1871,7 +1871,7 @@ window.EscenaSim = (function () {
      ============================================================ */
   var KPI_OF = ["kT", "kEsp", "kProm", "kMax", "kAt", "kCap", "kAhora", "k15"];
   var KPI_AIT = ["kT", "kEsp", "kProm", "kMax", "kAt", "kCap", "kAhora", "kCob"];
-  var NOM_KPI = { kT: "Tiempo simulado", kEsp: "Esperando", kProm: "Espera promedio", kMax: "Espera máxima", kAt: "Atendidos", kCap: "Capacidad jornada", kAhora: "Si llegas ahora", k15: "Atendidos ≤15 min", kCob: "Cobertura" };
+  var NOM_KPI = { kT: "Hora simulada", kEsp: "Esperando", kProm: "Espera promedio", kMax: "Espera máxima", kAt: "Atendidos", kCap: "Capacidad", kAhora: "Si llegas ahora", k15: "En ≤15 min", kCob: "Cobertura" };
 
   function montarEsc(clave) {
     var root = $(clave === "hoy" ? "escHoy" : "escIdeal"), ruta = MODO === "ait";
@@ -2050,7 +2050,7 @@ window.EscenaSim = (function () {
     set("kProm", tiempo(K.esperaProm), "promesa: 15 min", clsEspera(K.esperaProm));
     set("kMax", tiempo(K.esperaMax), "", clsEspera(K.esperaMax));
     set("kAt", mil(K.atendidos), K.enAtencion ? mil(K.enAtencion) + " en atención" : "de " + mil(K.llegaron));
-    set("kCap", mil(x.cap), "atenciones en " + dec(P.jornada, 1) + " h", x.cap >= x.diaTot ? "good" : "bad");
+    set("kCap", mil(x.cap), "en " + dec(P.jornada, 1) + " h de jornada", x.cap >= x.diaTot ? "good" : "bad");
     set("kAhora", isFinite(x.ahora) ? tiempo(x.ahora) : "—", isFinite(x.ahora) ? (K.cerrado ? "ya cerró" : mil(K.esperando) + " delante") : "sin asesores", clsEspera(x.ahora));
     set("k15", pct(K.en15), "meta 70 %", K.en15 === null ? "" : K.en15 >= META_15 ? "good" : K.en15 >= 0.5 ? "warn" : "bad");
     /* nivel */
