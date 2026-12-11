@@ -578,7 +578,7 @@
       { campo: "tipo", todos: "Todos los tipos de oficina", bonito: function (v) { return TIPOS[v] || v; } },
       { campo: "medTxt", todos: "Todos los niveles" }
     ],
-    defecto: function (datos) { var m = 0; datos.forEach(function (d) { if (d.mesN > m) m = d.mesN; }); return { mes: m ? String(m) : "" }; },
+    defecto: function () { return { mes: "" }; },
     pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6 },
     alcance: function (f, total, hay, F) {
       if (F.mes) return "Viendo " + mil(f.length) + " oficinas · " + T.MESES_L[+F.mes - 1].toLowerCase();
