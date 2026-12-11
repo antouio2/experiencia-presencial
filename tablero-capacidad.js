@@ -24,9 +24,9 @@
    Asesores conectados = "Asesores_en_OAA" (los que se conectan al
                          sistema de gestión de filas) frente a los
                          contratados ("Asesores_Planta").
-   Visitas por población = visitas / afiliados de la regional (o
-                         departamento), tomados de la tabla de
-                         portafolio. Es el índice del informe mensual.
+   Tasa de visitas     = visitas de OAA y PAF en el mes / afiliados de
+                         la regional x 10.000 (fórmula del archivo
+                         de Indicadores). Afiliados: tabla de portafolio.
 
    PARA MANTENER: el bloque CONFIG es lo único que suele
    cambiar. Si en el Excel renombran una columna, se agrega el
@@ -433,12 +433,12 @@
       var k = calc(g.f); return { k: TIPOS_CORTO[g.k] || g.k, v: k.vis / nM / k.ases, c: COLOR_TIPO[g.k], tip: mil(k.vis / nM) + " visitas al mes · " + mil(k.ases) + " asesores" };
     }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B");
     var tk = tipos.map(function (g) { return g.k; });
-    /* visitas por población (índice del informe): visitas de un mes por cada 100 afiliados */
+    /* tasa de visitas (Indicadores): visitas mensuales de OAA y PAF por cada 10.000 afiliados de la regional */
     if (AFI.total) {
       T.puntos($("l3b"), regs.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) {
-        var vm = calc(g.f).vis / nM, v = vm / AFI.reg[g.k] * 100;
-        return { k: g.k, v: v, tip: mil(vm) + " visitas al mes · " + mil(AFI.reg[g.k]) + " afiliados" };
-      }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B", function (v) { return v.toFixed(1).replace(".", ",") + "%"; });
+        var vm = calc(g.f.filter(function (d) { return d.tipo === "OAA" || d.tipo === "PAF"; })).vis / nM, v = vm / AFI.reg[g.k] * 10000;
+        return { k: g.k, v: v, tip: mil(vm) + " visitas al mes en OAA y PAF · " + mil(AFI.reg[g.k]) + " afiliados" };
+      }).sort(function (x, y) { return y.v - x.v; }), "#2E8B8B", function (v) { return mil(Math.round(v)); });
     } else $("l3b").innerHTML = '<p class="sub">Para verlo, cargue el archivo completo: los afiliados salen de la tabla de portafolio.</p>';
     /* conectados frente a contratados */
     var dif = O.filter(function (d) { return d.dif != null && Math.round(d.dif) !== 0; }).sort(function (x, y) { return Math.abs(y.dif) - Math.abs(x.dif); });

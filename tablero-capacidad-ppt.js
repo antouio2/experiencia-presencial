@@ -126,9 +126,9 @@
         return { titulo: "Territorialización del modelo OAA + PAF", sub: "¿Dónde está ocurriendo la operación?",
           izq: { tipo: "barra", titulo: "Visitas OAA + PAF por regional", cats: rr2.map(function (g) { return g.k; }),
             series: [{ n: "Visitas", v: rr2.map(function (g) { return K.calc(g.f).vis; }) }], colores: ["B04A6E"] },
-          der: { tipo: "tabla", titulo: "Nivel de capacidad", cols: ["Regional", "Oficinas con sobrecarga", "Oficinas evaluadas", "Visitas por población"], anchos: [0.34, 0.24, 0.2, 0.22],
+          der: { tipo: "tabla", titulo: "Nivel de capacidad", cols: ["Regional", "Oficinas con sobrecarga", "Oficinas evaluadas", "Tasa de visitas (x 10.000 afiliados)"], anchos: [0.34, 0.24, 0.2, 0.22],
             filas: rr2.map(function (g) { var k = K.calc(g.f);
-              return [g.k, { t: k.ev ? pctS(k.sob, k.ev) : "—", color: "C0392B", bold: true }, mil(k.ev), AFI.reg[g.k] ? (k.vis / nM2 / AFI.reg[g.k] * 100).toFixed(0) + "%" : "—"]; }) },
+              return [g.k, { t: k.ev ? pctS(k.sob, k.ev) : "—", color: "C0392B", bold: true }, mil(k.ev), AFI.reg[g.k] ? mil(Math.round(K.calc(g.f.filter(function (d) { return d.tipo === "OAA" || d.tipo === "PAF"; })).vis / nM2 / AFI.reg[g.k] * 10000)) : "—"]; }) },
           banner: "Totales nacionales: " + mil(ct.vis) + " visitas · sobrecarga en la capacidad " + pctS(ct.sob, ct.ev) + " (" + mil(ct.sob) + " oficinas)", etiquetaBanner: "OAA + PAF" };
       })()
     ];
@@ -164,11 +164,11 @@
         der: { tipo: "tabla", titulo: "Oficinas que conectan distinto a lo contratado", cols: ["Oficina", "Contratados", "Conectados", "Diferencia"], anchos: [0.43, 0.19, 0.19, 0.19],
           filas: f.filter(function (d) { return d.dif != null && Math.round(d.dif) !== 0; }).sort(function (a, b) { return Math.abs(b.dif) - Math.abs(a.dif); }).slice(0, 10)
             .map(function (d) { var df = Math.round(d.dif); return [d.oficina, mil(d.asesPlanta), mil(d.asesOAA), { t: (df > 0 ? "+" : "") + mil(df), bold: true, color: df > 0 ? "B5791A" : "C0392B" }]; }) } },
-      { titulo: "Visitas por población", sub: "Visitas de un mes por cada 100 afiliados de la regional",
+      { titulo: "Tasa de visitas", sub: "Visitas mensuales en OAA y PAF por cada 10.000 afiliados de la regional",
         izq: AFI.total ? { tipo: "barra", cats: rr.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) { return g.k; }),
-          series: [{ n: "Visitas por cada 100 afiliados", v: rr.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) { return Math.round(K.calc(g.f).vis / nM / AFI.reg[g.k] * 1000) / 10; }) }], dec: 1, colores: ["2E8B8B"] }
+          series: [{ n: "Visitas por cada 10.000 afiliados", v: rr.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) { return Math.round(K.calc(g.f.filter(function (d) { return d.tipo === "OAA" || d.tipo === "PAF"; })).vis / nM / AFI.reg[g.k] * 10000); }) }], dec: 0, colores: ["2E8B8B"] }
           : { tipo: "lectura", puntos: ["Para calcularlo cargue el archivo completo: los afiliados salen de la tabla de portafolio."] },
-        lectura: AFI.total ? ["Afiliados en la selección de regionales: " + mil(rr.reduce(function (s, g) { return s + (AFI.reg[g.k] || 0); }, 0)) + ".", "Es el índice de visitas por población del informe mensual."] : [] }
+        lectura: AFI.total ? ["Afiliados en la selección de regionales: " + mil(rr.reduce(function (s, g) { return s + (AFI.reg[g.k] || 0); }, 0)) + ".", "Tasa de visitas del archivo de Indicadores: visitas mensuales de OAA y PAF por cada 10.000 afiliados."] : [] }
     ];
   };
 
