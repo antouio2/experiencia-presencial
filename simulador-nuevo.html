@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de capacidad · Experiencia Presencial · Nueva EPS</title>
+<style>
+:root{
+  --ink:#10314C; --body:#44607B; --soft:#7892AA; --line:#DCE6F0; --line2:#EDF3F8; --bg2:#F5F8FC;
+  --p:#1D6FA6; --s:#6FB4DD; --deep:#0E3F60; --a:#E8792B; --ok:#2E9E62; --warn:#E9A23B; --bad:#D64545;
+  --hoy:#E8792B; --ideal:#2E9E62;
+  --r:14px; --sh:0 1px 2px rgba(16,49,76,.06),0 12px 32px rgba(16,49,76,.08);
+  --max:1360px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--body);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.oculto{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+b,strong{color:var(--ink)}
+
+/* ---------- encabezado ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);font-size:15px;text-decoration:none}
+.vb{width:28px;height:28px;border-radius:8px;background:var(--p);display:grid;place-items:center}
+.vb svg{width:13px;height:15px}
+.top .sp{flex:1}
+.fuente{font-size:12.5px;color:var(--soft);max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;font-size:13.5px;
+  padding:9px 15px;border-radius:10px;cursor:pointer;transition:.18s;white-space:nowrap}
+.btn:hover{border-color:var(--p);color:var(--p)}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.pri:hover{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- portada ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(1200px 500px at 85% -10%,rgba(111,180,221,.35),transparent 60%),
+             radial-gradient(900px 420px at 0% 120%,rgba(232,121,43,.22),transparent 60%),
+             linear-gradient(135deg,#0B3150 0%,#0E3F60 45%,#16598A 100%)}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.2px);background-size:22px 22px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.15))}
+.hero .wrap{position:relative;padding-top:46px;padding-bottom:34px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;font-weight:700;color:#9FD0F0}
+.eyebrow:before{content:"";width:26px;height:2px;background:var(--a);border-radius:2px}
+.hero h1{font-size:clamp(28px,3.6vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.6px;margin:14px 0 12px;max-width:900px;color:#fff}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#FFB27A,#FFD7A8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:16.5px;color:#C9DDEE;max-width:780px}
+.modos{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.modo{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
+  color:#DCEBF7;cursor:pointer;transition:.18s;text-align:left}
+.modo:hover{background:rgba(255,255,255,.12)}
+.modo i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-style:normal}
+.modo i svg{width:17px;height:17px}
+.modo b{display:block;color:#fff;font-size:14px;line-height:1.2}
+.modo span{font-size:11.5px;color:#9FC2DC}
+.modo.on{background:#fff;border-color:#fff}
+.modo.on b{color:var(--deep)} .modo.on span{color:var(--soft)} .modo.on i{background:var(--p);color:#fff}
+
+.carga{margin-top:26px;display:flex;gap:22px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:22px 24px;max-width:900px}
+.carga .ico{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#FFB27A,#E8792B);display:grid;place-items:center;flex-shrink:0;box-shadow:0 10px 30px rgba(232,121,43,.35)}
+.carga .ico svg{width:28px;height:28px;color:#fff}
+.carga h2{font-size:19px;color:#fff;margin-bottom:4px}
+.carga p{font-size:13.5px;color:#C9DDEE}
+.carga .acc{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.carga .btn.pri{background:#fff;color:var(--deep);border-color:#fff;padding:12px 20px;font-size:14.5px}
+.carga .btn.pri:hover{background:#FFE7D3}
+.carga .err{color:#FFC1B6;font-size:13px;font-weight:600;margin-top:6px}
+.carga .prog{font-size:12.5px;color:#FFD7A8}
+
+.selector{margin-top:26px;display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px;align-items:end;max-width:1100px}
+.selector label{display:block;font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:#9FD0F0;margin-bottom:7px}
+.selector select{width:100%;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D6FA6' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/16px;
+  border:0;border-radius:12px;padding:13px 42px 13px 16px;font-size:15px;font-weight:650;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer}
+.hojas{font-size:12px;color:#9FC2DC;padding-bottom:12px}
+.hojas span{display:inline-flex;align-items:center;gap:5px;margin-right:12px}
+.hojas span:before{content:"";width:7px;height:7px;border-radius:50%;background:#59D38C}
+.hojas span.no:before{background:#E9A23B}
+
+/* ---------- contexto ---------- */
+.contexto{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.15fr 1fr;gap:14px;margin-top:-22px;position:relative;z-index:2}
+.cx{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.cx h3{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft);font-weight:750;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.cx h3 i{width:22px;height:22px;border-radius:7px;background:var(--line2);display:grid;place-items:center;color:var(--p)}
+.cx h3 i svg{width:13px;height:13px}
+.cx .big{font-size:26px;font-weight:800;color:var(--ink);line-height:1.1;letter-spacing:-.4px}
+.cx .big small{font-size:13px;font-weight:650;color:var(--soft);letter-spacing:0}
+.cx .lbl{font-size:12px;color:var(--soft);margin-bottom:8px}
+.cx dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:12.5px}
+.cx dt{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cx dd{color:var(--ink);font-weight:650;text-align:right}
+.cx .tag{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--p);border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:2px}
+.cx .nom{font-size:17px;font-weight:800;color:var(--ink);line-height:1.2;margin-bottom:6px}
+.cx .lugar{font-size:12.5px;color:var(--soft);margin-bottom:8px}
+.cx .hor{font-size:11.5px;color:var(--soft);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.med{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px}
+.med.ok{background:#E3F5EA;color:#1E7A48} .med.cr{background:#FDF0DC;color:#9A6212} .med.mc{background:#FCE4E2;color:#B03A35} .med.na{background:var(--line2);color:var(--soft)}
+
+/* ---------- barra de mando ---------- */
+.mando{position:sticky;top:60px;z-index:30;margin-top:22px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);
+  display:flex;align-items:center;gap:12px;padding:10px 12px;flex-wrap:wrap}
+.play{min-width:150px;padding:11px 18px;font-size:14.5px;background:linear-gradient(135deg,#1D6FA6,#0E3F60);border:0;color:#fff;box-shadow:0 8px 20px rgba(29,111,166,.3)}
+.play:hover{color:#fff;filter:brightness(1.08)}
+.pulso{animation:pulso 1.6s ease-in-out infinite}
+@keyframes pulso{0%,100%{box-shadow:0 8px 20px rgba(29,111,166,.3),0 0 0 0 rgba(29,111,166,.45)}50%{box-shadow:0 8px 20px rgba(29,111,166,.3),0 0 0 10px rgba(29,111,166,0)}}
+.play.on{background:linear-gradient(135deg,#F09A55,#E8792B);box-shadow:0 8px 20px rgba(232,121,43,.3)}
+.vel{display:flex;align-items:center;gap:10px;padding:0 10px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.vel label{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
+.vel input{width:130px}
+.vel output{font-size:13px;font-weight:800;color:var(--ink);min-width:132px;white-space:nowrap;flex-shrink:0}
+.vel{flex-shrink:0}
+.pico{display:flex;align-items:center;gap:8px}
+.pico input[type=number]{width:78px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-weight:700;color:var(--ink)}
+.pico select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-weight:650;color:var(--ink);background:#fff}
+.mando .sp{flex:1}
+.leyenda{display:flex;gap:12px;font-size:11.5px;color:var(--soft);flex-wrap:wrap}
+.leyenda span{display:inline-flex;align-items:center;gap:5px}
+.leyenda i{width:9px;height:9px;border-radius:50%}
+
+/* ---------- duelo ---------- */
+.duelo{margin-top:22px;border-radius:20px;background:linear-gradient(135deg,#0E3F60,#16598A);color:#fff;padding:20px 22px;box-shadow:0 18px 40px rgba(14,63,96,.22);position:relative;overflow:hidden}
+.duelo:after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(111,180,221,.35),transparent 70%)}
+.duelo-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;position:relative;z-index:1}
+.duelo-h h2{font-size:18px;color:#fff}
+.duelo-h p{font-size:13.5px;color:#C9DDEE}
+.duelo-g{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative;z-index:1}
+.dd{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;cursor:help}
+.dd .l{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9FC2DC;font-weight:700;margin-bottom:4px}
+.dd .hh{font-size:12px;color:#C9DDEE;white-space:nowrap}
+.dd .hh b{color:#FFC9A0;font-size:14px}
+.dd .ii{font-size:24px;font-weight:800;color:#8FF0B8;letter-spacing:-.3px;white-space:nowrap;line-height:1.2}
+.dd .ii small{font-size:11px;font-weight:700;color:#9FC2DC;letter-spacing:0;margin-right:4px}
+.dd .d{font-size:11.5px;color:#C9DDEE;margin-top:3px}
+
+/* ---------- escenarios ---------- */
+.escenarios{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px;position:relative}
+.vs{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:3;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--line);
+  display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--deep);box-shadow:var(--sh)}
+.esc{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.esc-h{padding:16px 18px 14px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);position:relative}
+.esc-h:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--acc)}
+.esc.hoy{--acc:var(--hoy);--accs:#FFF3EA} .esc.ideal{--acc:var(--ideal);--accs:#E9F7EF}
+.esc-h .num{width:34px;height:34px;border-radius:10px;background:var(--accs);color:var(--acc);display:grid;place-items:center;font-weight:900;flex-shrink:0}
+.esc-h h2{font-size:17px;color:var(--ink);line-height:1.2}
+.esc-h p{font-size:12.5px;color:var(--soft)}
+.esc-h .sp{flex:1}
+.nivel{font-size:12px;font-weight:800;border-radius:999px;padding:6px 12px;white-space:nowrap;cursor:help;text-align:center;line-height:1.25}
+.nivel small{display:block;font-size:10.5px;font-weight:650;opacity:.85}
+.nivel.ok{background:#E3F5EA;color:#1E7A48} .nivel.cr{background:#FDF0DC;color:#9A6212} .nivel.mc{background:#FCE4E2;color:#B03A35} .nivel.na{background:var(--line2);color:var(--soft)}
+
+.vars{padding:14px 18px 6px;display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.var{padding:7px 0}
+.var-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.var-h .n{font-size:12.5px;font-weight:700;color:var(--ink);border-bottom:1px dotted #9DB3C9;cursor:help}
+.var-h .sp{flex:1}
+.var-h output{font-size:13px;font-weight:800;color:var(--p);white-space:nowrap}
+.var-h output small{font-weight:650;color:var(--soft)}
+.unid{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.unid button{border:0;background:none;font-size:10.5px;font-weight:700;color:var(--soft);padding:2px 7px;cursor:pointer}
+.unid button.on{background:var(--p);color:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--p) var(--f,0%),#D6E2EE var(--f,0%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--p);box-shadow:0 2px 6px rgba(14,63,96,.25)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--p)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:6px 4px;font-size:12px;font-weight:650;color:var(--body);cursor:pointer;line-height:1.15}
+.seg button small{display:block;font-size:10px;color:var(--soft);font-weight:600}
+.seg button.on{background:var(--p);color:#fff} .seg button.on small{color:#CFE6F6}
+.var .ref{font-size:10.5px;color:var(--soft);margin-top:3px;display:flex;align-items:center;gap:8px;min-height:16px}
+.var .ref .rt{flex:1;min-width:0}
+.vars-acc{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;padding:6px 0 8px}
+.btn.chico{padding:6px 11px;font-size:12px;border-radius:8px}
+
+.vista{display:grid;grid-template-columns:236px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.vista.der{grid-template-columns:minmax(0,1fr) 236px}
+.vista.der .kpis{order:2;border-right:0;border-left:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;border-right:1px solid var(--line);background:#fff}
+.kpi{padding:10px 12px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);cursor:help;position:relative;min-width:0}
+.kpi:nth-child(2n){border-right:0}
+.kpi:nth-last-child(-n+2){border-bottom:0}
+.kpi .v{font-size:19px;font-weight:800;color:var(--ink);line-height:1.15;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v small{font-size:12px;font-weight:700;color:var(--soft);letter-spacing:0}
+.kpi .l{font-size:11.5px;font-weight:650;color:var(--soft);margin-top:1px;line-height:1.25}
+.kpi .d{font-size:10.5px;color:var(--soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.bad .v{color:var(--bad)} .kpi.warn .v{color:#C27C14} .kpi.good .v{color:var(--ok)}
+.kpi.bad:before,.kpi.warn:before,.kpi.good:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px}
+.kpi.bad:before{background:var(--bad)} .kpi.warn:before{background:var(--warn)} .kpi.good:before{background:var(--ok)}
+
+.lect{padding:12px 18px;border-bottom:1px solid var(--line);min-height:88px}
+.lect h4{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);font-weight:750;margin-bottom:6px}
+.lect ul{list-style:none;display:grid;gap:5px}
+.lect li{font-size:13px;color:var(--body);display:flex;gap:8px;line-height:1.42}
+.lect li i{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;flex-shrink:0;margin-top:1px;font-style:normal;font-size:11px;font-weight:900;color:#fff}
+.lect li.ok i{background:var(--ok)} .lect li.warn i{background:var(--warn)} .lect li.bad i{background:var(--bad)} .lect li.info i{background:var(--p)}
+
+.escenario-stage{position:relative;padding:10px;display:flex;align-items:center;background:linear-gradient(180deg,#FBFDFF,#F3F8FC)}
+.escenario-stage svg{width:100%;height:auto;display:block}
+.stage-t{position:absolute;left:22px;top:16px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);font-weight:750}
+.reloj{position:absolute;right:16px;top:8px;background:rgba(14,63,96,.92);color:#fff;border-radius:12px;padding:6px 12px;text-align:right;box-shadow:0 8px 20px rgba(14,63,96,.25);pointer-events:none}
+.reloj b{display:block;color:#fff;font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums}
+.reloj span{font-size:10.5px;color:#9FC2DC}
+.late{animation:late 1.2s infinite}
+@keyframes late{50%{opacity:.25}}
+.flujo{animation:flujo 1.6s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-34}}
+
+/* vacío antes de elegir */
+.esc.vacio .escenario-stage:after{content:"Elige una oficina para cargar sus datos";position:absolute;inset:10px;display:grid;place-items:center;font-weight:700;color:var(--soft);
+  background:rgba(245,248,252,.75);border-radius:16px;font-size:14px}
+
+/* ---------- método ---------- */
+.metodo{margin:30px 0 10px}
+.metodo details{border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
+.metodo summary{cursor:pointer;padding:16px 20px;font-weight:750;color:var(--ink);font-size:15px;list-style:none;display:flex;align-items:center;gap:10px}
+.metodo summary:before{content:"+";width:22px;height:22px;border-radius:7px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:900}
+.metodo details[open] summary:before{content:"–"}
+.metodo .cuerpo{padding:0 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;font-size:13px}
+.metodo .cuerpo div{border-top:1px dashed var(--line);padding-top:9px}
+.metodo .cuerpo b{display:block;margin-bottom:2px}
+.f{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 7px;display:inline-block;margin-top:3px;color:var(--deep)}
+footer{border-top:1px solid var(--line);margin-top:34px;background:var(--bg2)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 28px;font-size:12.5px;color:var(--soft)}
+
+/* ---------- ayuda flotante ---------- */
+.tip{position:fixed;z-index:100;max-width:340px;background:#0E3F60;color:#E6F0F8;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.45;box-shadow:0 14px 36px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{color:#fff;display:block;margin-bottom:3px;font-size:13px}
+.tip .fx{display:block;margin-top:7px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.1);font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#FFD7A8}
+.tip .src{display:block;margin-top:6px;font-size:11px;color:#9FC2DC}
+
+@media (max-width:1180px){
+  .contexto{grid-template-columns:repeat(3,1fr)}
+  .duelo-g{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:980px){
+  .escenarios{grid-template-columns:1fr}
+  .vs{display:none}
+  .selector{grid-template-columns:1fr}
+  .carga{flex-direction:column;align-items:flex-start}
+  .carga .acc{margin-left:0;align-items:flex-start}
+  .metodo .cuerpo{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .contexto{grid-template-columns:1fr}
+  .mando{position:static}
+  .pico{flex-wrap:wrap;width:100%}
+  .pico select{flex:1;min-width:0}
+  .vel{width:100%}
+  .vel input{flex:1;width:auto}
+  .vel output{min-width:0}
+  .top{position:static}
+  .hero h1{font-size:28px}
+  .duelo-g{grid-template-columns:1fr 1fr}
+  .vista,.vista.der{grid-template-columns:1fr}
+  .vista .kpis,.vista.der .kpis{order:2;border:0;border-top:1px solid var(--line)}
+  .vars{grid-template-columns:1fr}
+  .vel{border:0;padding:0}
+  .fuente{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><span class="vb"><svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg></span>Experiencia Presencial</a>
+  <span class="sp"></span>
+  <span class="fuente" id="fuente"></span>
+  <button class="btn chico oculto" id="bCambiar">Cambiar archivo</button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div class="eyebrow">Simulador de capacidad</div>
+  <h1>Así atiende hoy la oficina. <em>Así debería atender.</em></h1>
+  <p class="sub">Elige la oficina y el simulador trae sus datos reales. A la izquierda ves cómo opera hoy; a la derecha, el escenario ideal. Cambia lo que quieras, en pausa o en marcha, y mira qué pasa con la espera.</p>
+  <div class="modos" id="modos">
+    <button class="modo on" data-m="of"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></i><div><b>Oficinas presenciales</b><span>OAA · PAF · PAA · PAA-R · POD</span></div></button>
+    <button class="modo" data-m="ait"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><b>Asesor itinerante</b><span>A-IT · ruta por municipios</span></div></button>
+  </div>
+  <div class="carga" id="carga">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <div>
+      <h2>Carga la información centralizada</h2>
+      <p class="err" id="cargaErr"></p>
+    </div>
+    <div class="acc">
+      <button class="btn pri" id="bCargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Cargar información</button>
+      <span class="prog" id="cargaProg"></span>
+    </div>
+    <input type="file" id="fArchivo" accept=".xlsx,.xlsm" multiple hidden>
+  </div>
+  <div class="selector oculto" id="selector">
+    <div><label for="sDep">Departamento</label><select id="sDep"></select></div>
+    <div><label for="sOf" id="lOf">Oficina</label><select id="sOf"></select></div>
+    <div class="hojas" id="hojas"></div>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <section class="contexto" id="contexto"></section>
+
+  <div class="mando" id="mando">
+    <button class="btn play" id="bPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Iniciar</span></button>
+    <button class="btn" id="bReiniciar" data-tipk="reiniciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar</button>
+    <div class="vel"><label for="iVel" data-tipk="velocidad">Velocidad</label><input type="range" id="iVel" min="1" max="60" step="1" value="5"><output id="oVel"></output></div>
+    <div class="pico">
+      <button class="btn" id="bLlegan" data-tipk="llegan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Llegan</button>
+      <input type="number" id="iLlegan" min="1" max="1000" value="10" aria-label="Cuántos afiliados llegan">
+      <select id="sLlegan" aria-label="A qué escenario llegan"><option value="ambos">a los dos escenarios</option><option value="hoy">solo hoy</option><option value="ideal">solo ideal</option></select>
+    </div>
+    <span class="sp"></span>
+    <div class="leyenda" id="leyenda"></div>
+  </div>
+
+  <section class="duelo" id="duelo">
+    <div class="duelo-h"><h2>Hoy frente al escenario ideal</h2><p id="dueloTxt">Carga el archivo y elige una oficina.</p></div>
+    <div class="duelo-g" id="dueloG"></div>
+  </section>
+
+  <section class="escenarios">
+    <div class="vs">VS</div>
+    <article class="esc hoy vacio" id="escHoy"></article>
+    <article class="esc ideal vacio" id="escIdeal"></article>
+  </section>
+
+  <section class="metodo"><details id="metodo"><summary>Cómo se calcula cada cifra</summary><div class="cuerpo" id="metodoC"></div></details></section>
+</main>
+
+<footer><div class="wrap"><span>Dirección de Experiencia Presencial · Nueva EPS</span><span>Simulador de capacidad · modelo para dimensionar, los resultados dependen de los datos y supuestos ingresados</span></div></footer>
+<div class="tip" id="tip"></div>
+
+<script>/* ============================================================
+   LECTOR DE EXCEL EN EL NAVEGADOR
+   Dirección de Experiencia Presencial · Nueva EPS
+
+   Abre un archivo .xlsx sin ninguna librería externa: un .xlsx
+   es un ZIP, y el navegador ya sabe descomprimir. Nada se sube
+   a ningún servidor; todo ocurre en el equipo de quien abre la
+   página.
+
+   Uso:  var libro = await LectorXLSX.abrir(arrayBuffer);
+         libro.hojas            -> ["Base Portafolio Actual", ...]
+         libro.ocultas          -> [false, true, ...]
+         await libro.filas(0)   -> [{ENCABEZADO: valor, ...}, ...]
+         await libro.protegida(0) -> true si la hoja tiene contraseña
+
+   Un archivo cifrado con contraseña no se puede leer: abrir()
+   falla con el mensaje "archivo-protegido". Una hoja protegida
+   con contraseña tampoco: filas() falla con "hoja-protegida".
+   ============================================================ */
+window.LectorXLSX = (function () {
+  "use strict";
+
+  var td = new TextDecoder();
+
+  /* ---------- lectura del ZIP ---------- */
+  function entradas(buf) {
+    var dv = new DataView(buf), u8 = new Uint8Array(buf), fin = -1;
+    var tope = Math.max(0, buf.byteLength - 66000);
+    for (var i = buf.byteLength - 22; i >= tope; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { fin = i; break; }
+    }
+    if (fin < 0) throw new Error("El archivo no parece un .xlsx válido.");
+    var n = dv.getUint16(fin + 10, true), p = dv.getUint32(fin + 16, true), lista = {};
+    for (var k = 0; k < n; k++) {
+      var ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true);
+      var nombre = td.decode(u8.subarray(p + 46, p + 46 + ln));
+      lista[nombre] = { metodo: dv.getUint16(p + 10, true), comprimido: dv.getUint32(p + 20, true), inicio: dv.getUint32(p + 42, true) };
+      p += 46 + ln + le + lc;
+    }
+    return lista;
+  }
+
+  async function texto(buf, ent) {
+    if (!ent) return "";
+    var dv = new DataView(buf);
+    var ln = dv.getUint16(ent.inicio + 26, true), le = dv.getUint16(ent.inicio + 28, true);
+    var ini = ent.inicio + 30 + ln + le;
+    var crudo = buf.slice(ini, ini + ent.comprimido);
+    if (ent.metodo === 0) return td.decode(crudo);
+    var ds = new DecompressionStream("deflate-raw");
+    var w = ds.writable.getWriter(); w.write(new Uint8Array(crudo)); w.close();
+    return new Response(ds.readable).text();
+  }
+
+  /* ---------- utilidades de XML ---------- */
+  function desescapar(s) {
+    return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+            .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); })
+            .replace(/&amp;/g, "&");
+  }
+  function col(ref) { /* "BC12" -> 54 */
+    var m = /^([A-Z]+)/.exec(ref); if (!m) return -1;
+    var n = 0, s = m[1];
+    for (var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+    return n - 1;
+  }
+
+  /* ---------- API ---------- */
+  async function abrir(buf) {
+    /* un .xlsx cifrado con contraseña ya no es un ZIP sino un
+       contenedor de Office (empieza por D0 CF 11 E0) */
+    var cab = new Uint8Array(buf.slice(0, 4));
+    if (cab[0] === 0xD0 && cab[1] === 0xCF && cab[2] === 0x11 && cab[3] === 0xE0) throw new Error("archivo-protegido");
+    var ent = entradas(buf);
+
+    var cadenas = [];
+    var ss = await texto(buf, ent["xl/sharedStrings.xml"]);
+    if (ss) {
+      var sis = ss.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || [];
+      cadenas = sis.map(function (s) {
+        var ts = s.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || [];
+        return desescapar(ts.map(function (t) { return t.replace(/<[^>]+>/g, ""); }).join(""));
+      });
+    }
+
+    var wb = await texto(buf, ent["xl/workbook.xml"]);
+    var rels = await texto(buf, ent["xl/_rels/workbook.xml.rels"]);
+    var mapaRel = {};
+    (rels.match(/<Relationship[^>]*\/>/g) || []).forEach(function (r) {
+      var id = (r.match(/Id="([^"]+)"/) || [])[1];
+      var t = (r.match(/Target="([^"]+)"/) || [])[1] || "";
+      if (id) mapaRel[id] = t.replace(/^\/?xl\//, "").replace(/^\//, "");
+    });
+    var hojas = (wb.match(/<sheet [^>]*\/>/g) || []).map(function (s) {
+      return {
+        nombre: desescapar((s.match(/name="([^"]+)"/) || [])[1] || ""),
+        oculta: /state="(hidden|veryHidden)"/.test(s),
+        ruta: "xl/" + (mapaRel[(s.match(/r:id="([^"]+)"/) || [])[1]] || "")
+      };
+    });
+
+    var cache = {};
+    async function xmlDe(i) {
+      if (!(i in cache)) cache[i] = await texto(buf, ent[hojas[i].ruta]);
+      return cache[i];
+    }
+    /* protegida con contraseña: la protección guarda una clave o su huella */
+    function conClave(xml) {
+      var m = xml.match(/<sheetProtection[^>]*>/);
+      return !!m && /\s(password|hashValue)="/.test(m[0]);
+    }
+    async function protegida(indice) {
+      var i = typeof indice === "number" ? indice : 0;
+      return hojas[i] ? conClave(await xmlDe(i)) : false;
+    }
+
+    async function filas(indice) {
+      var i0 = typeof indice === "number" ? indice : 0, h = hojas[i0];
+      if (!h) return [];
+      var xml = await xmlDe(i0);
+      if (conClave(xml)) throw new Error("hoja-protegida");
+      var crudas = xml.match(/<row[^>]*>[\s\S]*?<\/row>/g) || [];
+      var datos = crudas.map(function (f) {
+        var out = [];
+        var cs = f.match(/<c[^>]*\/>|<c[^>]*>[\s\S]*?<\/c>/g) || [];
+        cs.forEach(function (c) {
+          var ref = (c.match(/ r="([A-Z]+\d+)"/) || [])[1];
+          var i = ref ? col(ref) : out.length;
+          var tipo = (c.match(/ t="([^"]+)"/) || [])[1];
+          var v;
+          if (tipo === "inlineStr") {
+            v = desescapar((c.match(/<t[^>]*>([\s\S]*?)<\/t>/) || [])[1] || "");
+          } else {
+            var raw = (c.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+            if (raw === undefined) v = "";
+            else if (tipo === "s") v = cadenas[+raw];
+            else if (tipo === "b") v = raw === "1" ? "SI" : "NO";
+            else v = raw;
+          }
+          out[i] = v === undefined ? "" : v;
+        });
+        return out;
+      });
+      if (!datos.length) return [];
+      /* encabezados repetidos (pasa con tablas dinámicas pegadas al
+         lado) no deben pisar la columna original: se numeran */
+      var vistos = {};
+      var enc = (datos[0] || []).map(function (x) {
+        var t = String(x == null ? "" : x).trim();
+        if (!t) return t;
+        var k = t.toUpperCase();
+        if (vistos[k]) { vistos[k]++; return t + " (" + vistos[k] + ")"; }
+        vistos[k] = 1; return t;
+      });
+      return datos.slice(1).map(function (f) {
+        var o = {};
+        for (var i = 0; i < enc.length; i++) if (enc[i]) o[enc[i]] = f[i] == null ? "" : f[i];
+        return o;
+      });
+    }
+
+    return {
+      hojas: hojas.map(function (h) { return h.nombre; }),
+      ocultas: hojas.map(function (h) { return h.oculta; }),
+      filas: filas, protegida: protegida
+    };
+  }
+
+  return { abrir: abrir };
+})();
+</script>
+<script>/* ============================================================
+   DATOS DEL SIMULADOR
+   Lee el archivo maestro (o varios archivos a la vez) en el
+   navegador y arma la ficha de cada oficina. Nada se sube a
+   ningún servidor.
+
+   Hojas que reconoce, por sus encabezados (no por su nombre):
+     · Capacidad   (Acum_2026 o "Capacidad"): visitas, asesores,
+                    espera, % en 15 min, medición, por mes.
+     · Portafolio  (Tabla Portafolio): afiliados por municipio,
+                    horario, roles, coordinadores, A-IT.
+     · Catálogo    (Base General): tándems y puestos actuales e
+                    ideales.
+     · Novedades   (opcional): novedades por oficina.
+   ============================================================ */
+window.DatosSim = (function () {
+  "use strict";
+  var D = { n: function (x) { return n(x); } };
+
+  var CAP_DIA = 71;          /* atenciones por asesor de planta al día (informe de capacidad) */
+  var MODELOS = ["OAA", "PAF", "PAA", "PAA-R", "POD"];
+
+  function n(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .toUpperCase().replace(/\s+/g, " ").trim();
+  }
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    var s = String(v).trim().replace(/\s/g, "");
+    if (!s || /^(SD|N\/A|NA|-|#N\/D|#N\/A)$/i.test(s)) return null;
+    if (/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(s)) return parseFloat(s);
+    if (/^-?\d{1,3}(\.\d{3})*(,\d+)?$/.test(s)) return parseFloat(s.replace(/\./g, "").replace(",", "."));
+    if (/^-?\d+,\d+$/.test(s)) return parseFloat(s.replace(",", "."));
+    return null;
+  }
+  /* minutos desde una hora de Excel (fracción del día) o un texto hh:mm:ss */
+  function minutos(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var s = String(v).trim();
+    var m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (m) return +m[1] * 60 + +m[2] + (m[3] ? +m[3] / 60 : 0);
+    var x = num(v);
+    if (x === null) return null;
+    return x < 2 ? x * 1440 : null;
+  }
+  function campo(fila, mapa, claves) {
+    for (var i = 0; i < claves.length; i++) {
+      var k = mapa[claves[i]];
+      if (k !== undefined && fila[k] !== undefined && fila[k] !== "") return fila[k];
+    }
+    return "";
+  }
+  function mapaDe(fila) {
+    var m = {};
+    Object.keys(fila || {}).forEach(function (k) { var c = n(k); if (!(c in m)) m[c] = k; });
+    return m;
+  }
+  function tiene(m, claves) { return claves.every(function (c) { return c in m; }); }
+
+  /* ---------- horario del portafolio -> tramos en minutos del día ---------- */
+  function horario(txt) {
+    var s = String(txt || "").toLowerCase().replace(/\s+/g, " ");
+    if (!/\d/.test(s)) return null;
+    var i0 = s.search(/\d/);
+    var resto = s.slice(i0);
+    var md = resto.search(/(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado)/);
+    var seg = md >= 0 ? resto.slice(0, md) : resto;
+    seg = seg.replace(/12:00 m\b/g, "12:00 pm");
+    var re = /(\d{1,2})(?::(\d{2}))?\s*(am|pm|m\b)?/g, t, out = [], prev = null;
+    while ((t = re.exec(seg))) {
+      var hh = +t[1], mm = +(t[2] || 0), ap = t[3];
+      if (ap === "pm" && hh < 12) hh += 12;
+      if (!ap && prev !== null && hh < prev / 60 && hh < 12) hh += 12;
+      if (hh >= 20) hh -= 12;
+      var v = hh * 60 + mm;
+      if (prev !== null && v <= prev && hh < 12) v += 720;
+      out.push(v); prev = v;
+    }
+    var iv = [];
+    for (var i = 0; i + 1 < out.length; i += 2) if (out[i + 1] > out[i]) iv.push([out[i], out[i + 1]]);
+    return iv.length ? iv : null;
+  }
+
+  /* ---------- lectura ---------- */
+  async function leer(archivos, alAvance) {
+    var hojas = { cap: [], port: null, cat: null, nov: null }, nombres = [];
+    for (var a = 0; a < archivos.length; a++) {
+      var f = archivos[a];
+      if (alAvance) alAvance("Abriendo " + f.name + "…");
+      var libro;
+      try { libro = await window.LectorXLSX.abrir(await f.arrayBuffer()); }
+      catch (e) {
+        if (/protegido/.test(e.message || "")) throw new Error("El archivo " + f.name + " tiene contraseña: guárdalo sin contraseña y vuelve a cargarlo.");
+        throw new Error("No se pudo leer " + f.name + ". ¿Es un archivo de Excel (.xlsx)?");
+      }
+      nombres.push(f.name);
+      for (var i = 0; i < libro.hojas.length; i++) {
+        var filas;
+        try { filas = await libro.filas(i); } catch (e) { continue; }
+        if (!filas.length) continue;
+        var m = mapaDe(filas[0]);
+        var nom = libro.hojas[i];
+        if (tiene(m, ["TOTAL VISITAS EFECTIVAS", "NOMBREOFICINA"]) && ("ASESORES_PLANTA" in m || "ASESORES_EN_OAA" in m)) {
+          var mesHoja = /^\d{1,2}$/.test(nom.trim()) ? +nom.trim() : null;
+          hojas.cap.push({ nombre: nom, filas: filas, mapa: m, conMes: "MES" in m, mesHoja: mesHoja });
+        } else if (tiene(m, ["CODIGO_DANE", "TOTAL POBLACION ACTIVA"]) && !hojas.port) {
+          hojas.port = { nombre: nom, filas: filas, mapa: m };
+        } else if ("ID OFICINA" in m && Object.keys(m).some(function (k) { return /TANDEMS/.test(k); }) && !hojas.cat) {
+          hojas.cat = { nombre: nom, filas: filas, mapa: m };
+        } else if (tiene(m, ["NOVEDAD", "NOMBREOFICINA"]) && !hojas.nov) {
+          hojas.nov = { nombre: nom, filas: filas, mapa: m };
+        }
+      }
+    }
+    /* de capacidad: si hay una hoja acumulada (con columna Mes) se usa esa; si no, las hojas mensuales */
+    var conMes = hojas.cap.filter(function (h) { return h.conMes; });
+    if (conMes.length) {
+      conMes.sort(function (x, y) { return y.filas.length - x.filas.length; });
+      hojas.cap = [conMes[0]];
+    } else hojas.cap = hojas.cap.filter(function (h) { return h.mesHoja; });
+    if (!hojas.cap.length && !hojas.port) {
+      throw new Error("No encontramos en el archivo la hoja de capacidad ni la de portafolio. Carga la información centralizada.");
+    }
+    return armar(hojas, nombres);
+  }
+
+  /* ---------- armado de las fichas ---------- */
+  function armar(H, nombres) {
+    var porId = {}, lista = [];
+
+    /* 1. capacidad, mes a mes */
+    H.cap.forEach(function (h) {
+      var m = h.mapa;
+      h.filas.forEach(function (r) {
+        var mes = h.conMes ? num(r[m.MES]) : h.mesHoja;
+        var nom = String(campo(r, m, ["NOMBREOFICINA"]) || "").trim();
+        if (!mes || !nom) return;
+        var id = String(campo(r, m, ["ID_DIGITURNO", "ID_DIGITURNO_NEW", "ID_DIGITURNO_OLD"]) || "").trim() || ("N:" + n(nom));
+        var o = porId[id];
+        if (!o) {
+          o = porId[id] = { id: id, nombre: nom, tipo: "", regional: "", zonal: "", depto: "", muni: "", dane: "", meses: {} };
+          lista.push(o);
+        }
+        var tipo = n(campo(r, m, ["TIPO"]));
+        o.nombre = nom;
+        if (tipo && tipo !== "SD") o.tipo = tipo;
+        o.regional = String(campo(r, m, ["REGIONAL"]) || o.regional).trim();
+        o.zonal = String(campo(r, m, ["ZONAL"]) || o.zonal).trim();
+        o.depto = String(campo(r, m, ["DEPARTAMENTO"]) || o.depto).trim();
+        o.muni = String(campo(r, m, ["MUNICIPIO"]) || o.muni).trim();
+        var dn = num(campo(r, m, ["DANE"]));
+        if (dn) o.dane = String(Math.round(dn));
+        o.meses[mes] = {
+          vis: num(campo(r, m, ["TOTAL VISITAS EFECTIVAS"])),
+          dia: num(campo(r, m, ["PROMEDIO DIA"])),
+          ases: num(campo(r, m, ["ASESORES_EN_OAA"])),
+          planta: num(campo(r, m, ["ASESORES_PLANTA"])),
+          cap: num(campo(r, m, ["CAPACIDAD_MES"])),
+          uso: num(campo(r, m, ["%CAPACIDAD_USO"])),
+          espera: minutos(campo(r, m, ["PROMEDIO DE ESPERA EN SALA"])),
+          en15: num(campo(r, m, ["PROMEDIO DE 15 MINUTOS"])),
+          disp: num(campo(r, m, ["DISPONIBILIDAD OPERATIVA"])),
+          med: String(campo(r, m, ["MEDICION"]) || "").trim(),
+          estado: String(campo(r, m, ["ESTADO", "ESTADO PORTAFOLIO"]) || "").trim()
+        };
+      });
+    });
+
+    /* 2. portafolio: municipios y puntos */
+    var muni = {}, portAnt = {}, portNue = {}, ait = [];
+    if (H.port) {
+      var pm = H.port.mapa;
+      H.port.filas.forEach(function (r) {
+        var dn = num(campo(r, pm, ["CODIGO_DANE", "CODIGO_DANE_1"]));
+        if (!dn) return;
+        var d = String(Math.round(dn));
+        var mu = muni[d] || (muni[d] = {
+          dane: d,
+          muni: String(campo(r, pm, ["MUNICIPIO", "MUNICIPIO POBLACION"]) || "").trim(),
+          depto: String(campo(r, pm, ["DEPARTAMENTO_NEPS", "DEPARTAMENTO POBLACION"]) || "").trim(),
+          regional: String(campo(r, pm, ["REGIONAL_NEPS"]) || "").trim(),
+          zonal: String(campo(r, pm, ["ZONAL_NEPS"]) || "").trim(),
+          provincia: String(campo(r, pm, ["PROVINCIA"]) || "").trim(),
+          afi: num(campo(r, pm, ["TOTAL POBLACION ACTIVA"])) || 0,
+          rc: num(campo(r, pm, ["POBLACION RC"])) || 0,
+          rs: num(campo(r, pm, ["POBLACION RS"])) || 0,
+          ind: num(campo(r, pm, ["TOTAL POBLACION INDIGENA ACTIVA"])) || 0,
+          lat: num(campo(r, pm, ["LATITUD"])), lon: num(campo(r, pm, ["LONGITUD"])),
+          clasif: String(campo(r, pm, ["CLASIFICACION_TERRITORIAL"]) || "").trim()
+        });
+        var mod = n(campo(r, pm, ["ESTADO ACTUAL (OAA,PAF,PAA,CNP)"]));
+        var rol = function (k) { return num(campo(r, pm, [k])) || 0; };
+        var si = function (k) { var v = n(campo(r, pm, [k])); return v && !/^(-|N\/A|0|NO|NONE)$/.test(v) ? 1 : 0; };
+        var p = {
+          dane: d, modelo: mod,
+          nombre: String(campo(r, pm, ["NOMBRE_DIGITURNO"]) || "").trim(),
+          horario: String(campo(r, pm, ["HORARIO"]) || "").replace(/\s+/g, " ").trim(),
+          estado: String(campo(r, pm, ["ESTADO"]) || "").trim(),
+          regimen: String(campo(r, pm, ["REGIMEN"]) || "").trim(),
+          roles: {
+            trad: rol("ASESOR TRADICIONAL"),
+            supCom: rol("ASESOR DE SERVICIO AL CLIENTE SUPERNUMERARIO - COMUNITARIO"),
+            supTrad: rol("SUPERNUMERARIO TRADICIONAL"),
+            anfitrion: rol("ANFITRION"),
+            promotor: rol("PROMOTOR"),
+            indigena: rol("ASESOR INDIGENA")
+          },
+          coordZonal: si("COORDINADOR (ZONAL - OFICINA)"),
+          coordSub: si("COORDINADOR SUBSIDIDADO")
+        };
+        [["ID_DIGITURNO ANTIGUO", portAnt], ["ID_DIGITURNO NUEVO", portNue]].forEach(function (x) {
+          var v = String(campo(r, pm, [x[0]]) || "").trim();
+          if (v && v !== "-") (x[1][v] || (x[1][v] = [])).push(p);
+        });
+        (mu.puntos || (mu.puntos = [])).push(p);
+        if (mod === "A-IT") ait.push(mu);
+      });
+    }
+
+    /* 3. catálogo */
+    var catPorId = {};
+    if (H.cat) {
+      var cm = H.cat.mapa, kT = null, kTi = null, kTb = null, kP = null, kPi = null, kPob = null, kInf = null, kTipo = null;
+      Object.keys(cm).forEach(function (k) {
+        if (/TANDEMS/.test(k) && /ACTUAL/.test(k)) kT = cm[k];
+        else if (/TANDEMS/.test(k) && /IDEAL/.test(k)) kTi = cm[k];
+        else if (/TANDEMS/.test(k) && /BUENO/.test(k)) kTb = cm[k];
+        else if (/PUESTOS/.test(k) && /ACTUAL/.test(k)) kP = cm[k];
+        else if (/PUESTOS/.test(k) && /IDEAL/.test(k)) kPi = cm[k];
+        else if (k === "POBLACION AFILIADA") kPob = cm[k];
+        else if (/^ESTADO INFRAESTRUCTURA/.test(k)) kInf = cm[k];
+        else if (k === "TIPO") kTipo = cm[k];
+      });
+      H.cat.filas.forEach(function (r) {
+        var id = String(r[cm["ID OFICINA"]] || "").trim();
+        if (!id || id === "CNP") return;
+        catPorId[id] = {
+          tandems: kT ? num(r[kT]) : null, tandemsIdeal: kTi ? num(r[kTi]) : null, tandemsBuenos: kTb ? num(r[kTb]) : null,
+          puestos: kP ? num(r[kP]) : null, puestosIdeal: kPi ? num(r[kPi]) : null,
+          afi: kPob ? num(r[kPob]) : null, infra: kInf ? String(r[kInf] || "").trim() : "",
+          tipo: kTipo ? n(r[kTipo]) : ""
+        };
+      });
+    }
+
+    /* 4. novedades por oficina */
+    var nov = {};
+    if (H.nov) {
+      var nm = H.nov.mapa;
+      H.nov.filas.forEach(function (r) {
+        var k = n(campo(r, nm, ["NOMBREOFICINA"]));
+        if (!k) return;
+        var t = String(campo(r, nm, ["NOVEDAD"]) || "Otra").replace(/_/g, " ").trim();
+        var o = nov[k] || (nov[k] = { total: 0, tipos: {} });
+        o.total++; o.tipos[t] = (o.tipos[t] || 0) + 1;
+      });
+    }
+
+    /* 5. ficha de cada oficina */
+    var ultimoMes = 0;
+    lista.forEach(function (o) { Object.keys(o.meses).forEach(function (k) { if (+k > ultimoMes) ultimoMes = +k; }); });
+    var oficinas = [];
+    lista.forEach(function (o) {
+      /* el Id_Digiturno del informe es el antiguo; el nuevo solo si coincide el municipio */
+      var cand = (portAnt[o.id] || []).concat(portNue[o.id] || []);
+      var p = cand.filter(function (x) { return x.dane === o.dane && D.n(x.nombre) === D.n(o.nombre); })[0] ||
+              cand.filter(function (x) { return x.dane === o.dane; })[0] || null;
+      var c = catPorId[o.id] || null;
+      if (!o.tipo || o.tipo === "SD") o.tipo = (c && c.tipo && c.tipo !== "CNP" ? c.tipo : "") || (p ? p.modelo : "");
+      if (MODELOS.indexOf(o.tipo) < 0) return;
+      var meses = Object.keys(o.meses).map(Number).filter(function (k) { return o.meses[k].vis; }).sort(function (a, b) { return a - b; });
+      var ult = meses.slice(-3), M = ult.map(function (k) { return o.meses[k]; });
+      var prom = function (k) { var v = M.map(function (x) { return x[k]; }).filter(function (x) { return x !== null && x !== undefined; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; };
+      var u = M.length ? M[M.length - 1] : {};
+      var mu = muni[o.dane] || null;
+      var iv = horario(p && p.horario);
+      o.portafolio = p; o.catalogo = c; o.municipio = mu;
+      o.mesesUsados = ult;
+      o.visMes = prom("vis"); o.visDia = prom("dia"); o.ases = prom("ases"); o.planta = prom("planta");
+      o.espera = prom("espera"); o.en15 = prom("en15"); o.disp = prom("disp");
+      o.dias = (o.visMes && o.visDia) ? o.visMes / o.visDia : null;
+      o.usoUlt = u.uso != null ? u.uso : null; o.medUlt = u.med || ""; o.mesUlt = ult.length ? ult[ult.length - 1] : null;
+      o.horario = p ? p.horario : ""; o.tramos = iv;
+      o.jornada = iv ? iv.reduce(function (a, x) { return a + x[1] - x[0]; }, 0) / 60 : null;
+      o.apertura = iv ? iv[0][0] : null;
+      o.novedades = nov[n(o.nombre)] || null;
+      o.rs = /(^|[\s-])RS([\s-]|$)/.test(n(o.nombre));
+      /* afiliados que atiende la oficina */
+      var afi = null, base = "";
+      if (mu && mu.afi) {
+        var hayRS = lista.some(function (x) { return x !== o && x.dane === o.dane && /(^|[\s-])RS([\s-]|$)/.test(n(x.nombre)); });
+        if (o.rs && mu.rs) { afi = mu.rs; base = "subsidiado del municipio (oficina RS)"; }
+        else if (hayRS && mu.rc) { afi = mu.rc; base = "contributivo del municipio (el subsidiado lo atiende la oficina RS)"; }
+        else { afi = mu.afi; base = "total del municipio"; }
+      } else if (c && c.afi) { afi = c.afi; base = "catálogo de oficinas"; }
+      o.afi = afi; o.afiBase = base;
+      oficinas.push(o);
+    });
+    oficinas.sort(function (a, b) { return a.depto.localeCompare(b.depto) || a.nombre.localeCompare(b.nombre); });
+
+    /* tasa de visitas por departamento (para el asesor itinerante) */
+    var tasaDep = {}, durDep = {};
+    var porDep = {};
+    oficinas.forEach(function (o) {
+      if (!o.visMes || !o.municipio) return;
+      var d = n(o.depto), g = porDep[d] || (porDep[d] = { vis: 0, dane: {}, afi: 0, jornadas: [] });
+      g.vis += o.visMes;
+      if (!g.dane[o.dane]) { g.dane[o.dane] = 1; g.afi += o.municipio.afi || 0; }
+      if (o.jornada) g.jornadas.push(o.jornada);
+    });
+    Object.keys(porDep).forEach(function (d) {
+      var g = porDep[d];
+      tasaDep[d] = g.afi ? g.vis / g.afi * 10000 : null;
+      var j = g.jornadas.sort(function (a, b) { return a - b; });
+      durDep[d] = j.length ? j[Math.floor(j.length / 2)] : null;
+    });
+    var diasMes = (function () {
+      var v = oficinas.map(function (o) { return o.dias; }).filter(Boolean);
+      return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
+    })();
+
+    /* asesor itinerante: municipios por departamento */
+    var aitDep = {};
+    ait.forEach(function (m) {
+      var d = m.depto || "SIN DEPARTAMENTO";
+      (aitDep[d] || (aitDep[d] = [])).push(m);
+    });
+    Object.keys(aitDep).forEach(function (d) {
+      var vistos = {};
+      aitDep[d] = aitDep[d].filter(function (m) { if (vistos[m.dane]) return false; vistos[m.dane] = 1; return true; })
+        .sort(function (a, b) { return a.muni.localeCompare(b.muni); });
+    });
+
+    var maximos = { dia: 0, tandems: 0, ases: 0, afi: 0 };
+    oficinas.forEach(function (o) {
+      if (o.visDia > maximos.dia) maximos.dia = o.visDia;
+      if (o.ases > maximos.ases) maximos.ases = o.ases;
+      if (o.planta > maximos.ases) maximos.ases = o.planta;
+      if (o.afi > maximos.afi) maximos.afi = o.afi;
+      if (o.catalogo) ["tandems", "tandemsIdeal"].forEach(function (k) { if (o.catalogo[k] > maximos.tandems) maximos.tandems = o.catalogo[k]; });
+    });
+
+    return {
+      oficinas: oficinas, aitDep: aitDep, tasaDep: tasaDep, jornadaDep: durDep, diasMes: diasMes,
+      maximos: maximos, ultimoMes: ultimoMes, archivos: nombres,
+      hojas: {
+        cap: H.cap.length ? H.cap.map(function (h) { return h.nombre; }).join(", ") : "",
+        port: H.port ? H.port.nombre : "", cat: H.cat ? H.cat.nombre : "", nov: H.nov ? H.nov.nombre : ""
+      }
+    };
+  }
+
+  return { leer: leer, horario: horario, CAP_DIA: CAP_DIA, MODELOS: MODELOS, n: n };
+})();
+</script>
+<script>/* ============================================================
+   MOTOR DE SIMULACIÓN
+   Simulación por eventos: el reloj salta de un evento al
+   siguiente (llegada, fin de una atención), así los resultados
+   no dependen de la velocidad de la animación.
+
+   Oficina:  llegadas al azar (proceso de Poisson) repartidas en
+             la jornada, más la fila que espera antes de abrir y
+             las llegadas que se agregan a mano. Una sola fila por
+             orden de turno y c asesores. Cada atención dura el
+             promedio ± la variabilidad elegida (reparto uniforme).
+   Ruta:     el asesor itinerante recorre los municipios; en cada
+             uno atiende durante la jornada y sigue al siguiente.
+   ============================================================ */
+window.MotorSim = (function () {
+  "use strict";
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function expo(r, media) { return -Math.log(1 - r()) * media; }
+
+  /* ============================================================
+     OFICINA
+     P = { c, s, v, dia (llegadas por día), jornada (h), fila0 }
+     ============================================================ */
+  function Oficina(P0, seed) {
+    var P = Object.assign({}, P0);
+    var R, t, cola, srv, sigLleg, seq, llamados, okCalled, sumaEspCalled, maxEspCalled, atendidos, colaMax, llegaron, manuales, ev, ocupado;
+
+    function cierre() { return P.jornada * 60; }
+    function tasa() { return P.jornada > 0 ? P.dia / (P.jornada * 60) : 0; }
+    function proxLlegada() { var r = tasa(); sigLleg = r > 0 ? t + expo(R, 1 / r) : Infinity; }
+    function dur() { var d = P.s * (1 + (2 * R() - 1) * P.v); return Math.max(0.2, d); }
+    function nuevo(a) { seq++; llegaron++; var p = { id: seq, a: a, turno: seq }; cola.push(p); ev.push({ t: "llega", p: p }); return p; }
+    function activos() { return srv.filter(function (q) { return !q.retiro; }); }
+
+    function ajustarAsesores() {
+      var act = activos();
+      if (P.c > act.length) {
+        for (var i = act.length; i < P.c; i++) {
+          var hueco = srv.filter(function (q) { return q.retiro; })[0];
+          if (hueco) { hueco.retiro = false; continue; }
+          srv.push({ p: null, hasta: 0, retiro: false, k: srv.length });
+        }
+      } else if (P.c < act.length) {
+        for (var j = srv.length - 1, quitar = act.length - P.c; j >= 0 && quitar > 0; j--) {
+          if (!srv[j].retiro) { srv[j].retiro = true; quitar--; }
+        }
+      }
+      /* los puestos retirados y libres desaparecen al final de la lista */
+      while (srv.length && srv[srv.length - 1].retiro && !srv[srv.length - 1].p) srv.pop();
+    }
+
+    function llamar() {
+      for (var i = 0; i < srv.length && cola.length; i++) {
+        var q = srv[i];
+        if (q.p || q.retiro) continue;
+        var p = cola.shift(), w = t - p.a;
+        llamados++; sumaEspCalled += w; if (w > maxEspCalled) maxEspCalled = w; if (w <= 15 + 1e-9) okCalled++;
+        q.p = p; q.hasta = t + dur(); p.k = i; p.inicio = t;
+        ev.push({ t: "llama", p: p, k: i });
+      }
+    }
+
+    var api = {
+      P: P,
+      reset: function () {
+        R = rng(seed || 7); t = 0; cola = []; srv = []; seq = 0; llamados = 0; okCalled = 0; sumaEspCalled = 0; maxEspCalled = 0;
+        atendidos = 0; colaMax = 0; llegaron = 0; manuales = 0; ev = []; ocupado = 0;
+        ajustarAsesores();
+        for (var i = 0; i < (P.fila0 || 0); i++) nuevo(0);
+        proxLlegada(); llamar();
+        if (cola.length > colaMax) colaMax = cola.length;
+      },
+      set: function (k, v) {
+        P[k] = v;
+        if (k === "c") { ajustarAsesores(); llamar(); }
+        if (k === "dia" || k === "jornada") proxLlegada();
+        if (k === "fila0" && t === 0 && llamados === 0) api.reset();
+      },
+      llegan: function (k) { for (var i = 0; i < k; i++) nuevo(t); manuales += k; llamar(); if (cola.length > colaMax) colaMax = cola.length; },
+      terminado: function () { return t >= cierre() && !cola.length && !srv.some(function (q) { return q.p; }); },
+      avanzar: function (dt) {
+        var fin = t + dt, guard = 0;
+        while (guard++ < 200000) {
+          var tf = Infinity, kf = -1;
+          for (var i = 0; i < srv.length; i++) if (srv[i].p && srv[i].hasta < tf) { tf = srv[i].hasta; kf = i; }
+          var ta = sigLleg < cierre() ? sigLleg : Infinity;
+          var te = Math.min(ta, tf);
+          if (te > fin) break;
+          ocupado += srv.filter(function (q) { return q.p; }).length * (te - t);
+          t = te;
+          if (ta <= tf) { nuevo(t); proxLlegada(); }
+          else {
+            var q = srv[kf]; atendidos++;
+            ev.push({ t: "fin", p: q.p, k: kf });
+            q.p = null;
+            if (q.retiro) ajustarAsesores();
+          }
+          llamar();
+          if (cola.length > colaMax) colaMax = cola.length;
+        }
+        /* jornada cerrada y sin nadie: el reloj se detiene en el cierre (o en la última atención) */
+        if (!cola.length && !srv.some(function (q) { return q.p; }) && fin >= cierre()) fin = Math.max(t, cierre());
+        ocupado += srv.filter(function (q) { return q.p; }).length * Math.max(0, fin - t);
+        t = Math.max(t, fin);
+        var e = ev; ev = []; return e;
+      },
+      estado: function () { return { t: t, cola: cola, srv: srv, cerrado: t >= cierre() }; },
+      /* minutos que esperaría alguien que llega en este instante */
+      siLlegaAhora: function () {
+        var libres = srv.filter(function (q) { return !q.retiro; }).map(function (q) { return q.p ? Math.max(0, q.hasta - t) : 0; });
+        if (!libres.length) return Infinity;
+        libres.sort(function (a, b) { return a - b; });
+        for (var i = 0; i < cola.length; i++) {
+          var x = libres.shift() + P.s, j = 0;
+          while (j < libres.length && libres[j] < x) j++;
+          libres.splice(j, 0, x);
+        }
+        return libres[0];
+      },
+      kpi: function () {
+        var sumCola = 0, maxCola = 0, sobre15 = 0;
+        cola.forEach(function (p) { var w = t - p.a; sumCola += w; if (w > maxCola) maxCola = w; if (w > 15) sobre15++; });
+        var n = llamados + cola.length;
+        var enAt = srv.filter(function (q) { return q.p; }).length;
+        return {
+          t: t, esperando: cola.length, enAtencion: enAt, atendidos: atendidos, llegaron: llegaron, manuales: manuales,
+          esperaProm: n ? (sumaEspCalled + sumCola) / n : 0,
+          esperaMax: Math.max(maxEspCalled, maxCola),
+          en15: (llamados + sobre15) ? okCalled / (llamados + sobre15) : null,
+          colaMax: colaMax,
+          util: t > 0 && P.c > 0 ? Math.min(1, ocupado / (t * P.c)) : 0,
+          cerrado: t >= cierre(), terminado: api.terminado()
+        };
+      }
+    };
+    api.reset();
+    return api;
+  }
+
+  /* jornadas completas sin animación: espera promedio, % en 15 min y pico de fila */
+  function montecarlo(P, K) {
+    K = K || 14;
+    var esp = 0, ok = 0, tot = 0, pico = 0, maxW = 0;
+    for (var k = 0; k < K; k++) {
+      var o = Oficina(P, 1000 + k * 7919);
+      o.avanzar(P.jornada * 60 + 24 * 60);
+      var x = o.kpi();
+      esp += x.esperaProm; pico += x.colaMax; maxW += x.esperaMax;
+      if (x.en15 !== null) { ok += x.en15; tot++; }
+    }
+    return { espera: esp / K, en15: tot ? ok / tot : 1, pico: pico / K, esperaMax: maxW / K };
+  }
+
+  /* duración que, con este mismo simulador, reproduce la espera promedio real */
+  function calibrarDuracion(P, esperaReal) {
+    var f = function (s) { return montecarlo(Object.assign({}, P, { s: s }), 10).espera; };
+    var lo = 0.5, hi = 60;
+    if (f(lo) >= esperaReal) return { s: lo, ok: false };
+    if (f(hi) <= esperaReal) return { s: hi, ok: false };
+    for (var i = 0; i < 18; i++) { var m = (lo + hi) / 2; if (f(m) < esperaReal) lo = m; else hi = m; }
+    return { s: Math.round((lo + hi) / 2 * 10) / 10, ok: true };
+  }
+
+  /* asesores mínimos para cumplir la promesa: espera promedio ≤ 15 min y al menos 70 % atendidos en 15 min */
+  function asesoresPromesa(P, tope) {
+    tope = tope || 80;
+    var c0 = Math.max(1, Math.ceil(P.dia * P.s / Math.max(1, P.jornada * 60)));
+    for (var c = c0; c <= tope; c++) {
+      var r = montecarlo(Object.assign({}, P, { c: c }), 10);
+      if (r.espera <= 15 && r.en15 >= 0.70) return { c: c, r: r };
+    }
+    return { c: null, r: null };
+  }
+
+  /* ============================================================
+     RUTA DEL ASESOR ITINERANTE
+     P = { c, s, v, dia (solicitudes por día en toda la ruta),
+           viaje (h entre municipios), jornada (h por parada),
+           fila0, pesos: [participación de cada municipio] }
+     ============================================================ */
+  function Ruta(P0, seed) {
+    var P = Object.assign({}, P0);
+    var R, t, colas, sig, eq, srv, seq, llamados, sumaW, maxW, atendidos, llegaron, ev, visitas, manuales;
+    function nM() { return P.pesos.length; }
+    function tasa(i) { var tot = P.pesos.reduce(function (a, b) { return a + b; }, 0) || 1; return P.dia * (P.pesos[i] || 0) / tot / 1440; }
+    function prox(i) { var r = tasa(i); sig[i] = r > 0 ? t + expo(R, 1 / r) : Infinity; }
+    function dur() { return Math.max(0.2, P.s * (1 + (2 * R() - 1) * P.v)); }
+    function nuevo(i, a) { seq++; llegaron++; var p = { id: seq, a: a, m: i }; colas[i].push(p); ev.push({ t: "llega", p: p }); }
+    function ajustar() {
+      while (srv.length < P.c) srv.push({ p: null, hasta: 0 });
+      if (srv.length > P.c) srv = srv.filter(function (q, k) { return k < P.c || q.p; });
+    }
+    var api = {
+      P: P,
+      reset: function () {
+        R = rng(seed || 11); t = 0; seq = 0; llamados = 0; sumaW = 0; maxW = 0; atendidos = 0; llegaron = 0; ev = []; visitas = 0; manuales = 0;
+        colas = []; sig = [];
+        for (var i = 0; i < nM(); i++) { colas.push([]); }
+        var tot = P.pesos.reduce(function (a, b) { return a + b; }, 0) || 1;
+        for (var k = 0; k < (P.fila0 || 0); k++) {
+          var x = R() * tot, j = 0;
+          while (j < nM() - 1 && x > P.pesos[j]) { x -= P.pesos[j]; j++; }
+          nuevo(j, 0);
+        }
+        for (i = 0; i < nM(); i++) prox(i);
+        srv = []; ajustar();
+        eq = { estado: "viaja", i: 0, desde: -1, resta: P.viaje * 60, enParada: 0, recorrido: 0 };
+      },
+      set: function (k, v) {
+        P[k] = v;
+        if (k === "c") ajustar();
+        if (k === "dia" || k === "pesos") for (var i = 0; i < nM(); i++) prox(i);
+      },
+      llegan: function (k) {
+        var tot = P.pesos.reduce(function (a, b) { return a + b; }, 0) || 1;
+        for (var n = 0; n < k; n++) {
+          var x = R() * tot, j = 0;
+          while (j < nM() - 1 && x > P.pesos[j]) { x -= P.pesos[j]; j++; }
+          nuevo(j, t);
+        }
+        manuales += k;
+      },
+      avanzar: function (dt) {
+        var fin = t + dt;
+        while (t < fin - 1e-9) {
+          var paso = Math.min(1, fin - t);
+          var t2 = t + paso;
+          for (var i = 0; i < nM(); i++) while (sig[i] <= t2) { var ta = sig[i]; t = ta; nuevo(i, ta); prox(i); }
+          t = t2;
+          if (eq.estado === "viaja") {
+            eq.resta -= paso;
+            if (eq.resta <= 0) { eq.estado = "atiende"; eq.enParada = 0; visitas++; ev.push({ t: "visita", m: eq.i }); }
+          } else {
+            eq.enParada += paso;
+            var abierta = eq.enParada < P.jornada * 60;
+            srv.forEach(function (q, k) {
+              if (q.p && q.hasta <= t) { atendidos++; ev.push({ t: "fin", p: q.p, k: k }); q.p = null; }
+              if (!q.p && abierta && colas[eq.i].length && k < P.c) {
+                var p = colas[eq.i].shift(), w = t - p.a;
+                llamados++; sumaW += w; if (w > maxW) maxW = w;
+                q.p = p; q.hasta = t + dur(); ev.push({ t: "llama", p: p, k: k });
+              }
+            });
+            ajustar();
+            if (!abierta && !srv.some(function (q) { return q.p; })) {
+              eq.desde = eq.i; eq.i = (eq.i + 1) % nM(); eq.estado = "viaja"; eq.resta = P.viaje * 60;
+            }
+          }
+        }
+        var e = ev; ev = []; return e;
+      },
+      estado: function () { return { t: t, colas: colas, eq: eq, srv: srv }; },
+      /* minutos hasta que atenderían a alguien que solicita ahora (promedio de los municipios) */
+      siLlegaAhora: function () {
+        var n = nM(), J = P.jornada * 60, V = P.viaje * 60, ciclo = n * (J + V), tot = 0, peso = 0;
+        var cupo = P.s > 0 ? Math.floor(P.c * J / P.s) : 0;
+        if (!cupo) return Infinity;
+        for (var i = 0; i < n; i++) {
+          var k = (i - eq.i + n) % n, hasta;
+          if (eq.estado === "viaja") hasta = Math.max(0, eq.resta) + k * (J + V);
+          else {
+            var resto = Math.max(0, J - eq.enParada);
+            if (k === 0) hasta = resto > 0 ? 0 : ciclo - eq.enParada;
+            else hasta = resto + V + (k - 1) * (J + V);
+          }
+          var delante = colas[i].length;
+          var w = hasta + Math.floor(delante / cupo) * ciclo + (delante % cupo) * P.s / Math.max(1, P.c);
+          var pe = P.pesos[i] || 0; tot += w * pe; peso += pe;
+        }
+        return peso ? tot / peso : Infinity;
+      },
+      kpi: function () {
+        var sumCola = 0, maxCola = 0, sobre15 = 0;
+        cola.forEach(function (p) { var w = t - p.a; sumCola += w; if (w > maxCola) maxCola = w; if (w > 15) sobre15++; });
+        var n = llamados + cola.length;
+        var enAt = srv.filter(function (q) { return q.p; }).length;
+        return {
+          t: t, esperando: cola.length, enAtencion: enAt, atendidos: atendidos, llegaron: llegaron, manuales: manuales,
+          esperaProm: n ? (sumaEspCalled + sumCola) / n : 0,
+          esperaMax: Math.max(maxEspCalled, maxCola),
+          en15: (llamados + sobre15) ? okCalled / (llamados + sobre15) : null,
+          colaMax: colaMax,
+          util: t > 0 && P.c > 0 ? Math.min(1, ocupado / (t * P.c)) : 0,
+          cerrado: t >= cierre(), terminado: api.terminado()
+        };
+      }
+    };
+    api.reset();
+    return api;
+  }
+
+  /* jornadas completas sin animación: espera promedio, % en 15 min y pico de fila */
+  function montecarlo(P, K) {
+    K = K || 14;
+    var esp = 0, ok = 0, tot = 0, pico = 0, maxW = 0;
+    for (var k = 0; k < K; k++) {
+      var o = Oficina(P, 1000 + k * 7919);
+      o.avanzar(P.jornada * 60 + 24 * 60);
+      var x = o.kpi();
+      esp += x.esperaProm; pico += x.colaMax; maxW += x.esperaMax;
+      if (x.en15 !== null) { ok += x.en15; tot++; }
+    }
+    return { espera: esp / K, en15: tot ? ok / tot : 1, pico: pico / K, esperaMax: maxW / K };
+  }
+
+  /* duración que, con este mismo simulador, reproduce la espera promedio real */
+  function calibrarDuracion(P, esperaReal) {
+    var f = function (s) { return montecarlo(Object.assign({}, P, { s: s }), 10).espera; };
+    var lo = 0.5, hi = 60;
+    if (f(lo) >= esperaReal) return { s: lo, ok: false };
+    if (f(hi) <= esperaReal) return { s: hi, ok: false };
+    for (var i = 0; i < 18; i++) { var m = (lo + hi) / 2; if (f(m) < esperaReal) lo = m; else hi = m; }
+    return { s: Math.round((lo + hi) / 2 * 10) / 10, ok: true };
+  }
+
+  /* asesores mínimos para cumplir la promesa: espera promedio ≤ 15 min y al menos 70 % atendidos en 15 min */
+  function asesoresPromesa(P, tope) {
+    tope = tope || 80;
+    var c0 = Math.max(1, Math.ceil(P.dia * P.s / Math.max(1, P.jornada * 60)));
+    for (var c = c0; c <= tope; c++) {
+      var r = montecarlo(Object.assign({}, P, { c: c }), 10);
+      if (r.espera <= 15 && r.en15 >= 0.70) return { c: c, r: r };
+    }
+    return { c: null, r: null };
+  }
+
+  /* ============================================================
+     RUTA DEL ASESOR ITINERANTE
+     P = { c, s, v, dia (solicitudes por día en toda la ruta),
+           viaje (h entre municipios), jornada (h por parada),
+           fila0, pesos: [participación de cada municipio] }
+     ============================================================ */
+  function Ruta(P0, seed) {
+    var P = Object.assign({}, P0);
+    var R, t, colas, sig, eq, srv, seq, llamados, sumaW, maxW, atendidos, llegaron, ev, visitas, manuales;
+    function nM() { return P.pesos.length; }
+    function tasa(i) { var tot = P.pesos.reduce(function (a, b) { return a + b; }, 0) || 1; return P.dia * (P.pesos[i] || 0) / tot / 1440; }
+    function prox(i) { var r = tasa(i); sig[i] = r > 0 ? t + expo(R, 1 / r) : Infinity; }
+    function dur() { return Math.max(0.2, P.s * (1 + (2 * R() - 1) * P.v)); }
+    function nuevo(i, a) { seq++; llegaron++; var p = { id: seq, a: a, m: i }; colas[i].push(p); ev.push({ t: "llega", p: p }); }
+    function ajustar() {
+      while (srv.length < P.c) srv.push({ p: null, hasta: 0 });
+      if (srv.length > P.c) srv = srv.filter(function (q, k) { return k < P.c || q.p; });
+    }
+    var api = {
+      P: P,
+      reset: function () {
+        R = rng(seed || 11); t = 0; seq = 0; llamados = 0; sumaW = 0; maxW = 0; atendidos = 0; llegaron = 0; ev = []; visitas = 0; manuales = 0;
+        colas = []; sig = [];
+        for (var i = 0; i < nM(); i++) { colas.push([]); }
+        var tot = P.pesos.reduce(function (a, b) { return a + b; }, 0) || 1;
+        for (var k = 0; k < (P.fila0 || 0); k++) {
+          var x = R() * tot, j = 0;
+          while (j < nM() - 1 && x > P.pesos[j]) { x -= P.pesos[j]; j++; }
+          nuevo(j, 0);
+        }
+        for (i = 0; i < nM(); i++) prox(i);
+        srv = []; ajustar();
+        eq = { estado: "viaja", i: 0, desde: -1, resta: P.viaje * 60, enParada: 0, recorrido: 0 };
+      },
+      set: function (k, v) {
+        P[k] = v;
+        if (k === "c") ajustar();
+        if (k === "dia" || k === "pesos") for (var i = 0; i < nM(); i++) prox(i);
+      },
+      llegan: function (k) {
+        var tot = P.pesos.reduce(function (a, b) { return a + b; }, 0) || 1;
+        for (var n = 0; n < k; n++) {
+          var x = R() * tot, j = 0;
+          while (j < nM() - 1 && x > P.pesos[j]) { x -= P.pesos[j]; j++; }
+          nuevo(j, t);
+        }
+        manuales += k;
+      },
+      avanzar: function (dt) {
+        var fin = t + dt;
+        while (t < fin - 1e-9) {
+          var paso = Math.min(1, fin - t);
+          var t2 = t + paso;
+          for (var i = 0; i < nM(); i++) while (sig[i] <= t2) { var ta = sig[i]; t = ta; nuevo(i, ta); prox(i); }
+          t = t2;
+          if (eq.estado === "viaja") {
+            eq.resta -= paso;
+            if (eq.resta <= 0) { eq.estado = "atiende"; eq.enParada = 0; visitas++; ev.push({ t: "visita", m: eq.i }); }
+          } else {
+            eq.enParada += paso;
+            var abierta = eq.enParada < P.jornada * 60;
+            srv.forEach(function (q, k) {
+              if (q.p && q.hasta <= t) { atendidos++; ev.push({ t: "fin", p: q.p, k: k }); q.p = null; }
+              if (!q.p && abierta && colas[eq.i].length && k < P.c) {
+                var p = colas[eq.i].shift(), w = t - p.a;
+                llamados++; sumaW += w; if (w > maxW) maxW = w;
+                q.p = p; q.hasta = t + dur(); ev.push({ t: "llama", p: p, k: k });
+              }
+            });
+            ajustar();
+            if (!abierta && !srv.some(function (q) { return q.p; })) {
+              eq.desde = eq.i; eq.i = (eq.i + 1) % nM(); eq.estado = "viaja"; eq.resta = P.viaje * 60;
+            }
+          }
+        }
+        var e = ev; ev = []; return e;
+      },
+      estado: function () { return { t: t, colas: colas, eq: eq, srv: srv }; },
+      /* minutos hasta que atenderían a alguien que solicita ahora (promedio de los municipios) */
+      siLlegaAhora: function () {
+        var n = nM(), ciclo = n * (P.viaje + P.jornada) * 60, tot = 0, peso = 0;
+        var porJornada = P.s > 0 ? P.c * P.jornada * 60 / P.s : 0;
+        for (var i = 0; i < n; i++) {
+          var hasta;
+          if (eq.estado === "atiende" && eq.i === i) hasta = eq.enParada < P.jornada * 60 ? 0 : ciclo - eq.enParada;
+          else {
+            var k = (i - eq.i + n) % n;
+            var base = eq.estado === "viaja" ? Math.max(0, eq.resta) : Math.max(0, P.jornada * 60 - eq.enParada) + P.viaje * 60;
+            hasta = base + Math.max(0, (eq.estado === "viaja" ? k : k - 1)) * (P.viaje + P.jornada) * 60;
+            if (k === 0 && eq.estado === "viaja") hasta = Math.max(0, eq.resta);
+          }
+          var delante = colas[i].length;
+          var w = hasta + (porJornada > 0 ? (delante % Math.max(1, Math.floor(porJornada))) * P.s / Math.max(1, P.c) + Math.floor(delante / Math.max(1, porJornada)) * ciclo : Infinity);
+          var pe = P.pesos[i] || 0; tot += w * pe; peso += pe;
+        }
+        return peso ? tot / peso : Infinity;
+      },
+      kpi: function () {
+        var sumC = 0, maxC = 0, esperando = 0;
+        colas.forEach(function (c) { c.forEach(function (p) { var w = t - p.a; sumC += w; if (w > maxC) maxC = w; esperando++; }); });
+        var n = llamados + esperando;
+        return {
+          t: t, esperando: esperando, atendidos: atendidos, llegaron: llegaron, visitas: visitas, manuales: manuales,
+          esperaProm: n ? (sumaW + sumC) / n : 0, esperaMax: Math.max(maxW, maxC),
+          cobertura: llegaron ? atendidos / llegaron : null,
+          enAtencion: srv.filter(function (q) { return q.p; }).length
+        };
+      }
+    };
+    api.reset();
+    return api;
+  }
+
+  return { Oficina: Oficina, Ruta: Ruta, montecarlo: montecarlo, calibrarDuracion: calibrarDuracion, asesoresPromesa: asesoresPromesa };
+})();
+</script>
+<script>/* ============================================================
+   ESCENAS ANIMADAS (SVG)
+   La animación solo dibuja lo que el motor ya calculó: cada
+   figura camina hacia su sitio a velocidad de pantalla, así se
+   ve fluida a cualquier velocidad de simulación.
+   ============================================================ */
+window.EscenaSim = (function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var W = 640, H = 420;
+  var COL = { espera: "#94A9BF", medio: "#E9A23B", alto: "#D64545", llega: "#7DB8E0", atiende: "#1D6FA6", sale: "#2E9E62", deep: "#0E3F60" };
+
+  function el(t, a, h) { var n = document.createElementNS(NS, t); for (var k in a) n.setAttribute(k, a[k]); if (h) n.innerHTML = h; return n; }
+  function colorEspera(w) { return w > 30 ? COL.alto : w > 15 ? COL.medio : COL.espera; }
+  function figura(esc) {
+    return '<ellipse cx="0" cy="' + (13 * esc) + '" rx="' + (8.5 * esc) + '" ry="' + (2.4 * esc) + '" fill="#0E3F60" opacity=".14"/>' +
+      '<circle class="h" cy="' + (-9.5 * esc) + '" r="' + (6.4 * esc) + '"/>' +
+      '<path class="b" d="M' + (-8.6 * esc) + ',' + (11 * esc) + ' a' + (8.6 * esc) + ',' + (11.5 * esc) + ' 0 0 1 ' + (17.2 * esc) + ',0 z"/>';
+  }
+  function defs(id, acento) {
+    return '<defs>' +
+      '<linearGradient id="' + id + 'piso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#EEF5FB"/></linearGradient>' +
+      '<linearGradient id="' + id + 'marca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FB4DD"/><stop offset="1" stop-color="#1D6FA6"/></linearGradient>' +
+      '<filter id="' + id + 'sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="3.5" flood-color="#0E3F60" flood-opacity=".16"/></filter>' +
+      '<pattern id="' + id + 'bal" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#1D6FA6" stroke-opacity=".05" stroke-width="1.4"/></pattern>' +
+      '<radialGradient id="' + id + 'halo"><stop offset="0" stop-color="' + acento + '" stop-opacity=".35"/><stop offset="1" stop-color="' + acento + '" stop-opacity="0"/></radialGradient>' +
+    '</defs>';
+  }
+
+  /* ============================================================
+     OFICINA
+     ============================================================ */
+  function Oficina(svg, opt) {
+    var id = "o" + Math.random().toString(36).slice(2, 7);
+    var modelo = opt.modelo || "OAA", acento = opt.acento || "#E8792B";
+    var conTurnero = modelo === "OAA" || modelo === "PAF" || modelo === "PAA-R";
+    var tercero = modelo === "POD";
+    var ENTRADA = { x: 34, y: 372 }, SALIDA = { x: 34, y: 84 };
+    var sillas = [], depie = [], puestos = [], vis = {}, saliendo = [], escala = 1, ultimo = null;
+    var capaG, gMas, tMas, tLlama, tPuesto, gPuestos;
+
+    function geometria(nT, nC) {
+      sillas = []; depie = []; puestos = [];
+      var ax = 128, ay = 104, aw = 300, ah = nT ? 188 : 0;
+      if (nT) {
+        var mejor = null;
+        for (var cols = 1; cols <= 8; cols++) {
+          var cw = aw / cols, seat = Math.min(26, (cw - 10) / 3), ch = seat * 1.5 + 10, rows = Math.ceil(nT / cols);
+          if (rows * ch > ah) { seat = Math.min(seat, (ah / rows - 10) / 1.5); ch = seat * 1.5 + 10; }
+          if (seat > 7 && (!mejor || seat > mejor.seat + 0.01)) mejor = { cols: cols, seat: seat, cw: cw, ch: ch };
+        }
+        if (!mejor) { var c2 = 8, r2 = Math.ceil(nT / c2); mejor = { cols: c2, seat: Math.max(4, (ah / r2 - 6) / 1.5), cw: aw / c2, ch: ah / r2 }; }
+        escala = Math.max(0.42, Math.min(1, mejor.seat / 24));
+        for (var t = 0; t < nT; t++) {
+          var cx = t % mejor.cols, cy = Math.floor(t / mejor.cols);
+          var x0 = ax + cx * mejor.cw + (mejor.cw - mejor.seat * 3) / 2, y0 = ay + cy * mejor.ch + mejor.ch / 2;
+          for (var j = 0; j < 3; j++) sillas.push({ x: x0 + mejor.seat * (j + 0.5), y: y0, w: mejor.seat, t: t, j: j, oc: null });
+        }
+      } else escala = 0.8;
+      /* zona de pie */
+      var dy0 = nT ? 322 : 112, dy1 = 392, dx0 = 158, dx1 = 428;
+      var paso = 26 * Math.max(0.7, escala), filas = Math.max(1, Math.floor((dy1 - dy0) / (paso * 1.25)) + 1), porFila = Math.floor((dx1 - dx0) / paso) + 1;
+      for (var f = 0; f < filas; f++) for (var k = 0; k < porFila; k++) depie.push({ x: dx0 + k * paso, y: dy0 + f * paso * 1.25, oc: null });
+      /* puestos */
+      var cols2 = nC <= 7 ? 1 : nC <= 16 ? 2 : 3, porCol = Math.ceil(nC / cols2), alto = Math.min(54, 340 / Math.max(1, porCol));
+      var anchoCol = 176 / cols2;
+      for (var i = 0; i < nC; i++) {
+        var col = Math.floor(i / porCol), fila = i % porCol;
+        var y = 60 + (340 - porCol * alto) / 2 + fila * alto + alto / 2;
+        var x = 452 + col * anchoCol;
+        puestos.push({ x: x, y: y, w: anchoCol - 8, h: Math.max(14, alto - 8), n: i + 1 });
+      }
+    }
+
+    function dibujar(nT, nC) {
+      geometria(nT, nC);
+      var s = defs(id, acento);
+      var m = tercero ? 22 : 10;
+      if (tercero) s += '<rect x="4" y="4" width="' + (W - 8) + '" height="' + (H - 8) + '" rx="20" fill="#EEF1F5" stroke="#B9C7D6" stroke-width="2" stroke-dasharray="9 7"/>' +
+        '<text x="22" y="18" font-size="10.5" fill="#8496A8" font-weight="700">Espacio facilitado por un tercero (IPS, alcaldía o secretaría de salud)</text>';
+      s += '<rect x="' + m + '" y="' + (m + 8) + '" width="' + (W - 2 * m) + '" height="' + (H - 2 * m - 8) + '" rx="18" fill="url(#' + id + 'piso)" stroke="#DCE6F0" stroke-width="2"/>' +
+           '<rect x="' + m + '" y="' + (m + 8) + '" width="' + (W - 2 * m) + '" height="' + (H - 2 * m - 8) + '" rx="18" fill="url(#' + id + 'bal)"/>';
+      /* puertas */
+      s += '<rect x="' + (m - 5) + '" y="344" width="10" height="58" rx="5" fill="url(#' + id + 'marca)"/><text x="' + (m + 12) + '" y="410" font-size="10.5" fill="#7B8EA3" font-weight="700">Entrada</text>' +
+           '<rect x="' + (m - 5) + '" y="60" width="10" height="52" rx="5" fill="#2E9E62" opacity=".85"/><text x="' + (m + 12) + '" y="56" font-size="10.5" fill="#7B8EA3" font-weight="700">Salida</text>';
+      if (conTurnero) {
+        s += '<g filter="url(#' + id + 'sh)"><rect x="52" y="268" width="50" height="62" rx="9" fill="url(#' + id + 'marca)"/>' +
+             '<rect x="60" y="277" width="34" height="26" rx="4" fill="#fff" opacity=".95"/><rect x="65" y="283" width="24" height="3.5" rx="1.7" fill="#6FB4DD"/>' +
+             '<rect x="65" y="290" width="16" height="3.5" rx="1.7" fill="#6FB4DD" opacity=".6"/><circle cx="77" cy="316" r="5.5" fill="' + acento + '"/></g>' +
+             '<text x="77" y="344" font-size="10" fill="#5B7187" font-weight="700" text-anchor="middle">Turno</text>';
+        s += '<g filter="url(#' + id + 'sh)"><rect x="178" y="22" width="206" height="56" rx="11" fill="#0E3F60"/>' +
+             '<circle cx="368" cy="38" r="4.5" fill="' + acento + '" class="late"/>' +
+             '<text x="192" y="42" font-size="9" fill="#9FC2DC" font-weight="700" letter-spacing="1.4">LLAMANDO</text>' +
+             '<text class="tl" x="192" y="68" font-size="19" fill="#fff" font-weight="800">—</text>' +
+             '<text class="tp" x="372" y="68" font-size="12" fill="' + acento + '" font-weight="700" text-anchor="end">—</text></g>';
+      } else {
+        s += '<text x="280" y="52" font-size="12" fill="#5B7187" font-weight="700" text-anchor="middle">Fila de atención por orden de llegada</text>';
+      }
+      s += '<text x="128" y="96" font-size="11" fill="#5B7187" font-weight="700">' +
+           (nT ? "Sala de espera · " + nT + (nT === 1 ? " tándem · " : " tándems · ") + nT * 3 + " sillas" : "Sin tándems: todos esperan de pie") + "</text>";
+      var porT = {};
+      sillas.forEach(function (p) { (porT[p.t] || (porT[p.t] = [])).push(p); });
+      Object.keys(porT).forEach(function (t) {
+        var a = porT[t][0], b = porT[t][2], w = a.w;
+        s += '<g><rect x="' + (a.x - w / 2 - 2) + '" y="' + (a.y + w * 0.18) + '" width="' + (b.x - a.x + w + 4) + '" height="' + (w * 0.32) + '" rx="' + (w * 0.16) + '" fill="#C9D7E6"/>';
+        porT[t].forEach(function (p) {
+          s += '<rect x="' + (p.x - w * 0.42) + '" y="' + (p.y - w * 0.55) + '" width="' + (w * 0.84) + '" height="' + (w * 0.62) + '" rx="' + (w * 0.18) + '" fill="#E3ECF5" stroke="#D2DEEA"/>';
+        });
+        s += "</g>";
+      });
+      if (nT) s += '<text x="158" y="' + (depie[0].y - 14) + '" font-size="10" fill="#B0413E" font-weight="700" opacity=".8">De pie</text>' +
+                   '<line x1="128" x2="430" y1="' + (depie[0].y - 26) + '" y2="' + (depie[0].y - 26) + '" stroke="#DCE6F0" stroke-dasharray="4 5"/>';
+      /* puestos */
+      s += '<text x="452" y="48" font-size="11" fill="#5B7187" font-weight="700">' + (tercero ? "Módulo de Nueva EPS" : "Puestos de atención") + "</text>";
+      s += '<g class="gp">';
+      puestos.forEach(function (p, i) {
+        var h = p.h, w = p.w, fs = Math.max(8, Math.min(11, h * 0.36));
+        s += '<g class="pu" data-k="' + i + '"><rect x="' + (p.x + 16) + '" y="' + (p.y - h / 2) + '" width="' + (w - 16) + '" height="' + h + '" rx="' + Math.min(9, h / 3) + '" fill="#fff" stroke="#DCE6F0" stroke-width="1.5" filter="url(#' + id + 'sh)"/>' +
+          '<rect class="bar" x="' + (p.x + 16) + '" y="' + (p.y - h / 2) + '" width="5" height="' + h + '" rx="2.5" fill="#B9C7D6"/>' +
+          '<text x="' + (p.x + 27) + '" y="' + (p.y + fs * 0.36) + '" font-size="' + fs + '" fill="#5B7187" font-weight="700">' + p.n + "</text>" +
+          '<rect x="' + (p.x + w - 34 * Math.min(1, h / 40)) + '" y="' + (p.y - h * 0.26) + '" width="' + (16 * Math.min(1, h / 40)) + '" height="' + (h * 0.42) + '" rx="2" fill="#0E3F60"/>' +
+          '<circle cx="' + (p.x + w - 9 * Math.min(1, h / 40)) + '" cy="' + (p.y - h * 0.12) + '" r="' + (h * 0.17) + '" fill="#0E3F60"/>' +
+          '<path d="M' + (p.x + w - 9 * Math.min(1, h / 40) - h * 0.22) + ',' + (p.y + h * 0.36) + ' a' + (h * 0.22) + ',' + (h * 0.26) + ' 0 0 1 ' + (h * 0.44) + ',0z" fill="#1D6FA6"/></g>';
+      });
+      s += "</g>";
+      s += '<g class="gente"></g>';
+      s += '<g class="mas" opacity="0" transform="translate(372,404)"><rect x="-62" y="-15" width="124" height="28" rx="14" fill="#fff" stroke="' + acento + '" stroke-width="1.8"/>' +
+           '<text class="mt" x="0" y="4" font-size="11.5" font-weight="800" fill="' + acento + '" text-anchor="middle"></text></g>';
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = s;
+      capaG = svg.querySelector(".gente"); gMas = svg.querySelector(".mas"); tMas = svg.querySelector(".mt");
+      tLlama = svg.querySelector(".tl"); tPuesto = svg.querySelector(".tp"); gPuestos = svg.querySelectorAll(".pu");
+      vis = {}; saliendo = [];
+      if (ultimo && tLlama) { tLlama.textContent = ultimo.a; tPuesto.textContent = ultimo.b; }
+    }
+
+    function crear(p, desde) {
+      var g = el("g", { "class": "fig" }, figura(escala));
+      capaG.appendChild(g);
+      var v = { p: p, g: g, x: desde.x, y: desde.y, tx: desde.x, ty: desde.y, slot: null, estado: "espera", fase: Math.random() * 6 };
+      vis[p.id] = v; return v;
+    }
+    function soltar(v) { if (v.slot) { v.slot.oc = null; v.slot = null; } }
+    function pintar(v, c) { if (v.c !== c) { v.c = c; v.g.querySelector(".h").setAttribute("fill", c); v.g.querySelector(".b").setAttribute("fill", c); } }
+
+    function sync(est, eventos, dtReal, saltar) {
+      /* eventos del motor */
+      eventos.forEach(function (e) {
+        if (e.t === "llama") {
+          var v = vis[e.p.id];
+          var pu = puestos[e.k];
+          if (!pu) return;
+          if (!v) v = crear(e.p, saltar ? { x: pu.x, y: pu.y } : ENTRADA);
+          soltar(v); v.estado = "atiende"; v.tx = pu.x + 2; v.ty = pu.y + 2;
+          if (tLlama) { ultimo = { a: "A-" + String(e.p.turno).padStart(3, "0"), b: "Puesto " + pu.n }; tLlama.textContent = ultimo.a; tPuesto.textContent = ultimo.b; }
+        } else if (e.t === "fin") {
+          var v2 = vis[e.p.id];
+          if (!v2) return;
+          v2.estado = "sale"; v2.tx = SALIDA.x + 18; v2.ty = SALIDA.y + 4;
+          delete vis[e.p.id]; saliendo.push(v2);
+        }
+      });
+      if (saltar) est.srv.forEach(function (q, k) {
+        if (q.p && !vis[q.p.id] && puestos[k]) { var v0 = crear(q.p, { x: puestos[k].x + 2, y: puestos[k].y + 2 }); v0.estado = "atiende"; }
+      });
+      /* fila visible: los primeros de la cola, en orden de turno */
+      var cola = est.cola, cupo = sillas.length + depie.length, visibles = Math.min(cola.length, cupo);
+      var libresS = sillas.filter(function (x) { return !x.oc; });
+      for (var i = 0; i < visibles; i++) {
+        var p = cola[i], v = vis[p.id];
+        if (!v) v = crear(p, ENTRADA);
+        if (!v.slot) {
+          var s = libresS.shift() || depie.filter(function (x) { return !x.oc; })[0];
+          if (s) { s.oc = p.id; v.slot = s; v.tx = s.x; v.ty = s.y - (s.w ? s.w * 0.15 : 0); }
+          if (saltar && s) { v.x = v.tx; v.y = v.ty; }
+        }
+      }
+      /* si se libera una silla, pasa a sentarse el que más lleva de pie */
+      libresS = sillas.filter(function (x) { return !x.oc; });
+      if (libresS.length) {
+        var dePie = Object.keys(vis).map(function (k) { return vis[k]; }).filter(function (v) { return v.slot && !v.slot.w; })
+          .sort(function (a, b) { return a.p.turno - b.p.turno; });
+        while (libresS.length && dePie.length) {
+          var v3 = dePie.shift(), s3 = libresS.shift();
+          v3.slot.oc = null; s3.oc = v3.p.id; v3.slot = s3; v3.tx = s3.x; v3.ty = s3.y - s3.w * 0.15;
+        }
+      }
+      var ocultos = cola.length - visibles;
+      gMas.setAttribute("opacity", ocultos > 0 ? "1" : "0");
+      if (ocultos > 0) tMas.textContent = "+" + ocultos.toLocaleString("es-CO") + " esperan afuera";
+      /* puestos ocupados */
+      for (var k = 0; k < gPuestos.length; k++) {
+        var q = est.srv[k], b = gPuestos[k].querySelector(".bar");
+        b.setAttribute("fill", q && q.p ? acento : "#B9C7D6");
+        gPuestos[k].setAttribute("opacity", q && q.retiro ? ".45" : "1");
+      }
+      /* movimiento */
+      var vel = 520 * dtReal;
+      function mover(v) {
+        var dx = v.tx - v.x, dy = v.ty - v.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > vel) { v.x += dx / d * vel; v.y += dy / d * vel; v.fase += dtReal * 14; v.anda = true; }
+        else { v.x = v.tx; v.y = v.ty; v.anda = false; }
+        var bob = v.anda ? -Math.abs(Math.sin(v.fase)) * 1.8 : 0;
+        v.g.setAttribute("transform", "translate(" + v.x.toFixed(1) + "," + (v.y + bob).toFixed(1) + ")");
+        return d <= vel;
+      }
+      Object.keys(vis).forEach(function (k) {
+        var v = vis[k];
+        if (v.estado === "atiende") pintar(v, COL.atiende);
+        else pintar(v, v.anda && !v.slot ? COL.llega : colorEspera(est.t - v.p.a));
+        mover(v);
+      });
+      saliendo = saliendo.filter(function (v) {
+        pintar(v, COL.sale);
+        if (mover(v)) { v.g.remove(); return false; }
+        return true;
+      });
+      /* figuras de quienes ya no están en la cola ni en un puesto (por ejemplo, tras un reinicio) */
+      var vivos = {};
+      cola.forEach(function (p) { vivos[p.id] = 1; });
+      est.srv.forEach(function (q) { if (q.p) vivos[q.p.id] = 1; });
+      Object.keys(vis).forEach(function (k) { if (!vivos[k]) { soltar(vis[k]); vis[k].g.remove(); delete vis[k]; } });
+    }
+
+    return {
+      construir: function (nT, nC) { dibujar(nT, nC); },
+      limpiar: function () { ultimo = null; dibujar(sillas.length / 3, puestos.length); },
+      sync: sync,
+      sillas: function () { return sillas.length; }
+    };
+  }
+
+  /* ============================================================
+     RUTA DEL ASESOR ITINERANTE
+     ============================================================ */
+  function Ruta(svg, opt) {
+    var id = "r" + Math.random().toString(36).slice(2, 7), acento = opt.acento || "#E8792B";
+    var P = [], gPer, gEq, eqFig, base;
+    function titulo(t) { return String(t || "").toLowerCase().replace(/(^|[\s(-])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+
+    function ubicar(munis) {
+      var pts = munis.map(function (m) { return { lat: m.lat, lon: m.lon, n: m.muni }; });
+      var ok = pts.filter(function (p) { return p.lat != null && p.lon != null; });
+      var x0 = 70, x1 = 570, y0 = 80, y1 = 330;
+      if (ok.length >= 2) {
+        var la0 = Math.min.apply(null, ok.map(function (p) { return p.lat; })), la1 = Math.max.apply(null, ok.map(function (p) { return p.lat; }));
+        var lo0 = Math.min.apply(null, ok.map(function (p) { return p.lon; })), lo1 = Math.max.apply(null, ok.map(function (p) { return p.lon; }));
+        var sx = (x1 - x0) / Math.max(1e-6, lo1 - lo0), sy = (y1 - y0) / Math.max(1e-6, la1 - la0), sc = Math.min(sx, sy);
+        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, mlo = (lo0 + lo1) / 2, mla = (la0 + la1) / 2;
+        pts.forEach(function (p, i) {
+          if (p.lat == null) { p.x = x0 + (i + 0.5) * (x1 - x0) / pts.length; p.y = cy; }
+          else { p.x = cx + (p.lon - mlo) * sc; p.y = cy - (p.lat - mla) * sc; }
+        });
+      } else pts.forEach(function (p, i) { var a = i / Math.max(1, pts.length) * Math.PI * 2; p.x = 320 + Math.cos(a) * 150 * (pts.length > 1 ? 1 : 0); p.y = 205 + Math.sin(a) * 100 * (pts.length > 1 ? 1 : 0); });
+      /* separa los puntos muy cercanos */
+      for (var it = 0; it < 60; it++) for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+        var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        if (d < 120) { var f = (120 - d) / 2 / d; pts[i].x -= dx * f; pts[i].y -= dy * f; pts[j].x += dx * f; pts[j].y += dy * f; }
+      }
+      pts.forEach(function (p) { p.x = Math.max(70, Math.min(570, p.x)); p.y = Math.max(78, Math.min(330, p.y)); });
+      return pts;
+    }
+
+    function dibujar(munis) {
+      P = ubicar(munis);
+      var s = defs(id, acento);
+      s += '<rect x="8" y="8" width="' + (W - 16) + '" height="' + (H - 16) + '" rx="18" fill="url(#' + id + 'piso)" stroke="#DCE6F0" stroke-width="2"/>' +
+           '<rect x="8" y="8" width="' + (W - 16) + '" height="' + (H - 16) + '" rx="18" fill="url(#' + id + 'bal)"/>';
+      for (var k = 0; k < 5; k++) s += '<ellipse cx="' + (160 + k * 90) + '" cy="' + (210 + (k % 2 ? 30 : -30)) + '" rx="' + (120 + k * 12) + '" ry="' + (70 + k * 6) + '" fill="none" stroke="#1D6FA6" stroke-opacity=".05" stroke-width="10"/>';
+      s += '<text x="26" y="34" font-size="11" fill="#5B7187" font-weight="700">Ruta del asesor itinerante · ubicación según coordenadas del portafolio</text>';
+      if (P.length > 1) {
+        var d = "M" + P[0].x + " " + P[0].y;
+        P.forEach(function (p) { d += " L" + p.x + " " + p.y; });
+        d += " Z";
+        s += '<path d="' + d + '" stroke="#9DB3C9" stroke-width="3" fill="none" stroke-dasharray="8 9" class="flujo"/>';
+      }
+      P.forEach(function (p, i) {
+        s += '<g class="mu" data-i="' + i + '"><circle class="halo" cx="' + p.x + '" cy="' + p.y + '" r="44" fill="url(#' + id + 'halo)" opacity="0"/>' +
+          '<ellipse cx="' + p.x + '" cy="' + (p.y + 16) + '" rx="11" ry="3" fill="#0E3F60" opacity=".15"/>' +
+          '<path d="M' + p.x + ' ' + (p.y - 26) + ' a15,15 0 0 1 15,15 c0,11 -15,26 -15,26 c0,0 -15,-15 -15,-26 a15,15 0 0 1 15,-15z" fill="url(#' + id + 'marca)" filter="url(#' + id + 'sh)"/>' +
+          '<circle cx="' + p.x + '" cy="' + (p.y - 11) + '" r="5.5" fill="#fff"/>' +
+          '<text x="' + p.x + '" y="' + (p.y + 32) + '" font-size="11" fill="#10314C" font-weight="800" text-anchor="middle">' + titulo(p.n) + '</text>' +
+          '<text class="cola" x="' + p.x + '" y="' + (p.y + 46) + '" font-size="10.5" fill="' + acento + '" font-weight="700" text-anchor="middle"></text></g>';
+      });
+      s += '<g class="gente"></g><g class="eq"></g>';
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = s;
+      gPer = svg.querySelector(".gente"); gEq = svg.querySelector(".eq");
+      base = P.length ? { x: P[0].x - 70, y: Math.min(370, P[0].y + 70) } : { x: 320, y: 210 };
+      gEq.innerHTML = '<g class="eqf"><ellipse cx="0" cy="17" rx="15" ry="3.6" fill="#0E3F60" opacity=".16"/>' +
+        '<g class="veh"><rect x="-20" y="-12" width="40" height="20" rx="6" fill="' + acento + '"/><rect x="-11" y="-21" width="22" height="11" rx="4" fill="' + acento + '" opacity=".85"/>' +
+        '<circle cx="-11" cy="9" r="5.5" fill="#0E3F60"/><circle cx="11" cy="9" r="5.5" fill="#0E3F60"/></g>' +
+        '<g class="pie" opacity="0"><circle cy="-13" r="9" fill="' + acento + '"/><path d="M-11,14 a11,14 0 0 1 22,0z" fill="' + acento + '"/><rect x="9" y="-4" width="13" height="11" rx="2" fill="#0E3F60"/></g>' +
+        '<text class="nas" x="0" y="-26" font-size="10" font-weight="800" fill="#0E3F60" text-anchor="middle"></text></g>';
+      eqFig = gEq.querySelector(".eqf");
+    }
+
+    function sync(est, P0) {
+      if (!P.length) return;
+      var eq = est.eq, pos;
+      var hasta = P[eq.i] || P[0], desde = eq.desde >= 0 ? P[eq.desde] : base;
+      if (eq.estado === "viaja") {
+        var tot = P0.viaje * 60, f = tot > 0 ? Math.min(1, Math.max(0, 1 - eq.resta / tot)) : 1;
+        var x0 = desde.x, y0 = desde.y;
+        if (P.length === 1) { x0 = base.x; y0 = base.y; }
+        pos = { x: x0 + (hasta.x + 40 - x0) * f, y: y0 + (hasta.y - 6 - y0) * f };
+      } else pos = { x: hasta.x + 40, y: hasta.y - 6 };
+      eqFig.setAttribute("transform", "translate(" + pos.x.toFixed(1) + "," + pos.y.toFixed(1) + ")");
+      eqFig.querySelector(".veh").setAttribute("opacity", eq.estado === "viaja" ? "1" : "0");
+      eqFig.querySelector(".pie").setAttribute("opacity", eq.estado === "viaja" ? "0" : "1");
+      eqFig.querySelector(".nas").textContent = P0.c > 1 ? "×" + P0.c : "";
+      var mus = svg.querySelectorAll(".mu");
+      var html = "";
+      est.colas.forEach(function (c, i) {
+        var m = mus[i]; if (!m) return;
+        m.querySelector(".halo").setAttribute("opacity", eq.estado === "atiende" && eq.i === i ? "1" : "0");
+        m.querySelector(".cola").textContent = c.length ? c.length.toLocaleString("es-CO") + (c.length === 1 ? " espera" : " esperan") : "";
+        var p = P[i];
+        for (var k = 0; k < Math.min(8, c.length); k++) {
+          var w = est.t - c[k].a, col = w > 4320 ? COL.alto : w > 1440 ? COL.medio : COL.espera;
+          var x = p.x - 46 + (k % 4) * 13, y = p.y - 40 - Math.floor(k / 4) * 15;
+          html += '<g transform="translate(' + x + ',' + y + ')">' + figura(0.55).replace(/class="h"/, 'fill="' + col + '"').replace(/class="b"/, 'fill="' + col + '"') + "</g>";
+        }
+      });
+      est.srv.forEach(function (q, k) {
+        if (!q.p || eq.estado !== "atiende") return;
+        var p = P[eq.i];
+        html += '<g transform="translate(' + (p.x + 64 + k * 14) + ',' + (p.y - 4) + ')">' + figura(0.6).replace(/class="h"/, 'fill="' + COL.atiende + '"').replace(/class="b"/, 'fill="' + COL.atiende + '"') + "</g>";
+      });
+      gPer.innerHTML = html;
+    }
+
+    return { construir: dibujar, sync: sync };
+  }
+
+  return { Oficina: Oficina, Ruta: Ruta, COL: COL };
+})();
+</script>
+<script>/* ============================================================
+   SIMULADOR DE CAPACIDAD · interfaz
+   Dirección de Experiencia Presencial · Nueva EPS
+   ============================================================ */
+(function () {
+  "use strict";
+  var D = window.DatosSim, M = window.MotorSim, E = window.EscenaSim;
+  var $ = function (id) { return document.getElementById(id); };
+  var DATA = null, MODO = "of", SEL = null, ESC = {}, corriendo = false, VEL = 5, SEMILLA = 2026;
+  var META_15 = 0.70, CAP = D.CAP_DIA;
+
+  /* ---------- formato ---------- */
+  function mil(v, d) { if (v === null || v === undefined || !isFinite(v)) return "—"; return Number(v).toLocaleString("es-CO", { maximumFractionDigits: d || 0, minimumFractionDigits: 0 }); }
+  function dec(v, d) { return mil(v, d === undefined ? 1 : d); }
+  function pct(v) { return v === null || v === undefined || !isFinite(v) ? "—" : Math.round(v * 100) + "%"; }
+  function tiempo(m) {
+    if (m === null || m === undefined || !isFinite(m)) return "—";
+    if (m < 1) return "<1 min";
+    if (m < 60) return Math.round(m) + " min";
+    if (m < 1440) { var h = Math.floor(m / 60), mm = Math.round(m % 60); if (mm === 60) { h++; mm = 0; } return h + " h " + (mm < 10 ? "0" : "") + mm + " min"; }
+    return dec(m / 1440, 1) + " días";
+  }
+  function hora(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    var h = Math.floor(min / 60), m = Math.floor(min % 60), ap = h < 12 ? "a. m." : "p. m.", h12 = h % 12 || 12;
+    return h12 + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+  }
+  function titulo(t) { return String(t || "").toLowerCase().replace(/(^|[\s(\/-])([a-záéíóúñü])/g, function (x, a, b) { return a + b.toUpperCase(); }).replace(/\b(De|Del|La|Las|Los|Y|En)\b/g, function (w) { return w.toLowerCase(); }).replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function mesesTxt(o) {
+    var N = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    var m = (o && o.mesesUsados) || [];
+    if (!m.length) return "sin meses con datos";
+    return m.length === 1 ? N[m[0] - 1] : N[m[0] - 1] + " a " + N[m[m.length - 1] - 1];
+  }
+  var NOMBRE_MODELO = { OAA: "Oficina de Atención al Afiliado", PAF: "Punto de Atención Facilitado", PAA: "Punto de Atención al Afiliado", "PAA-R": "Punto de Atención al Afiliado resolutivo", POD: "Punto de Operación Delegada", "A-IT": "Asesor itinerante" };
+  function nivelUso(u) {
+    if (u === null || u === undefined || !isFinite(u)) return { c: "na", t: "Sin dato" };
+    if (u <= 1) return { c: "ok", t: "Capacidad óptima" };
+    if (u <= 1.1) return { c: "cr", t: "Capacidad crítica" };
+    return { c: "mc", t: "Capacidad muy crítica" };
+  }
+  function medClase(t) { var x = D.n(t); return /MUY/.test(x) ? "mc" : /CRITICA/.test(x) ? "cr" : /OPTIMA/.test(x) ? "ok" : "na"; }
+
+  /* ============================================================
+     AYUDAS (al pasar el cursor)
+     ============================================================ */
+  function fuenteOf(s) { return SEL && SEL.o ? SEL.o : null; }
+  var TIPS = {
+    afi: function (s) {
+      var o = fuenteOf(s);
+      return { t: "Población afiliada", d: "Afiliados que atiende la oficina. Si cambian, las llegadas cambian en la misma proporción, porque se mantiene la tasa de visitas de la oficina.",
+        fx: "llegadas por día = afiliados × tasa de visitas ÷ 10.000 ÷ días hábiles\ntasa de visitas = visitas del mes ÷ afiliados × 10.000",
+        src: o ? "Portafolio: población " + (o.afiBase || "") + ". Regla de dimensionamiento: 1 asesor por cada 10.000 afiliados." : "Portafolio de oficinas (población afiliada activa)." };
+    },
+    dia: function (s) {
+      var o = fuenteOf(s);
+      return { t: "Afiliados que llegan", d: "Llegan al azar durante la jornada, como en la realidad. Elige si lo quieres ver por minuto, por hora o por día.",
+        fx: "por hora = por día ÷ horas de la jornada\npor minuto = por hora ÷ 60",
+        src: o ? "Informe de capacidad: promedio de visitas efectivas por día, " + mesesTxt(o) + "." : "Informe de capacidad (Promedio Día)." };
+    },
+    fila0: function () {
+      return { t: "Esperan antes de abrir", d: "Afiliados que ya están en la puerta cuando la oficina abre. Entran todos al iniciar la jornada y se suman a las llegadas del día. Si lo cambias con la simulación en marcha, se aplica al reiniciar.",
+        src: "No está en las bases: ingresa lo que reporta el coordinador de la oficina." };
+    },
+    jornada: function (s) {
+      var o = fuenteOf(s);
+      return { t: "Jornada de atención", d: "Horas en que la oficina recibe afiliados. Al cierre ya no entra nadie más, pero se atiende a quienes quedaron. Define también la capacidad por jornada.",
+        src: o && o.jornada ? "Horario del portafolio (lunes a jueves): " + o.horario : "Horario del portafolio. Si la oficina no tiene horario registrado, arranca en 8 horas." };
+    },
+    c: function (s) {
+      var o = fuenteOf(s);
+      return { t: s === "ideal" ? "Asesores atendiendo (ideal)" : "Asesores atendiendo", d: "Asesores atendiendo al mismo tiempo. Puedes cambiarlo en plena simulación: un puesto que se cierra termina primero la atención que lleva." +
+          (s === "ideal" ? " En el escenario ideal arranca con los asesores mínimos para cumplir la promesa de servicio." : ""),
+        fx: s === "ideal" ? "mínimo de asesores con espera promedio ≤ 15 min\ny al menos 70 % atendidos en 15 min o menos" : null,
+        src: o ? "Informe de capacidad: promedio de asesores conectados al sistema de gestión de filas (Asesores_en_OAA), " + mesesTxt(o) + "." : "Informe de capacidad (Asesores_en_OAA)." };
+    },
+    s: function (s) {
+      var o = fuenteOf(s);
+      return { t: "Duración de la atención", d: "Minutos promedio de cada atención. Las bases no registran este dato: se toma la duración con la que este mismo simulador reproduce la espera promedio real de la oficina.",
+        fx: "referencia del informe: 71 atenciones por asesor al día",
+        src: o && o.espera != null ? "Calibrada con la espera real de " + tiempo(o.espera) + " (" + mesesTxt(o) + ")." : "Sin espera registrada: se usa el tiempo disponible por atención (jornada × asesores ÷ visitas del día)." };
+    },
+    tandems: function (s) {
+      var o = fuenteOf(s), c = o && o.catalogo;
+      return { t: "Tándems de 3 sillas", d: "Bancas de tres sillas en la sala de espera. Quien no alcanza silla espera de pie.", fx: "sillas = tándems × 3",
+        src: c ? "Catálogo de oficinas: " + (s === "ideal" ? "# Tándems ideal" + (c.tandemsIdeal == null ? " (sin dato: se calcula con el pico de la fila)" : "") : "# Tándems actual") + "." : "Catálogo de oficinas (# Tándems)." };
+    },
+    v: function () {
+      return { t: "Variabilidad de la atención", d: "Qué tanto cambia cada atención frente al promedio. Fija: todas duran lo mismo. Baja: ±25 %. Media: ±50 %. Alta: ±75 %. Con 10 min, en media cada atención dura entre 5 y 15 min.",
+        fx: "duración = promedio × (1 ± variabilidad), al azar" };
+    },
+    nM: function () { return { t: "Municipios en la ruta", d: "Municipios con asesor itinerante que recorre la ruta, en el orden del mapa. Más municipios alargan el ciclo y la espera entre visitas.", src: "Portafolio: municipios con modelo A-IT en el departamento." }; },
+    viaje: function () {
+      return { t: "Desplazamiento entre municipios", d: "Horas de viaje de un municipio al siguiente.",
+        src: SEL && SEL.km ? "Las bases no traen tiempos de viaje. La distancia en línea recta entre municipios de la ruta es de " + mil(SEL.km) + " km en promedio; arranca en 1 hora por cada 30 km: ajústalo a la realidad de la vía." : "Las bases no traen tiempos de viaje: ajústalo a la realidad de la vía." };
+    },
+    jornadaR: function (s) { return { t: "Horas de atención por municipio", d: "Horas que el asesor atiende en cada municipio antes de seguir. También define la capacidad por jornada." + (s === "ideal" ? " En el ideal arranca con las horas mínimas que siguen cubriendo la demanda: el ciclo se acorta y la espera baja." : ""), src: "Mediana de las jornadas de las oficinas del departamento (horario del portafolio)." }; },
+    cR: function (s) { return { t: "Asesores itinerantes", d: "Asesores que viajan juntos y atienden al mismo tiempo en cada parada." + (s === "ideal" ? " En el ideal arranca con los mínimos para que la capacidad del ciclo cubra la demanda." : ""),
+      fx: s === "ideal" ? "uso de la capacidad del ciclo ≤ 100 %" : null }; },
+    afiR: function () { return { t: "Población afiliada de la ruta", d: "Afiliados de los municipios de la ruta. Las solicitudes cambian en la misma proporción.", fx: "solicitudes por día = afiliados × tasa de visitas del departamento ÷ 10.000 ÷ días hábiles", src: "Portafolio (población afiliada activa por municipio)." }; },
+    diaR: function () { return { t: "Solicitudes de atención", d: "Afiliados de la ruta que buscan atención, repartidos entre los municipios según sus afiliados. Se acumulan mientras el asesor no llega.",
+      src: SEL && SEL.tasa ? "Tasa de visitas del departamento: " + dec(SEL.tasa, 1) + " visitas al mes por cada 10.000 afiliados (oficinas del informe de capacidad)." : "" }; },
+    sR: function () { return { t: "Duración de la atención", d: "Minutos promedio de cada atención durante la visita.", src: SEL && SEL.durFuente ? SEL.durFuente : "" }; },
+    /* indicadores */
+    kT: function () { return { t: "Tiempo simulado", d: "Hora del día dentro de la simulación y tiempo transcurrido desde la apertura. La velocidad define cuántos minutos simulados pasan por cada segundo." }; },
+    kEsp: function () { return { t: "Afiliados esperando", d: "Afiliados con turno que todavía no han sido llamados: sentados, de pie o afuera, si no caben en la sala." }; },
+    kProm: function () { return { t: "Tiempo de espera promedio", d: "Minutos entre la llegada y el llamado al puesto. Cuenta también a quienes siguen esperando, con lo que llevan hasta ahora.",
+      fx: "(esperas de los ya llamados + lo que llevan los que esperan)\n÷ (llamados + esperando)" }; },
+    kMax: function () { return { t: "Tiempo de espera máximo", d: "La espera más larga hasta ahora: la mayor entre los ya llamados y quien más lleva esperando." }; },
+    kAt: function () { return { t: "Afiliados atendidos", d: "Afiliados que ya terminaron su atención. Debajo, cuántos están en atención en este momento." }; },
+    kCap: function (s) { var P = ESC[s] && ESC[s].P; return { t: "Capacidad por jornada", d: "Atenciones que caben en una jornada" + (P ? " de " + dec(P.jornada, 1) + " h" : "") + " con los asesores y la duración actuales. La jornada se elige en sus variables (1 a 10 horas).",
+      fx: "asesores × horas de la jornada × 60 ÷ duración de la atención" }; },
+    kAhora: function () { return { t: "Si llegas ahora", d: "Minutos que esperaría un afiliado que llega en este instante: cuenta a los que tiene delante y cuándo se desocupa cada puesto, con la duración promedio." }; },
+    k15: function () { return { t: "Atendidos en 15 min o menos", d: "Promesa de servicio: atender en 15 minutos o menos. Los que ya llevan más de 15 minutos esperando cuentan como incumplidos. Meta del informe de capacidad: 70 %.",
+      fx: "llamados en ≤ 15 min ÷ (llamados + esperando hace más de 15 min)" }; },
+    nivel: function () { return { t: "Uso de la capacidad", d: "Fórmula del informe de capacidad llevada a un día: afiliados del día frente a la capacidad de los asesores. Hasta 100 % óptima, de 100 % a 110 % crítica, más de 110 % muy crítica.",
+      fx: "afiliados del día ÷ (asesores × 71)", src: "En el informe: visitas del mes ÷ Capacidad_Mes, con Capacidad_Mes = asesores de planta × 71 × días hábiles." }; },
+    nivelR: function () { return { t: "Uso de la capacidad del ciclo", d: "Solicitudes que llegan en un ciclo completo de la ruta frente a lo que alcanzan a atender los asesores en todas las paradas. Mismos umbrales del informe.",
+      fx: "solicitudes en un ciclo ÷ (asesores × horas por parada × 60 ÷ duración × municipios)" }; },
+    kCob: function () { return { t: "Cobertura", d: "Atendidos sobre todos los que han solicitado atención, incluida la fila inicial. Por debajo de 100 % la demanda crece más rápido de lo que la ruta resuelve." }; },
+    kCiclo: function () { return { t: "Ciclo de la ruta", d: "Horas para recorrer la ruta completa una vez: viajes más horas de atención en cada parada. Es el tiempo entre dos visitas al mismo municipio.", fx: "municipios × (desplazamiento + horas de atención)" }; },
+    reiniciar: function () { return { t: "Reiniciar", d: "Vuelve a la hora de apertura y vacía las oficinas, sin cambiar las variables. Para volver a los datos reales de la oficina usa «Restablecer datos de la oficina» en cada escenario." }; },
+    velocidad: function () { return { t: "Velocidad", d: "Minutos simulados por cada segundo de reloj, de 1 a 60. A 60, una hora de la oficina pasa en un segundo." }; },
+    llegan: function () { return { t: "Llegan afiliados de golpe", d: "Agrega en este instante la cantidad que elijas, además de las llegadas normales. Sirve para estresar la oficina con un pico, en pausa o en marcha." }; }
+  };
+
+  var tipEl = null;
+  function tipHtml(k, s) {
+    var f = TIPS[k]; if (!f) return "";
+    var x = f(s);
+    return "<b>" + esc(x.t) + "</b>" + esc(x.d) + (x.fx ? '<span class="fx">' + esc(x.fx).replace(/\n/g, "<br>") + "</span>" : "") + (x.src ? '<span class="src">' + esc(x.src) + "</span>" : "");
+  }
+  function iniciarTips() {
+    tipEl = $("tip");
+    var act = null;
+    function mostrar(t, e) {
+      var h = tipHtml(t.getAttribute("data-tipk"), t.getAttribute("data-esc"));
+      if (!h) return;
+      tipEl.innerHTML = h; tipEl.classList.add("on");
+      var r = t.getBoundingClientRect(), w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
+      var x = Math.min(window.innerWidth - w - 10, Math.max(10, r.left + r.width / 2 - w / 2));
+      var y = r.top - hh - 10; if (y < 70) y = r.bottom + 10;
+      tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+    }
+    document.addEventListener("mouseover", function (e) {
+      var t = e.target.closest && e.target.closest("[data-tipk]");
+      if (t === act) return;
+      act = t;
+      if (t) mostrar(t, e); else tipEl.classList.remove("on");
+    });
+    document.addEventListener("focusin", function (e) { var t = e.target.closest && e.target.closest("[data-tipk]"); if (t) mostrar(t, e); });
+    document.addEventListener("focusout", function () { tipEl.classList.remove("on"); });
+    window.addEventListener("scroll", function () { tipEl.classList.remove("on"); act = null; }, { passive: true });
+  }
+
+  /* ============================================================
+     VARIABLES
+     ============================================================ */
+  var VARIAB = [{ v: 0, l: "Fija", d: "" }, { v: 0.25, l: "Baja", d: "±25 %" }, { v: 0.5, l: "Media", d: "±50 %" }, { v: 0.75, l: "Alta", d: "±75 %" }];
+  function rangos() {
+    var mx = DATA ? DATA.maximos : { dia: 0, tandems: 0, ases: 0 };
+    var dia = Math.max(1000, Math.ceil(mx.dia * 1.5 / 100) * 100);
+    return {
+      dia: dia, hora: Math.max(100, Math.ceil(dia / 8 / 10) * 10), min: 10,
+      fila0: Math.max(100, Math.ceil(mx.dia / 10 / 10) * 10),
+      c: Math.max(20, Math.ceil(mx.ases) + 5),
+      tandems: Math.max(20, Math.ceil(mx.tandems * 1.25)),
+      llegan: Math.max(1000, Math.ceil(mx.dia / 100) * 100)
+    };
+  }
+  function defVars(modo) {
+    var R = rangos();
+    if (modo === "of") return [
+      { k: "afi", n: "Población afiliada", tip: "afi", min: 0, max: function (P) { return Math.max(20000, Math.ceil((P.afiRef || 0) * 3 / 1000) * 1000); }, paso: function (P) { return P.afiRef > 200000 ? 1000 : 100; }, out: function (P) { return mil(P.afi) + " <small>afiliados</small>"; },
+        ref: function (P) { return P.afi ? "Norma: " + Math.max(1, Math.ceil(P.afi / 10000)) + " asesores (1 por cada 10.000)" : ""; } },
+      { k: "dia", n: "Afiliados que llegan", tip: "dia", unidades: true },
+      { k: "fila0", n: "Esperan antes de abrir", tip: "fila0", min: 0, max: function () { return R.fila0; }, paso: function () { return 1; }, out: function (P) { return mil(P.fila0) + " <small>afiliados</small>"; } },
+      { k: "jornada", n: "Jornada de atención", tip: "jornada", min: 1, max: function () { return 10; }, paso: function () { return 0.5; }, out: function (P) { return dec(P.jornada, 1) + " <small>h</small>"; },
+        ref: function (P) { return P.apertura != null ? "Abre " + hora(P.apertura) + " · cierra " + hora(P.apertura + P.jornada * 60) : ""; } },
+      { k: "c", n: "Asesores atendiendo", tip: "c", min: 0, max: function () { return R.c; }, paso: function () { return 1; }, out: function (P) { return mil(P.c) + " <small>" + (P.c === 1 ? "asesor" : "asesores") + "</small>"; } },
+      { k: "s", n: "Duración de la atención", tip: "s", min: 0, max: function () { return 45; }, paso: function () { return 0.1; }, out: function (P) { return dec(P.s, 1) + " <small>min</small>"; } },
+      { k: "tandems", n: "Tándems de 3 sillas", tip: "tandems", min: 0, max: function () { return R.tandems; }, paso: function () { return 1; },
+        out: function (P) { return P.tandems ? mil(P.tandems) + " <small>· " + mil(P.tandems * 3) + " sillas</small>" : "Sin tándems"; } },
+      { k: "v", n: "Variabilidad de la atención", tip: "v", seg: true }
+    ];
+    return [
+      { k: "afi", n: "Población afiliada de la ruta", tip: "afiR", min: 0, max: function (P) { return Math.max(20000, Math.ceil((P.afiRef || 0) * 3 / 1000) * 1000); }, paso: function () { return 100; }, out: function (P) { return mil(P.afi) + " <small>afiliados</small>"; } },
+      { k: "dia", n: "Solicitudes de atención", tip: "diaR", unidades: "ruta" },
+      { k: "fila0", n: "Esperan al iniciar la ruta", tip: "fila0", min: 0, max: function () { return 100; }, paso: function () { return 1; }, out: function (P) { return mil(P.fila0) + " <small>afiliados</small>"; } },
+      { k: "nM", n: "Municipios en la ruta", tip: "nM", min: 1, max: function () { return SEL && SEL.ruta ? SEL.ruta.length : 6; }, paso: function () { return 1; }, out: function (P) { return mil(P.nM) + " <small>" + (P.nM === 1 ? "municipio" : "municipios") + "</small>"; } },
+      { k: "jornada", n: "Horas de atención por municipio", tip: "jornadaR", min: 1, max: function () { return 10; }, paso: function () { return 0.5; }, out: function (P) { return dec(P.jornada, 1) + " <small>h</small>"; } },
+      { k: "viaje", n: "Desplazamiento entre municipios", tip: "viaje", min: 0.5, max: function () { return 12; }, paso: function () { return 0.5; }, out: function (P) { return dec(P.viaje, 1) + " <small>h</small>"; } },
+      { k: "c", n: "Asesores itinerantes", tip: "cR", min: 1, max: function () { return 6; }, paso: function () { return 1; }, out: function (P) { return mil(P.c) + " <small>" + (P.c === 1 ? "asesor" : "asesores") + "</small>"; } },
+      { k: "s", n: "Duración de la atención", tip: "sR", min: 1, max: function () { return 90; }, paso: function () { return 0.5; }, out: function (P) { return dec(P.s, 1) + " <small>min</small>"; } },
+      { k: "v", n: "Variabilidad de la atención", tip: "v", seg: true }
+    ];
+  }
+
+  /* llegadas: el valor interno es por día; la vista puede ser por minuto, hora o día */
+  function llegadasVista(P, ruta) {
+    var R = rangos(), u = P.unidad || "dia";
+    if (ruta) {
+      if (u === "hora") return { v: P.dia / 24, max: Math.max(20, Math.ceil(P.diaRef * 4 / 24)), paso: 0.05, txt: dec(P.dia / 24, 2) + " <small>por hora</small>" };
+      return { v: P.dia, max: Math.max(100, Math.ceil(P.diaRef * 4 / 10) * 10), paso: 0.5, txt: dec(P.dia, 1) + " <small>por día</small>" };
+    }
+    var J = Math.max(0.5, P.jornada || 8);
+    if (u === "min") return { v: P.dia / J / 60, max: R.min, paso: 0.01, txt: dec(P.dia / J / 60, 2) + " <small>por minuto</small>" };
+    if (u === "hora") return { v: P.dia / J, max: R.hora, paso: 0.5, txt: dec(P.dia / J, 1) + " <small>por hora</small>" };
+    return { v: P.dia, max: R.dia, paso: 1, txt: mil(P.dia) + " <small>por día</small>" };
+  }
+  function llegadasDesdeVista(P, val, ruta) {
+    var u = P.unidad || "dia";
+    if (ruta) return u === "hora" ? val * 24 : val;
+    var J = Math.max(0.5, P.jornada || 8);
+    return u === "min" ? val * J * 60 : u === "hora" ? val * J : val;
+  }
+
+  function relleno(inp) { var mn = +inp.min, mx = +inp.max, v = +inp.value; inp.style.setProperty("--f", (mx > mn ? (v - mn) / (mx - mn) * 100 : 0) + "%"); }
+
+  /* ============================================================
+     ESCENARIOS
+     ============================================================ */
+  var KPI_OF = ["kT", "kEsp", "kProm", "kMax", "kAt", "kCap", "kAhora", "k15"];
+  var KPI_AIT = ["kT", "kEsp", "kProm", "kMax", "kAt", "kCap", "kAhora", "kCob"];
+  var NOM_KPI = { kT: "Tiempo simulado", kEsp: "Esperando", kProm: "Espera promedio", kMax: "Espera máxima", kAt: "Atendidos", kCap: "Capacidad jornada", kAhora: "Si llegas ahora", k15: "Atendidos ≤15 min", kCob: "Cobertura" };
+
+  function montarEsc(clave) {
+    var root = $(clave === "hoy" ? "escHoy" : "escIdeal"), ruta = MODO === "ait";
+    var s = ESC[clave];
+    var vars = defVars(MODO);
+    var h = '<div class="esc-h"><span class="num">' + (clave === "hoy" ? "1" : "2") + '</span><div><h2>' + (clave === "hoy" ? "Así está hoy" : "Escenario ideal") + "</h2><p>" +
+      (clave === "hoy" ? (ruta ? "La ruta con sus datos reales" : "La oficina con sus datos reales") : (ruta ? "Lo que necesita la ruta para cubrir la demanda" : "Lo que necesita para cumplir la promesa de 15 minutos")) +
+      '</p></div><span class="sp"></span><span class="nivel na" data-tipk="' + (ruta ? "nivelR" : "nivel") + '" data-esc="' + clave + '">Sin datos</span></div>';
+    h += '<div class="vars">';
+    vars.forEach(function (v) {
+      if (v.seg) {
+        h += '<div class="var" style="grid-column:1/-1"><div class="var-h"><span class="n" tabindex="0" data-tipk="' + v.tip + '" data-esc="' + clave + '">' + v.n + '</span></div><div class="seg" data-k="v">' +
+          VARIAB.map(function (x) { return '<button type="button" data-v="' + x.v + '">' + x.l + (x.d ? "<small>" + x.d + "</small>" : "") + "</button>"; }).join("") + "</div></div>";
+        return;
+      }
+      var uni = v.unidades ? '<span class="unid">' + (v.unidades === "ruta" ? '<button data-u="hora">por hora</button><button data-u="dia">por día</button>' :
+          '<button data-u="min">por minuto</button><button data-u="hora">por hora</button><button data-u="dia">por día</button>') + "</span>" : "";
+      h += '<div class="var" data-k="' + v.k + '"><div class="var-h"><span class="n" tabindex="0" data-tipk="' + v.tip + '" data-esc="' + clave + '">' + v.n + "</span>" +
+        '<span class="sp"></span><output></output></div><input type="range" aria-label="' + esc(v.n) + '"><div class="ref"><span class="rt"></span>' + uni + '</div></div>';
+    });
+    h += '<div class="vars-acc"><button class="btn chico" data-acc="restablecer">Restablecer datos de la oficina</button>' +
+      (clave === "ideal" ? '<button class="btn chico" data-acc="copiar">Copiar de hoy</button>' : "") + "</div></div>";
+    h += '<div class="vista' + (clave === "ideal" ? ' der' : '') + '">';
+    h += '<div class="kpis">' + (ruta ? KPI_AIT : KPI_OF).map(function (k) {
+      return '<div class="kpi" data-kpi="' + k + '" data-tipk="' + k + '" data-esc="' + clave + '" tabindex="0"><div class="v">0</div><div class="l">' + (ruta && k === "kAhora" ? "Si solicitas ahora" : NOM_KPI[k]) + '</div><div class="d"></div></div>';
+    }).join("") + "</div>";
+    h += '<div class="escenario-stage"><svg role="img" aria-label="Simulación ' + clave + '"></svg></div>';
+    h += '</div>';
+    h += '<div class="lect"><h4>Lectura y recomendaciones</h4><ul></ul></div>';
+    root.innerHTML = h;
+    s.root = root; s.vars = vars;
+    s.svg = root.querySelector("svg");
+    s.escena = ruta ? E.Ruta(s.svg, { acento: clave === "hoy" ? "#E8792B" : "#2E9E62" }) : E.Oficina(s.svg, { modelo: SEL && SEL.o ? SEL.o.tipo : "OAA", acento: clave === "hoy" ? "#E8792B" : "#2E9E62" });
+    /* eventos */
+    root.querySelectorAll(".var[data-k]").forEach(function (box) {
+      var k = box.getAttribute("data-k"), inp = box.querySelector("input");
+      inp.addEventListener("input", function () {
+        var val = parseFloat(inp.value);
+        if (k === "dia") val = llegadasDesdeVista(s.P, val, ruta);
+        cambiar(clave, k, val); relleno(inp);
+      });
+      box.querySelectorAll(".unid button").forEach(function (b) {
+        b.addEventListener("click", function () { s.P.unidad = b.getAttribute("data-u"); pintarVars(clave); });
+      });
+    });
+    root.querySelectorAll(".seg button").forEach(function (b) {
+      b.addEventListener("click", function () { cambiar(clave, "v", parseFloat(b.getAttribute("data-v"))); });
+    });
+    root.querySelector('[data-acc="restablecer"]').addEventListener("click", function () { restablecer(clave); });
+    var cp = root.querySelector('[data-acc="copiar"]');
+    if (cp) cp.addEventListener("click", function () {
+      var src = ESC.hoy.P; ESC.ideal.P = JSON.parse(JSON.stringify(src)); nuevoMotor("ideal"); pintarVars("ideal"); analizar("ideal");
+    });
+  }
+
+  function pintarVars(clave) {
+    var s = ESC[clave], P = s.P, ruta = MODO === "ait", vacio = !SEL;
+    s.root.querySelectorAll(".var[data-k]").forEach(function (box) {
+      var k = box.getAttribute("data-k"), v = s.vars.filter(function (x) { return x.k === k; })[0], inp = box.querySelector("input"), out = box.querySelector("output"), ref = box.querySelector(".ref .rt");
+      if (k === "dia") {
+        var L = llegadasVista(P, ruta);
+        inp.min = 0; inp.max = Math.max(L.max, Math.ceil(L.v)); inp.step = L.paso; inp.value = L.v; out.innerHTML = vacio ? "0" : L.txt;
+        box.querySelectorAll(".unid button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-u") === (P.unidad || "dia")); });
+        ref.textContent = !vacio && !ruta && P.dia ? "≈ " + dec(P.dia / Math.max(0.5, P.jornada) , 1) + " por hora · " + mil(P.dia) + " en la jornada" : !vacio && ruta ? "≈ " + dec(P.dia * (P.nM ? 1 : 0) / Math.max(1, P.nM), 1) + " por municipio al día" : "";
+      } else {
+        inp.min = v.min; inp.max = Math.max(v.max(P), P[k] || 0); inp.step = v.paso(P); inp.value = P[k] || 0;
+        out.innerHTML = vacio ? "0" : v.out(P);
+        ref.textContent = !vacio && v.ref ? v.ref(P) : "";
+      }
+      inp.disabled = vacio;
+      relleno(inp);
+    });
+    s.root.querySelectorAll(".seg button").forEach(function (b) { b.classList.toggle("on", !vacio && +b.getAttribute("data-v") === P.v); b.disabled = vacio; });
+    s.root.querySelectorAll(".vars-acc button").forEach(function (b) { b.disabled = vacio; });
+  }
+
+  function paramsMotor(P) {
+    if (MODO === "ait") {
+      var munis = rutaActiva(P.nM);
+      var pesos = munis.map(function (m) { return Math.max(1, m.afi || 1); });
+      return { c: P.c, s: P.s, v: P.v, dia: P.dia, viaje: P.viaje, jornada: P.jornada, fila0: P.fila0, pesos: pesos };
+    }
+    return { c: P.c, s: P.s, v: P.v, dia: P.dia, jornada: P.jornada, fila0: P.fila0 };
+  }
+  function nuevoMotor(clave) {
+    var s = ESC[clave];
+    s.motor = MODO === "ait" ? M.Ruta(paramsMotor(s.P), SEMILLA) : M.Oficina(paramsMotor(s.P), SEMILLA);
+    construirEscena(clave);
+  }
+  function construirEscena(clave) {
+    var s = ESC[clave];
+    if (MODO === "ait") { s.escena.construir(rutaActiva(s.P.nM)); s.escena.sync(s.motor.estado(), s.motor.P); return; }
+    var est = s.motor.estado();
+    s.puestosDibujados = Math.max(est.srv.length, s.P.c);
+    s.escena.construir(s.P.tandems, s.puestosDibujados);
+    s.escena.sync(est, [], 0, true);
+  }
+
+  function cambiar(clave, k, val) {
+    var s = ESC[clave], P = s.P;
+    if (!SEL) return;
+    if (k === "afi") {
+      P.afi = val;
+      if (P.diaPorAfi != null) { P.dia = Math.round(val * P.diaPorAfi * 100) / 100; s.motor.set("dia", P.dia); }
+    } else if (k === "dia") {
+      P.dia = Math.round(val * 100) / 100; P.diaPorAfi = P.afi > 0 ? P.dia / P.afi : null; s.motor.set("dia", P.dia);
+    } else if (k === "nM") {
+      P.nM = val;
+      var munis = rutaActiva(val), afi = munis.reduce(function (a, m) { return a + (m.afi || 0); }, 0);
+      if (P.diaPorAfi != null) P.dia = Math.round(afi * P.diaPorAfi * 100) / 100;
+      P.afi = afi; P.afiRef = Math.max(P.afiRef || 0, afi);
+      nuevoMotor(clave);
+    } else {
+      P[k] = val;
+      s.motor.set(k, val);
+      if (k === "tandems" || k === "c") { if (MODO === "of") construirEscena(clave); }
+    }
+    pintarVars(clave);
+    analizar(clave);
+    pintarKpis(true);
+  }
+
+  function restablecer(clave) {
+    var s = ESC[clave];
+    if (!s.def) return;
+    s.P = JSON.parse(JSON.stringify(s.def));
+    nuevoMotor(clave); pintarVars(clave); analizar(clave); pintarKpis(true);
+  }
+
+  /* análisis de apoyo (asesores para la promesa, tándems), recalculado al cambiar variables */
+  var tAnal = {};
+  function analizar(clave) {
+    clearTimeout(tAnal[clave]);
+    tAnal[clave] = setTimeout(function () {
+      var s = ESC[clave]; if (!s || !SEL) return;
+      var P = s.P;
+      if (MODO === "of") {
+        if (!(P.dia > 0) || !(P.s > 0) || !(P.jornada > 0)) { s.A = null; return; }
+        var pm = paramsMotor(P), ap = M.asesoresPromesa(pm, 120), mc = P.c > 0 ? M.montecarlo(pm, 10) : null;
+        var picoProm = ap.r ? ap.r.pico : null;
+        s.A = { cProm: ap.c, picoProm: picoProm, mc: mc };
+      } else {
+        var n = P.nM, ciclo = n * (P.viaje + P.jornada), porParada = P.s > 0 ? P.c * P.jornada * 60 / P.s : 0;
+        var dem = P.dia * ciclo / 24, cap = porParada * n;
+        var cNec = P.s > 0 ? Math.max(1, Math.ceil(dem * P.s / (P.jornada * 60 * n))) : null;
+        s.A = { ciclo: ciclo, dem: dem, cap: cap, uso: cap ? dem / cap : null, cNec: cNec };
+      }
+      pintarKpis(true);
+    }, 160);
+  }
+
+  /* ============================================================
+     INDICADORES, LECTURA Y COMPARACIÓN
+     ============================================================ */
+  function valoresOf(s) {
+    var P = s.P, K = s.motor.kpi(), est = s.motor.estado();
+    var ahora = s.motor.siLlegaAhora();
+    var cap = P.s > 0 ? P.c * P.jornada * 60 / P.s : 0;
+    var diaTot = P.dia + (P.fila0 || 0) + (K.manuales || 0);
+    var uso = P.c > 0 ? diaTot / (P.c * CAP) : null;
+    var ap = P.apertura != null ? P.apertura : 480;
+    return { K: K, P: P, est: est, ahora: ahora, cap: cap, diaTot: diaTot, uso: uso, reloj: hora(ap + K.t) };
+  }
+  function clsEspera(m) { return m === null || !isFinite(m) ? "" : m > 30 ? "bad" : m > 15 ? "warn" : "good"; }
+
+  function pintarEscOf(clave) {
+    var s = ESC[clave], x = valoresOf(s), K = x.K, P = x.P, vacio = !SEL;
+    var set = function (k, v, d, cls) {
+      var box = s.root.querySelector('[data-kpi="' + k + '"]'); if (!box) return;
+      box.querySelector(".v").innerHTML = v; box.querySelector(".d").textContent = d || "";
+      box.className = "kpi" + (cls ? " " + cls : "");
+    };
+    if (vacio) { KPI_OF.forEach(function (k) { set(k, "0", ""); }); return x; }
+    set("kT", x.reloj.replace(/ (a|p)\. m\.$/, " <small>$1. m.</small>"), K.terminado ? "jornada terminada" : K.cerrado ? "ya cerró · " + tiempo(K.t) : tiempo(K.t) + " abierta");
+    set("kEsp", mil(K.esperando), K.colaMax ? "pico de " + mil(K.colaMax) : "", K.esperando > s.escena.sillas() ? "warn" : "");
+    set("kProm", tiempo(K.esperaProm), "promesa: 15 min", clsEspera(K.esperaProm));
+    set("kMax", tiempo(K.esperaMax), "", clsEspera(K.esperaMax));
+    set("kAt", mil(K.atendidos), K.enAtencion ? mil(K.enAtencion) + " en atención" : "de " + mil(K.llegaron));
+    set("kCap", mil(x.cap), "atenciones en " + dec(P.jornada, 1) + " h", x.cap >= x.diaTot ? "good" : "bad");
+    set("kAhora", isFinite(x.ahora) ? tiempo(x.ahora) : "—", isFinite(x.ahora) ? (K.cerrado ? "ya cerró" : mil(K.esperando) + " delante") : "sin asesores", clsEspera(x.ahora));
+    set("k15", pct(K.en15), "meta 70 %", K.en15 === null ? "" : K.en15 >= META_15 ? "good" : K.en15 >= 0.5 ? "warn" : "bad");
+    /* nivel */
+    var nv = nivelUso(x.uso), nb = s.root.querySelector(".nivel");
+    nb.className = "nivel " + nv.c; nb.innerHTML = (x.uso != null ? "Uso " + Math.round(x.uso * 100) + "%" : "Uso —") + "<small>" + nv.t + "</small>";
+    /* reloj */
+    return x;
+  }
+
+  function lecturaOf(clave, x) {
+    var s = ESC[clave], P = s.P, K = x.K, A = s.A, L = [];
+    if (!SEL) return [];
+    var nv = nivelUso(x.uso);
+    if (x.uso != null) L.push({ c: nv.c === "ok" ? "ok" : nv.c === "cr" ? "warn" : "bad", t: "Uso de la capacidad de " + Math.round(x.uso * 100) + "%: " + nv.t.toLowerCase() + ". Llegan " + mil(x.diaTot) + " afiliados y " + mil(P.c) + (P.c === 1 ? " asesor" : " asesores") + " cubren " + mil(P.c * CAP) + " según el informe." });
+    if (A && A.cProm != null) {
+      if (A.cProm > P.c) L.push({ c: "bad", t: "Para cumplir la promesa de 15 minutos con esta demanda hacen falta " + A.cProm + " asesores: " + (A.cProm - P.c) + " más de los que hay." });
+      else if (A.cProm < P.c) L.push({ c: "ok", t: "Con estos datos se cumple la promesa incluso con " + A.cProm + (A.cProm === 1 ? " asesor" : " asesores") + ": hay holgura de " + (P.c - A.cProm) + "." });
+      else L.push({ c: "ok", t: "Los " + P.c + " asesores son justo los necesarios para cumplir la promesa de 15 minutos." });
+    } else if (A && A.cProm === null && P.dia > 0) L.push({ c: "bad", t: "Ni con 120 asesores se cumple la promesa: revisa la duración de la atención o la demanda." });
+    var sill = P.tandems * 3;
+    if (K.colaMax > sill) {
+      var nec = Math.ceil(K.colaMax / 3);
+      L.push({ c: "warn", t: "La fila llegó a " + mil(K.colaMax) + " personas y hay " + mil(sill) + " sillas: con " + nec + " tándems nadie esperaría de pie (hoy " + P.tandems + ")." });
+    } else if (K.colaMax && sill - K.colaMax >= 6 && K.t > 60) {
+      L.push({ c: "info", t: "Sobran sillas: la fila no ha pasado de " + mil(K.colaMax) + " y hay " + mil(sill) + "." });
+    }
+    if (P.afi) {
+      var norma = Math.max(1, Math.ceil(P.afi / 10000));
+      if (norma !== P.c) L.push({ c: "info", t: "Por la regla de 1 asesor por cada 10.000 afiliados le corresponderían " + norma + " a " + mil(P.afi) + " afiliados." });
+    }
+    if (P.fila0 > 0) {
+      var ritmo = P.s > 0 ? P.c / P.s - P.dia / Math.max(1, P.jornada * 60) : 0;
+      L.push({ c: ritmo > 0 ? "info" : "bad", t: ritmo > 0 ? "La fila de apertura (" + P.fila0 + ") tarda unos " + tiempo(P.fila0 / ritmo) + " en despejarse." : "La fila de apertura no se despeja: los puestos atienden menos de lo que llega." });
+    }
+    if (K.terminado) L.unshift({ c: "info", t: "Jornada terminada: " + mil(K.atendidos) + " atendidos, espera promedio de " + tiempo(K.esperaProm) + " y " + pct(K.en15) + " atendidos en 15 minutos o menos." });
+    return L.slice(0, 4);
+  }
+
+  function pintarEscAit(clave) {
+    var s = ESC[clave], P = s.P, K = s.motor.kpi(), A = s.A, vacio = !SEL;
+    var set = function (k, v, d, cls) {
+      var box = s.root.querySelector('[data-kpi="' + k + '"]'); if (!box) return;
+      box.querySelector(".v").innerHTML = v; box.querySelector(".d").textContent = d || ""; box.className = "kpi" + (cls ? " " + cls : "");
+    };
+    if (vacio) { KPI_AIT.forEach(function (k) { set(k, "0", ""); }); return { K: K }; }
+    var dia = Math.floor(K.t / 1440) + 1, hh = K.t % 1440;
+    var ahora = s.motor.siLlegaAhora(), cap = P.s > 0 ? P.c * P.jornada * 60 / P.s : 0, eq = s.motor.estado().eq;
+    var mus = rutaActiva(P.nM);
+    set("kT", "Día " + dia + " <small>· " + Math.floor(hh / 60) + " h</small>", tiempo(K.t) + " de recorrido");
+    set("kEsp", mil(K.esperando), "en " + P.nM + (P.nM === 1 ? " municipio" : " municipios"));
+    set("kProm", tiempo(K.esperaProm), "desde que solicita", K.esperaProm > 4320 ? "bad" : K.esperaProm > 1440 ? "warn" : "good");
+    set("kMax", tiempo(K.esperaMax), "", K.esperaMax > 4320 ? "bad" : K.esperaMax > 1440 ? "warn" : "good");
+    set("kAt", mil(K.atendidos), K.visitas + (K.visitas === 1 ? " visita" : " visitas") + " · " + (eq.estado === "viaja" ? "en camino a " + titulo((mus[eq.i] || {}).muni) : "atendiendo en " + titulo((mus[eq.i] || {}).muni)));
+    set("kCap", mil(cap), "por parada de " + dec(P.jornada, 1) + " h");
+    set("kAhora", tiempo(ahora), "promedio de la ruta", ahora > 4320 ? "bad" : ahora > 1440 ? "warn" : "good");
+    set("kCob", pct(K.cobertura), A ? "ciclo de " + dec(A.ciclo, 1) + " h" : "", K.cobertura === null ? "" : K.cobertura >= 0.9 ? "good" : K.cobertura >= 0.7 ? "warn" : "bad");
+    var nv = nivelUso(A ? A.uso : null), nb = s.root.querySelector(".nivel");
+    nb.className = "nivel " + nv.c; nb.innerHTML = (A && A.uso != null ? "Uso " + Math.round(A.uso * 100) + "%" : "Uso —") + "<small>" + nv.t + "</small>";
+    return { K: K, ahora: ahora, cap: cap, A: A };
+  }
+  function lecturaAit(clave, x) {
+    var s = ESC[clave], P = s.P, A = s.A, K = x.K, L = [];
+    if (!SEL || !A) return L;
+    var nv = nivelUso(A.uso);
+    L.push({ c: nv.c === "ok" ? "ok" : nv.c === "cr" ? "warn" : "bad", t: "En cada ciclo de " + dec(A.ciclo, 1) + " h llegan unas " + mil(A.dem) + " solicitudes y la ruta alcanza a atender " + mil(A.cap) + ": " + nv.t.toLowerCase() + "." });
+    if (A.cNec > P.c) L.push({ c: "bad", t: "Para cubrir la demanda hacen falta " + A.cNec + " asesores itinerantes (hoy " + P.c + "), o menos municipios por ruta." });
+    else L.push({ c: "ok", t: (P.c === 1 ? "El asesor alcanza" : "Los " + P.c + " asesores alcanzan") + " para la demanda de la ruta." + (A.uso < 0.6 ? " Para bajar la espera conviene acortar el ciclo: menos horas por parada o menos municipios." : "") });
+    L.push({ c: "info", t: "Un afiliado espera en promedio el tiempo entre dos visitas: " + tiempo(A.ciclo * 60) + " de ciclo." });
+    if (P.afi) L.push({ c: "info", t: "Por la regla de 1 asesor por cada 10.000 afiliados, la ruta (" + mil(P.afi) + " afiliados) requeriría " + Math.max(1, Math.ceil(P.afi / 10000)) + "." });
+    return L.slice(0, 4);
+  }
+
+  function pintarLectura(clave, L) {
+    var ul = ESC[clave].root.querySelector(".lect ul");
+    var html = L.length ? L.map(function (x) { return '<li class="' + x.c + '"><i>' + (x.c === "ok" ? "✓" : x.c === "info" ? "i" : "!") + "</i><span>" + esc(x.t) + "</span></li>"; }).join("") :
+      '<li class="info"><i>i</i><span>' + (DATA ? "Elige " + (MODO === "ait" ? "un departamento" : "una oficina") + " para ver la lectura." : "Carga la información centralizada para empezar.") + "</span></li>";
+    if (ul.getAttribute("data-h") !== html) { ul.innerHTML = html; ul.setAttribute("data-h", html); }
+  }
+
+  function pintarDuelo(xh, xi) {
+    var g = $("dueloG"), txt = $("dueloTxt");
+    if (!SEL) {
+      g.innerHTML = ["Espera promedio", "Atendidos en ≤15 min", "Si llegas ahora", "Capacidad por jornada", "Asesores", "Tándems"].map(function (l) {
+        return '<div class="dd"><div class="l">' + l + '</div><div class="hh">Hoy <b>0</b></div><div class="ii"><small>Ideal</small>0</div><div class="d">&nbsp;</div></div>';
+      }).join("");
+      txt.textContent = DATA ? "Elige " + (MODO === "ait" ? "un departamento" : "una oficina") + " y dale Iniciar." : "Carga la información centralizada y elige una oficina.";
+      return;
+    }
+    var T = [];
+    var Ph = ESC.hoy.P, Pi = ESC.ideal.P;
+    function dif(a, b, menosEsMejor, fmt, unidad) {
+      if (a === null || b === null || !isFinite(a) || !isFinite(b)) return "";
+      var d = b - a; if (Math.abs(d) < 1e-9) return "igual";
+      var mejor = menosEsMejor ? d < 0 : d > 0;
+      return (mejor ? "▲ mejora " : "▼ ") + fmt(Math.abs(d)) + (unidad || "");
+    }
+    if (MODO === "of") {
+      T.push({ l: "Espera promedio", h: tiempo(xh.K.esperaProm), i: tiempo(xi.K.esperaProm), d: dif(xh.K.esperaProm, xi.K.esperaProm, true, function (v) { return tiempo(v); }), k: "kProm" });
+      T.push({ l: "Atendidos en ≤15 min", h: pct(xh.K.en15), i: pct(xi.K.en15), d: xh.K.en15 != null && xi.K.en15 != null ? dif(xh.K.en15 * 100, xi.K.en15 * 100, false, function (v) { return Math.round(v); }, " puntos") : "", k: "k15" });
+      T.push({ l: "Si llegas ahora", h: tiempo(xh.ahora), i: tiempo(xi.ahora), d: dif(xh.ahora, xi.ahora, true, function (v) { return tiempo(v); }), k: "kAhora" });
+      T.push({ l: "Capacidad por jornada", h: mil(xh.cap), i: mil(xi.cap), d: dif(xh.cap, xi.cap, false, function (v) { return mil(v); }, " atenciones"), k: "kCap" });
+      T.push({ l: "Asesores", h: mil(Ph.c), i: mil(Pi.c), d: Pi.c - Ph.c ? (Pi.c > Ph.c ? "+" : "") + (Pi.c - Ph.c) + (Math.abs(Pi.c - Ph.c) === 1 ? " asesor" : " asesores") : "igual", k: "c" });
+      T.push({ l: "Tándems", h: mil(Ph.tandems), i: mil(Pi.tandems), d: Pi.tandems - Ph.tandems ? (Pi.tandems > Ph.tandems ? "+" : "") + (Pi.tandems - Ph.tandems) + " · " + mil(Pi.tandems * 3) + " sillas" : "igual · " + mil(Pi.tandems * 3) + " sillas", k: "tandems" });
+      var hay = xh.K.t > 0 || xi.K.t > 0;
+      txt.textContent = hay ? "Con " + Pi.c + (Pi.c === 1 ? " asesor" : " asesores") + " y " + Pi.tandems + " tándems la espera promedio va en " + tiempo(xi.K.esperaProm) + ", frente a " + tiempo(xh.K.esperaProm) + " hoy." :
+        "Dale Iniciar: los dos escenarios reciben a los mismos afiliados a la misma hora.";
+    } else {
+      T.push({ l: "Espera promedio", h: tiempo(xh.K.esperaProm), i: tiempo(xi.K.esperaProm), d: dif(xh.K.esperaProm, xi.K.esperaProm, true, function (v) { return tiempo(v); }), k: "kProm" });
+      T.push({ l: "Si solicitas ahora", h: tiempo(xh.ahora), i: tiempo(xi.ahora), d: dif(xh.ahora, xi.ahora, true, function (v) { return tiempo(v); }), k: "kAhora" });
+      T.push({ l: "Cobertura", h: pct(xh.K.cobertura), i: pct(xi.K.cobertura), d: "", k: "kCob" });
+      T.push({ l: "Capacidad por parada", h: mil(xh.cap), i: mil(xi.cap), d: dif(xh.cap, xi.cap, false, function (v) { return mil(v); }, " atenciones"), k: "kCap" });
+      T.push({ l: "Asesores", h: mil(Ph.c), i: mil(Pi.c), d: Pi.c - Ph.c ? (Pi.c > Ph.c ? "+" : "") + (Pi.c - Ph.c) : "igual", k: "cR" });
+      T.push({ l: "Ciclo de la ruta", h: xh.A ? dec(xh.A.ciclo, 1) + " h" : "—", i: xi.A ? dec(xi.A.ciclo, 1) + " h" : "—", d: "", k: "kCiclo" });
+      txt.textContent = "Ruta de " + Ph.nM + (Ph.nM === 1 ? " municipio" : " municipios") + " en " + titulo(SEL.dep) + ".";
+    }
+    var html = T.map(function (t) {
+      return '<div class="dd" data-tipk="' + t.k + '" data-esc="ideal"><div class="l">' + t.l + '</div><div class="hh">Hoy <b>' + t.h + '</b></div><div class="ii"><small>Ideal</small>' + t.i + '</div><div class="d">' + esc(t.d || " ") + "</div></div>";
+    }).join("");
+    if (g.getAttribute("data-h") !== html) { g.innerHTML = html; g.setAttribute("data-h", html); }
+  }
+
+  var ultPintado = 0;
+  function pintarKpis(forzar) {
+    var ahora = performance.now();
+    if (!forzar && ahora - ultPintado < 140) return;
+    ultPintado = ahora;
+    if (!ESC.hoy || !ESC.hoy.motor) return;
+    var xh, xi;
+    if (MODO === "of") { xh = pintarEscOf("hoy"); xi = pintarEscOf("ideal"); pintarLectura("hoy", lecturaOf("hoy", xh)); pintarLectura("ideal", lecturaOf("ideal", xi)); }
+    else { xh = pintarEscAit("hoy"); xi = pintarEscAit("ideal"); pintarLectura("hoy", lecturaAit("hoy", xh)); pintarLectura("ideal", lecturaAit("ideal", xi)); }
+    pintarDuelo(xh, xi);
+  }
+
+  /* ============================================================
+     BUCLE
+     ============================================================ */
+  var lastTs = null;
+  function bucle(ts) {
+    var dt = lastTs === null ? 0 : Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    ["hoy", "ideal"].forEach(function (k) {
+      var s = ESC[k]; if (!s || !s.motor) return;
+      var ev = corriendo && SEL ? s.motor.avanzar(dt * VEL) : [];
+      if (MODO === "of") {
+        var est = s.motor.estado();
+        if (est.srv.length !== s.puestosDibujados && est.srv.length >= s.P.c) { construirEscena(k); }
+        else s.escena.sync(est, ev, dt, false);
+      } else s.escena.sync(s.motor.estado(), s.motor.P);
+    });
+    if (corriendo && MODO === "of" && SEL && ESC.hoy.motor.kpi().terminado && ESC.ideal.motor.kpi().terminado) pausar();
+    pintarKpis(false);
+    requestAnimationFrame(bucle);
+  }
+  function iniciar() { if (!SEL) return; corriendo = true; var b = $("bPlay"); b.classList.add("on"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Pausar</span>'; }
+  function pausar() { corriendo = false; var b = $("bPlay"); b.classList.remove("on"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>' + (ESC.hoy && ESC.hoy.motor && ESC.hoy.motor.kpi().t > 0 ? "Continuar" : "Iniciar") + "</span>"; }
+
+  /* ============================================================
+     SELECCIÓN DE OFICINA / RUTA
+     ============================================================ */
+  var CALIB = {};
+  function duracionOficina(o, P) {
+    if (CALIB[o.id] != null) return CALIB[o.id];
+    var r;
+    if (o.espera != null && P.dia > 0 && P.c > 0) r = M.calibrarDuracion({ c: P.c, s: 5, v: 0.5, dia: P.dia, jornada: P.jornada, fila0: 0 }, o.espera).s;
+    else if (P.dia > 0 && P.c > 0) r = Math.round(P.jornada * 60 * P.c / P.dia * 10) / 10;
+    else r = 0;
+    CALIB[o.id] = r; return r;
+  }
+  function elegirOficina(o) {
+    pausar();
+    var c = o.catalogo || {};
+    var jornada = o.jornada ? Math.round(o.jornada * 2) / 2 : 8;
+    var c0 = o.ases != null ? Math.max(1, Math.round(o.ases)) : o.planta != null ? Math.max(1, Math.round(o.planta)) : 1;
+    var hoy = { afi: o.afi || 0, afiRef: o.afi || 0, dia: Math.round((o.visDia || 0) * 10) / 10, fila0: 0, jornada: jornada, c: c0, s: 0, v: 0.5,
+      tandems: c.tandems != null ? Math.round(c.tandems) : 0, unidad: "dia", apertura: o.apertura != null ? o.apertura : 480 };
+    hoy.diaPorAfi = hoy.afi > 0 && hoy.dia > 0 ? hoy.dia / hoy.afi : null;
+    hoy.s = duracionOficina(o, hoy);
+    var ideal = JSON.parse(JSON.stringify(hoy));
+    if (hoy.dia > 0 && hoy.s > 0) {
+      var ap = M.asesoresPromesa(paramsMotor(hoy), 120);
+      if (ap.c) ideal.c = ap.c;
+      var picoIdeal = ap.r ? ap.r.pico : 0;
+      ideal.tandems = c.tandemsIdeal != null ? Math.round(c.tandemsIdeal) : Math.max(hoy.tandems, Math.ceil(picoIdeal / 3));
+    } else if (c.tandemsIdeal != null) ideal.tandems = Math.round(c.tandemsIdeal);
+    SEL = { o: o };
+    ESC.hoy.def = hoy; ESC.ideal.def = ideal;
+    montarAmbos();
+    restablecer("hoy"); restablecer("ideal");
+    pintarContexto();
+    $("bPlay").classList.add("pulso");
+  }
+
+  function rutaActiva(nM) {
+    if (!SEL || !SEL.ruta) return [];
+    var sel = SEL.ruta.slice(0, Math.max(1, Math.min(nM || SEL.ruta.length, SEL.ruta.length)));
+    /* orden de recorrido: alrededor del centro, para que la ruta no se cruce */
+    var con = sel.filter(function (m) { return m.lat != null && m.lon != null; });
+    if (con.length === sel.length && sel.length > 2) {
+      var cx = con.reduce(function (a, m) { return a + m.lon; }, 0) / con.length, cy = con.reduce(function (a, m) { return a + m.lat; }, 0) / con.length;
+      sel = sel.slice().sort(function (a, b) { return Math.atan2(a.lat - cy, a.lon - cx) - Math.atan2(b.lat - cy, b.lon - cx); });
+    }
+    return sel;
+  }
+  function km(a, b) {
+    var R = 6371, r = Math.PI / 180, dla = (b.lat - a.lat) * r, dlo = (b.lon - a.lon) * r;
+    var x = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dlo / 2) * Math.sin(dlo / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function elegirRuta(dep, muniDane) {
+    pausar();
+    var lista = (DATA.aitDep[dep] || []).slice();
+    if (!lista.length) return;
+    var prio;
+    if (muniDane) {
+      var m0 = lista.filter(function (m) { return m.dane === muniDane; })[0];
+      var mismos = lista.filter(function (m) { return m !== m0 && m.provincia && m.provincia === m0.provincia; }).sort(function (a, b) { return b.afi - a.afi; });
+      var otros = lista.filter(function (m) { return m !== m0 && mismos.indexOf(m) < 0; }).sort(function (a, b) { return b.afi - a.afi; });
+      prio = [m0].concat(mismos, otros);
+    } else prio = lista.sort(function (a, b) { return b.afi - a.afi; });
+    var ruta = prio.slice(0, 6);
+    var dn = D.n(dep);
+    var tasa = DATA.tasaDep[dn];
+    if (tasa == null) {
+      var tv = 0, ta = 0;
+      Object.keys(DATA.tasaDep).forEach(function (k) { if (DATA.tasaDep[k]) { tv += DATA.tasaDep[k]; ta++; } });
+      tasa = ta ? tv / ta : null;
+    }
+    var dias = DATA.diasMes || null;
+    /* duración: mediana de la calibración de oficinas PAA y PAF del departamento */
+    var ofs = DATA.oficinas.filter(function (o) { return D.n(o.depto) === dn && (o.tipo === "PAA" || o.tipo === "PAF") && o.espera != null && o.visDia > 0; })
+      .sort(function (a, b) { return b.visMes - a.visMes; }).slice(0, 8);
+    var durs = ofs.map(function (o) {
+      var j = o.jornada ? Math.round(o.jornada * 2) / 2 : 8, c0 = o.ases != null ? Math.max(1, Math.round(o.ases)) : 1;
+      return duracionOficina(o, { dia: o.visDia, c: c0, jornada: j });
+    }).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
+    var dur = durs.length ? durs[Math.floor(durs.length / 2)] : null;
+    SEL = { ruta: ruta, dep: dep, tasa: tasa, dias: dias,
+      durFuente: dur ? "Mediana de la duración calibrada de " + durs.length + (durs.length === 1 ? " oficina PAA o PAF" : " oficinas PAA y PAF") + " del departamento, con su espera real." : "Sin oficinas PAA o PAF con espera registrada en el departamento: ajústala a la realidad de la ruta." };
+    var act = rutaActiva(ruta.length);
+    var dist = [];
+    for (var i = 0; i < act.length && act.length > 1; i++) { var a = act[i], b = act[(i + 1) % act.length]; if (a.lat != null && b.lat != null) dist.push(km(a, b)); }
+    SEL.km = dist.length ? dist.reduce(function (x, y) { return x + y; }, 0) / dist.length : null;
+    var afi = act.reduce(function (x, m) { return x + (m.afi || 0); }, 0);
+    var diaS = tasa && dias ? afi * tasa / 10000 / dias : 0;
+    var jor = DATA.jornadaDep[dn] ? Math.round(DATA.jornadaDep[dn] * 2) / 2 : 8;
+    var hoy = { afi: afi, afiRef: afi, dia: Math.round(diaS * 10) / 10, diaRef: Math.max(1, diaS), fila0: 0, nM: act.length, jornada: jor,
+      viaje: SEL.km ? Math.max(0.5, Math.round(SEL.km / 30 * 2) / 2) : 2, c: 1, s: dur || 15, v: 0.5, unidad: "dia" };
+    hoy.diaPorAfi = afi > 0 ? hoy.dia / afi : null;
+    var ideal = JSON.parse(JSON.stringify(hoy));
+    var ciclo = hoy.nM * (hoy.viaje + hoy.jornada), dem = hoy.dia * ciclo / 24;
+    ideal.c = Math.min(6, Math.max(1, Math.ceil(dem * hoy.s / (hoy.jornada * 60 * hoy.nM))));
+    /* horas por municipio: las mínimas que siguen cubriendo la demanda; así el ciclo es más corto y la espera baja */
+    var usoJ = function (J) { return hoy.dia * (hoy.viaje + J) * hoy.s / (24 * ideal.c * J * 60); };
+    for (var J = 1; J <= hoy.jornada; J += 0.5) { if (usoJ(J) <= 1) { ideal.jornada = J; break; } }
+    ESC.hoy.def = hoy; ESC.ideal.def = ideal;
+    montarAmbos();
+    restablecer("hoy"); restablecer("ideal");
+    pintarContexto();
+    $("bPlay").classList.add("pulso");
+  }
+
+  /* ============================================================
+     CONTEXTO
+     ============================================================ */
+  var ICO = {
+    of: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/></svg>',
+    afi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 3a4 4 0 0 1 0 8M22 21v-2a5 5 0 0 0-3-4.6"/></svg>',
+    th: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    dem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>',
+    inf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 18v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M4 14h16M6 18v2M18 18v2"/></svg>'
+  };
+  function card(ico, tit, cuerpo) { return '<div class="cx"><h3><i>' + ICO[ico] + "</i>" + tit + "</h3>" + cuerpo + "</div>"; }
+  function dl(f) { return "<dl>" + f.filter(Boolean).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>"; }).join("") + "</dl>"; }
+  function pintarContexto() {
+    var C = $("contexto");
+    if (!DATA) { C.innerHTML = ""; C.classList.add("oculto"); return; }
+    C.classList.remove("oculto");
+    if (!SEL) {
+      C.innerHTML = [["of", "Oficina"], ["afi", "Afiliados"], ["th", "Talento humano"], ["dem", "Demanda y atención real"], ["inf", "Infraestructura"]].map(function (x) {
+        return card(x[0], x[1], '<div class="big">0</div><div class="lbl">Elige ' + (MODO === "ait" ? "un departamento" : "una oficina") + "</div>");
+      }).join("");
+      return;
+    }
+    if (MODO === "of") {
+      var o = SEL.o, mu = o.municipio || {}, p = o.portafolio || {}, r = p.roles || {}, c = o.catalogo || {};
+      var med = o.medUlt ? '<span class="med ' + medClase(o.medUlt) + '">' + esc(titulo(o.medUlt)) + "</span>" : "—";
+      var tasa = o.afi && o.visMes ? o.visMes / o.afi * 10000 : null;
+      C.innerHTML =
+        card("of", "Oficina", '<div class="nom"><span class="tag">' + esc(o.tipo) + "</span>" + esc(titulo(o.nombre)) + '</div><div class="lugar">' + esc(titulo(o.muni)) + ", " + esc(titulo(o.depto)) + " · " + esc(titulo(o.regional)) + "</div>" +
+          '<div class="lugar" style="margin:0">' + esc(NOMBRE_MODELO[o.tipo] || "") + (mu.clasif ? " · " + esc(titulo(mu.clasif)) : "") + "</div>" +
+          '<div class="hor"><b>Horario:</b> ' + esc(o.horario || "sin horario en el portafolio") + "</div>") +
+        card("afi", "Afiliados", '<div class="big">' + mil(o.afi) + '</div><div class="lbl">atiende la oficina · ' + esc(o.afiBase || "sin dato") + "</div>" +
+          dl([["Total municipio", mil(mu.afi)], ["Contributivo", mil(mu.rc)], ["Subsidiado", mil(mu.rs)], ["Indígena", mil(mu.ind)],
+              ["Tasa de visitas", tasa ? dec(tasa, 1) + " <small>×10.000</small>" : "—"], ["Asesores por norma", o.afi ? Math.max(1, Math.ceil(o.afi / 10000)) : "—"]])) +
+        card("th", "Talento humano", '<div class="big">' + dec(o.ases, 1) + ' <small>conectados</small></div><div class="lbl">promedio ' + mesesTxt(o) + "</div>" +
+          dl([["Asesores de planta", dec(o.planta, 1)], ["Tradicionales", mil(r.trad)], ["Supernumerarios", mil((r.supCom || 0) + (r.supTrad || 0))], ["Anfitrión", mil(r.anfitrion)],
+              ["Promotor", mil(r.promotor)], ["Asesor indígena", r.indigena ? mil(r.indigena) : "No tiene"], ["Coordinador", p.coordZonal ? "Sí" : p.coordZonal === 0 ? "No" : "—"]])) +
+        card("dem", "Demanda y atención real", '<div class="big">' + mil(o.visDia) + ' <small>afiliados al día</small></div><div class="lbl">' + mesesTxt(o) + "</div>" +
+          dl([["Visitas al mes", mil(o.visMes)], ["Por asesor al día", o.visDia && o.planta ? mil(o.visDia / o.planta) + " <small>de 71</small>" : "—"], ["Espera promedio", tiempo(o.espera)],
+              ["Atendidos en 15 min", pct(o.en15)], ["Uso de capacidad", o.usoUlt != null ? Math.round(o.usoUlt * 100) + "%" : "—"], ["Medición", med],
+              o.novedades ? ["Novedades del año", mil(o.novedades.total)] : null])) +
+        card("inf", "Infraestructura", '<div class="big">' + (c.tandems != null ? mil(c.tandems) : "—") + ' <small>tándems · ' + (c.tandems != null ? mil(c.tandems * 3) : "—") + ' sillas</small></div><div class="lbl">catálogo de oficinas</div>' +
+          dl([["Tándems ideal", c.tandemsIdeal != null ? mil(c.tandemsIdeal) : "sin dato"], ["En buen estado", c.tandemsBuenos != null ? mil(c.tandemsBuenos) : "—"],
+              ["Puestos actuales", c.puestos != null ? mil(c.puestos) : "—"], ["Puestos ideal", c.puestosIdeal != null ? mil(c.puestosIdeal) : "sin dato"], ["Estado", esc(c.infra || "—")]]));
+    } else {
+      var R = rutaActiva(ESC.hoy.P.nM), af = R.reduce(function (a, m) { return a + m.afi; }, 0), rc = R.reduce(function (a, m) { return a + m.rc; }, 0), rs = R.reduce(function (a, m) { return a + m.rs; }, 0), ind = R.reduce(function (a, m) { return a + m.ind; }, 0);
+      var tot = (DATA.aitDep[SEL.dep] || []).length;
+      var ofs = DATA.oficinas.filter(function (o) { return D.n(o.depto) === D.n(SEL.dep); });
+      C.innerHTML =
+        card("of", "Ruta", '<div class="nom"><span class="tag">A-IT</span>' + esc(titulo(SEL.dep)) + '</div><div class="lugar">' + R.length + " de " + tot + " municipios con asesor itinerante en el departamento</div>" +
+          '<div class="hor">' + R.map(function (m) { return esc(titulo(m.muni)); }).join(" · ") + "</div>") +
+        card("afi", "Afiliados de la ruta", '<div class="big">' + mil(af) + "</div>" + dl([["Contributivo", mil(rc)], ["Subsidiado", mil(rs)], ["Indígena", mil(ind)], ["Asesores por norma", Math.max(1, Math.ceil(af / 10000))]])) +
+        card("dem", "Demanda estimada", '<div class="big">' + dec(ESC.hoy.def.dia, 1) + ' <small>solicitudes al día</small></div><div class="lbl">con la tasa del departamento</div>' +
+          dl([["Tasa de visitas", SEL.tasa ? dec(SEL.tasa, 1) + " <small>×10.000</small>" : "—"], ["Días hábiles al mes", SEL.dias ? dec(SEL.dias, 1) : "—"]])) +
+        card("th", "Supuestos de la ruta", dl([["Duración de la atención", dec(ESC.hoy.def.s, 1) + " min"], ["Horas por municipio", dec(ESC.hoy.def.jornada, 1) + " h"],
+          ["Distancia promedio", SEL.km ? mil(SEL.km) + " km" : "—"], ["Desplazamiento", dec(ESC.hoy.def.viaje, 1) + " h"]]) + '<div class="hor">La base no registra tiempos de viaje ni duración de la atención itinerante: pasa el cursor por cada variable para ver de dónde sale.</div>') +
+        card("inf", "Oficinas del departamento", '<div class="big">' + mil(ofs.length) + ' <small>oficinas</small></div>' +
+          dl([["Espera promedio", tiempo(ofs.length ? ofs.filter(function (o) { return o.espera != null; }).reduce(function (a, o, i, A) { return a + o.espera / A.length; }, 0) : null)],
+              ["Visitas al mes", mil(ofs.reduce(function (a, o) { return a + (o.visMes || 0); }, 0))]]));
+    }
+  }
+
+  function pintarMetodo() {
+    var F = MODO === "of" ? [
+      ["Llegadas", "Al azar durante la jornada (proceso de Poisson), más la fila de apertura y las que agregues a mano.", "por hora = por día ÷ horas de la jornada"],
+      ["Población afiliada", "Las llegadas se mueven en la misma proporción que los afiliados (se mantiene la tasa de visitas).", "tasa de visitas = visitas del mes ÷ afiliados × 10.000"],
+      ["Atención", "Una sola fila por orden de turno; el primer asesor libre llama al siguiente. Cada atención dura el promedio ± la variabilidad.", "duración = promedio × (1 ± variabilidad)"],
+      ["Duración de la atención", "Las bases no la registran: es la que, con este simulador, reproduce la espera promedio real de la oficina.", "calibrada con «Promedio de Espera en Sala»"],
+      ["Espera promedio", "Desde la llegada hasta el llamado. Incluye lo que llevan los que siguen esperando.", "(esperas llamados + esperas en curso) ÷ personas"],
+      ["Promesa de servicio", "Atender en 15 minutos o menos. Meta del informe: 70 % de los afiliados.", "llamados en ≤15 min ÷ (llamados + >15 min esperando)"],
+      ["Capacidad por jornada", "Lo que alcanzan a atender los asesores en la jornada elegida.", "asesores × horas × 60 ÷ duración"],
+      ["Uso de la capacidad", "Fórmula del informe de capacidad. ≤100 % óptima, 100–110 % crítica, >110 % muy crítica.", "afiliados del día ÷ (asesores × 71)"],
+      ["Escenario ideal", "Arranca con los asesores mínimos para cumplir la promesa y los tándems ideales del catálogo (si no hay dato, los que pide el pico de la fila).", "espera promedio ≤ 15 min y ≥ 70 % en 15 min"],
+      ["Regla de afiliados", "Referencia de dimensionamiento de la DEP.", "1 asesor por cada 10.000 afiliados"]
+    ] : [
+      ["Solicitudes", "Llegan al azar a cada municipio, en proporción a sus afiliados, y se acumulan hasta la visita.", "por día = afiliados × tasa del departamento ÷ 10.000 ÷ días hábiles"],
+      ["Recorrido", "El asesor viaja al municipio, atiende la jornada completa y sigue al siguiente.", "ciclo = municipios × (desplazamiento + horas de atención)"],
+      ["Capacidad por parada", "Atenciones que caben en las horas de atención de cada municipio.", "asesores × horas × 60 ÷ duración"],
+      ["Uso de la capacidad", "Mismos umbrales del informe de capacidad.", "solicitudes del ciclo ÷ capacidad del ciclo"],
+      ["Espera", "Desde que el afiliado solicita hasta que lo atienden.", "incluye lo que llevan los que siguen esperando"],
+      ["Escenario ideal", "Asesores mínimos para que la capacidad del ciclo cubra la demanda y las horas por municipio más cortas que la siguen cubriendo: el ciclo se acorta y la espera baja.", "uso ≤ 100 %"]
+    ];
+    $("metodoC").innerHTML = F.map(function (x) { return "<div><b>" + x[0] + "</b>" + esc(x[1]) + '<br><span class="f">' + esc(x[2]) + "</span></div>"; }).join("");
+  }
+
+  /* ============================================================
+     MONTAJE GENERAL
+     ============================================================ */
+  function vacioP() { return MODO === "of" ? { afi: 0, afiRef: 0, dia: 0, fila0: 0, jornada: 8, c: 0, s: 0, v: 0.5, tandems: 0, unidad: "dia", apertura: 480, diaPorAfi: null } :
+    { afi: 0, afiRef: 0, dia: 0, diaRef: 1, fila0: 0, nM: 1, jornada: 8, viaje: 2, c: 1, s: 15, v: 0.5, unidad: "dia", diaPorAfi: null }; }
+  function montarAmbos() {
+    ["hoy", "ideal"].forEach(function (k) {
+      ESC[k] = ESC[k] || {};
+      ESC[k].A = null;
+      if (!SEL) { ESC[k].P = vacioP(); ESC[k].def = null; }
+      $(k === "hoy" ? "escHoy" : "escIdeal").classList.toggle("vacio", !SEL);
+      montarEsc(k);
+      if (!SEL) {
+        ESC[k].motor = MODO === "ait" ? null : M.Oficina(paramsMotor(ESC[k].P), SEMILLA);
+        if (MODO === "of") construirEscena(k);
+        else { ESC[k].svg.innerHTML = ""; ESC[k].svg.setAttribute("viewBox", "0 0 640 420"); ESC[k].motor = M.Ruta({ c: 1, s: 15, v: 0.5, dia: 0, viaje: 2, jornada: 8, fila0: 0, pesos: [1] }, SEMILLA); }
+      }
+      pintarVars(k);
+    });
+    var ley = MODO === "of" ? [[E.COL.llega, "Llegando"], [E.COL.espera, "Espera menos de 15 min"], [E.COL.medio, "15 a 30 min"], [E.COL.alto, "Más de 30 min"], [E.COL.atiende, "En atención"], [E.COL.sale, "Atendido"]] :
+      [[E.COL.espera, "Espera menos de 1 día"], [E.COL.medio, "1 a 3 días"], [E.COL.alto, "Más de 3 días"], [E.COL.atiende, "En atención"]];
+    $("leyenda").innerHTML = ley.map(function (x) { return '<span><i style="background:' + x[0] + '"></i>' + x[1] + "</span>"; }).join("");
+    pintarMetodo();
+    pintarKpis(true);
+  }
+
+  function llenarSelectores() {
+    var sD = $("sDep"), sO = $("sOf");
+    if (MODO === "of") {
+      $("lOf").textContent = "Oficina";
+      var deps = {};
+      DATA.oficinas.forEach(function (o) { deps[o.depto] = 1; });
+      sD.innerHTML = '<option value="">Todos los departamentos</option>' + Object.keys(deps).sort().map(function (d) { return '<option value="' + esc(d) + '">' + esc(titulo(d)) + "</option>"; }).join("");
+      llenarOficinas();
+    } else {
+      $("lOf").textContent = "Municipio de partida (opcional)";
+      var ds = Object.keys(DATA.aitDep).sort();
+      sD.innerHTML = '<option value="">Elige un departamento</option>' + ds.map(function (d) { return '<option value="' + esc(d) + '">' + esc(titulo(d)) + " · " + DATA.aitDep[d].length + " municipios</option>"; }).join("");
+      sO.innerHTML = '<option value="">Toda la ruta del departamento</option>';
+    }
+  }
+  function llenarOficinas() {
+    var sD = $("sDep"), sO = $("sOf"), d = sD.value;
+    var L = DATA.oficinas.filter(function (o) { return !d || o.depto === d; });
+    var html = '<option value="">Elige una oficina (' + mil(L.length) + ")</option>";
+    if (d) html += L.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(titulo(o.nombre)) + " · " + o.tipo + "</option>"; }).join("");
+    else {
+      var g = {};
+      L.forEach(function (o) { (g[o.depto] || (g[o.depto] = [])).push(o); });
+      Object.keys(g).sort().forEach(function (k) {
+        html += '<optgroup label="' + esc(titulo(k)) + '">' + g[k].map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(titulo(o.nombre)) + " · " + o.tipo + "</option>"; }).join("") + "</optgroup>";
+      });
+    }
+    sO.innerHTML = html;
+    if (SEL && SEL.o && L.indexOf(SEL.o) >= 0) sO.value = SEL.o.id;
+  }
+
+  function cambiarModo(m) {
+    if (m === MODO) return;
+    pausar();
+    MODO = m; SEL = null;
+    document.querySelectorAll(".modo").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-m") === m); });
+    if (DATA) llenarSelectores();
+    montarAmbos(); pintarContexto();
+    $("bLlegan").disabled = false;
+  }
+
+  async function cargar(files) {
+    if (!files || !files.length) return;
+    $("cargaErr").textContent = ""; $("cargaProg").textContent = "Leyendo…";
+    try {
+      DATA = await D.leer(files, function (t) { $("cargaProg").textContent = t; });
+    } catch (e) {
+      $("cargaProg").textContent = ""; $("cargaErr").textContent = e && e.message ? e.message : "No se pudo leer el archivo.";
+      return;
+    }
+    CALIB = {};
+    $("cargaProg").textContent = "";
+    $("carga").classList.add("oculto"); $("selector").classList.remove("oculto"); $("bCambiar").classList.remove("oculto");
+    var h = DATA.hojas;
+    $("fuente").textContent = "Datos: " + DATA.archivos.join(" + ");
+    $("hojas").innerHTML = [["Capacidad", h.cap], ["Portafolio", h.port], ["Catálogo", h.cat]].map(function (x) { return '<span class="' + (x[1] ? "" : "no") + '" title="' + esc(x[1] || "No está en el archivo") + '">' + x[0] + "</span>"; }).join("") +
+      '<br><small>' + mil(DATA.oficinas.length) + " oficinas · " + Object.keys(DATA.aitDep).reduce(function (a, k) { return a + DATA.aitDep[k].length; }, 0) + " municipios A-IT</small>";
+    if (!h.cap) $("cargaErr").textContent = "";
+    var R = rangos();
+    $("iLlegan").max = R.llegan;
+    SEL = null;
+    llenarSelectores(); montarAmbos(); pintarContexto();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    iniciarTips();
+    ESC.hoy = {}; ESC.ideal = {};
+    montarAmbos(); pintarContexto();
+    $("bCargar").addEventListener("click", function () { $("fArchivo").click(); });
+    $("bCambiar").addEventListener("click", function () { $("fArchivo").value = ""; $("fArchivo").click(); });
+    $("fArchivo").addEventListener("change", function (e) { cargar(e.target.files); });
+    document.querySelectorAll(".modo").forEach(function (b) { b.addEventListener("click", function () { cambiarModo(b.getAttribute("data-m")); }); });
+    $("sDep").addEventListener("change", function () {
+      if (MODO === "of") { llenarOficinas(); return; }
+      var d = $("sDep").value;
+      $("sOf").innerHTML = '<option value="">Toda la ruta del departamento</option>' + (d ? DATA.aitDep[d].map(function (m) { return '<option value="' + m.dane + '">' + esc(titulo(m.muni)) + " · " + mil(m.afi) + " afiliados</option>"; }).join("") : "");
+      if (d) elegirRuta(d, null); else { SEL = null; montarAmbos(); pintarContexto(); }
+    });
+    $("sOf").addEventListener("change", function () {
+      var v = $("sOf").value;
+      if (MODO === "of") {
+        var o = DATA.oficinas.filter(function (x) { return x.id === v; })[0];
+        if (!o) return;
+        if (!$("sDep").value) { $("sDep").value = o.depto; llenarOficinas(); $("sOf").value = o.id; }
+        elegirOficina(o);
+      } else if ($("sDep").value) elegirRuta($("sDep").value, v || null);
+    });
+    $("bPlay").addEventListener("click", function () { $("bPlay").classList.remove("pulso"); corriendo ? pausar() : iniciar(); });
+    $("bReiniciar").addEventListener("click", function () {
+      ["hoy", "ideal"].forEach(function (k) { var s = ESC[k]; if (!s.motor) return; s.motor.reset(); if (MODO === "of") { s.escena.limpiar(); construirEscena(k); } });
+      pintarKpis(true); if (!corriendo) pausar();
+    });
+    var iv = $("iVel");
+    function vel() { VEL = +iv.value; $("oVel").textContent = VEL + " min por segundo"; relleno(iv); }
+    iv.addEventListener("input", vel); vel();
+    $("bLlegan").addEventListener("click", function () {
+      if (!SEL) return;
+      var n = Math.max(1, Math.min(+$("iLlegan").max || 1000, Math.round(+$("iLlegan").value || 1)));
+      $("iLlegan").value = n;
+      var a = $("sLlegan").value;
+      ["hoy", "ideal"].forEach(function (k) { if (a === "ambos" || a === k) ESC[k].motor.llegan(n); });
+      pintarKpis(true);
+    });
+    requestAnimationFrame(bucle);
+  });
+})();
+</script>
+</body>
+</html>
