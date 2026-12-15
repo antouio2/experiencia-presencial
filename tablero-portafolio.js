@@ -23,7 +23,6 @@
   ];
 
   var COLS = {
-    dane:        ["CODIGO_DANE"],
     muni:        ["MUNICIPIO", "MUNICIPIO POBLACION"],
     depto:       ["DEPARTAMENTO_NEPS", "DEPARTAMENTO POBLACION"],
     regional:    ["REGIONAL_NEPS"],
@@ -140,8 +139,6 @@
       o.regimen = String(o.regimen || "").trim();
       o.muni = titulo(o.muni);
       o.depto = String(o.depto || "").trim().toUpperCase();
-      /* el archivo agrupa Bogotá dentro de Cundinamarca: por código DANE 11001 es Bogotá D.C. */
-      if (/^11001/.test(String(o.dane == null ? "" : o.dane).replace(/\D/g, "").padStart(5, "0"))) o.depto = "BOGOTA D C";
       o.regional = titulo(o.regional) || "Sin regional";
       o.hay = esSi(o.presencia);
       o.resuelve = esSi(o.resolutivo);

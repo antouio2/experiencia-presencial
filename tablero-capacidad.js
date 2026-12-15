@@ -136,10 +136,9 @@
       o.oficina = titulo(T.sinMarca(o.oficina));
       o.regional = regional(o.regional);
       o.zonal = titulo(String(o.zonal || "").replace(/^\s*zonal\s+/i, ""));
-      o.dane = codDane(o.dane);
-      if (o.dane && /^11001/.test(String(o.dane))) o.depto = "BOGOTA D C"; /* Bogotá D.C. por código DANE */
       o.deptoTxt = T.depBonito(o.depto); o.depMapa = T.depMapa(o.depto);
       o.muni = titulo(o.muni);
+      o.dane = codDane(o.dane);
       o.id = T.limpio(o.id);
       o.tipo = T.limpio(o.tipo).toUpperCase() || "SD";
       ["disp", "nivel", "visitas", "asesOAA", "asesPlanta", "capMes", "uso", "promDia", "promAsesor"].forEach(function (c) { o[c] = numo(o[c]); });
@@ -172,7 +171,7 @@
         var a = numo(f[mp.afi]) || 0; if (!a) return;
         var cd = mp.dane ? codDane(f[mp.dane]) : "";
         if (cd) { if (AFI.dane[cd] != null) return; AFI.dane[cd] = a; }
-        var r = regional(f[mp.reg]), d = T.depBonito(cd === "11001" ? "BOGOTA D C" : f[mp.dep]);
+        var r = regional(f[mp.reg]), d = T.depBonito(f[mp.dep]);
         AFI.reg[r] = (AFI.reg[r] || 0) + a; AFI.dep[d] = (AFI.dep[d] || 0) + a; AFI.total += a;
       });
     }
