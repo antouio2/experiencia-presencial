@@ -1,0 +1,47 @@
+{
+ "generado": "2026-12-15 10:24",
+ "conjuntos": {
+  "portafolio": {
+   "archivo": "f25a263a-Base_de_datos_DEP_-_Informaci_n_centralizada.xlsx",
+   "hoja": "Tabla Portafolio",
+   "filas": 1145,
+   "columnas": 33,
+   "fecha_archivo": "2026-12-14"
+  },
+  "req_actual": {
+   "archivo": "f25a263a-Base_de_datos_DEP_-_Informaci_n_centralizada.xlsx",
+   "hoja": "Tabla requerimientos 2026",
+   "filas": 542,
+   "columnas": 30,
+   "fecha_archivo": "2026-12-14"
+  },
+  "req_historico": {
+   "archivo": "f25a263a-Base_de_datos_DEP_-_Informaci_n_centralizada.xlsx",
+   "hoja": "Tabla requerimientos 2024-2025",
+   "filas": 624,
+   "columnas": 13,
+   "fecha_archivo": "2026-12-14"
+  },
+  "capacidad": {
+   "archivo": "f25a263a-Base_de_datos_DEP_-_Informaci_n_centralizada.xlsx",
+   "hoja": "Tabla capacidad operativa",
+   "filas": 7211,
+   "columnas": 21,
+   "fecha_archivo": "2026-12-14"
+  },
+  "novedades": {
+   "archivo": "f25a263a-Base_de_datos_DEP_-_Informaci_n_centralizada.xlsx",
+   "hoja": "Tabla novedades",
+   "filas": 4635,
+   "columnas": 17,
+   "fecha_archivo": "2026-12-14"
+  },
+  "mejora": {
+   "archivo": "44d81b8d-planes_de_mejora.xlsx",
+   "hoja": "MATRIZ",
+   "filas": 579,
+   "columnas": 39,
+   "fecha_archivo": "2026-12-03"
+  }
+ }
+}
