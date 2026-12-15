@@ -192,8 +192,8 @@
       .sort(function (a, b) { return (a === sel ? 1 : 0) - (b === sel ? 1 : 0); }).map(function (d) {
       var v = valores[d] || 0;
       return '<path class="dp" data-d="' + esc(d) + '" data-v="' + v + '" d="' + M.dep[d] + '" fill="' + tono(v) +
-             (d === sel ? '" stroke="#0F1A4D" stroke-width="2.8" stroke-linejoin="round"/>'
-                        : '" stroke="#fff" stroke-width="1.1"' + (sel ? ' opacity=".55"' : "") + "/>");
+             (d === sel ? '" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" style="filter:drop-shadow(0 3px 5px rgba(15,26,77,.55))"/>'
+                        : '" stroke="#fff" stroke-width="1.1"' + (sel ? ' opacity=".6"' : "") + "/>");
     }).join("");
 
     var vb = M.vb || [0, 0, M.w, M.h];

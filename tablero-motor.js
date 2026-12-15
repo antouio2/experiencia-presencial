@@ -148,8 +148,8 @@ window.TableroDEP = (function () {
       var v = valores[d] || 0;
       var et = "<b>" + esc(TILDES[d] || titulo(d)) + "</b>" + (opt.etiqueta ? opt.etiqueta(v, d) : mil(v));
       return '<path class="dp" data-d="' + esc(d) + '" data-tip="' + esc(et) + '" d="' + M.dep[d] + '" fill="' + tono(v) +
-        (sel[d] ? '" stroke="#0F1A4D" stroke-width="2.8" stroke-linejoin="round"/>'
-                : '" stroke="#fff" stroke-width="1.1"' + (haySel ? ' opacity=".55"' : "") + "/>");
+        (sel[d] ? '" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" style="filter:drop-shadow(0 3px 5px rgba(15,26,77,.55))"/>'
+                : '" stroke="#fff" stroke-width="1.1"' + (haySel ? ' opacity=".6"' : "") + "/>");
     }).join("");
     var vb = M.vb || [0, 0, M.w, M.h];
     cont.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Mapa de Colombia">' + paths + "</svg>";
