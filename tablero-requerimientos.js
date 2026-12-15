@@ -311,7 +311,9 @@
   /* ===================== 3. ¿DE DÓNDE LLEGAN? ===================== */
   function tab3(f, ctx) {
     var deps = {}, op = {}, regs = grupos(f, "regional");
-    f.forEach(function (d) { if (d.depMapa) { deps[d.depMapa] = (deps[d.depMapa] || 0) + 1; if (d.opDep) op[d.depMapa] = (op[d.depMapa] || 0) + 1; } });
+    var fMapa = ctx.base(["regional"]);     /* el mapa no se filtra por regional: se ve todo el país */
+    var selDep = []; if (ctx.filtro.regional) fMapa.forEach(function (d) { if (d.regional === ctx.filtro.regional && d.depMapa && selDep.indexOf(d.depMapa) < 0) selDep.push(d.depMapa); });
+    fMapa.forEach(function (d) { if (d.depMapa) { deps[d.depMapa] = (deps[d.depMapa] || 0) + 1; if (d.opDep) op[d.depMapa] = (op[d.depMapa] || 0) + 1; } });
     var munis = {}; f.forEach(function (d) { if (d.muni) munis[d.muni] = 1; });
     var top = regs[0];
     T.kpis($("k3"), [
@@ -320,6 +322,7 @@
       { n: top ? esc(top.k) : "—", t: "Regional con más", d: top ? mil(top.f.length) + " requerimientos (" + Math.round(pct(top.f.length, f.length)) + "%)" : "", c: "d" }
     ]);
     T.mapa($("m3"), deps, {
+      sel: selDep,
       escala: ["#EEF4E4", "#D3E3B9", "#B0CC85", "#8DB357", "#6B8E23", "#45601A"],
       etiqueta: function (v, d) { return v ? mil(v) + " requerimientos<br>" + Math.round(pct(op[d] || 0, v)) + "% respondido a tiempo" : "sin requerimientos"; },
       alClic: function (dm) {

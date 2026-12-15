@@ -302,6 +302,12 @@
     var o = porOficina(ctx.base(["medTxt"]));
     return ctx.filtro.medTxt ? o.filter(function (d) { return d.medTxt === ctx.filtro.medTxt; }) : o;
   }
+  /* igual que vista(), pero sin el filtro de departamento: es lo que pinta el mapa */
+  function vistaMapa(ctx) {
+    if (!varios(ctx)) return ctx.base(["deptoTxt"]);
+    var o = porOficina(ctx.base(["medTxt", "deptoTxt"]));
+    return ctx.filtro.medTxt ? o.filter(function (d) { return d.medTxt === ctx.filtro.medTxt; }) : o;
+  }
   function nMeses(ctx) { return varios(ctx) ? (mesesDe(ctx.base(["mes"])).length || 1) : 1; }
   /* "octubre" o "enero a octubre" */
   function periodo(ctx) {
@@ -375,10 +381,14 @@
       { n: mil(c.muy), t: "En capacidad muy crítica", d: Math.round(pct(c.muy, c.ev)) + "%" + (V ? " de las evaluadas" : " · " + cvTxt(variacion(c.muy, a.muy), true)), c: "b" },
       { n: c.uso == null ? "—" : Math.round(c.uso * 100) + "<small>%</small>", t: "Uso de la capacidad", d: V ? "visitas de " + per + " sobre su capacidad" : "visitas sobre la capacidad del mes", c: "d" }
     ]);
+    /* el mapa no se filtra por departamento: así se puede elegir otro sin perder el resto */
+    var evMapa = vistaMapa(ctx).filter(function (d) { return d.evaluada; });
+    var selDep = []; if (ctx.filtro.deptoTxt) ctx.datos().forEach(function (d) { if (d.deptoTxt === ctx.filtro.deptoTxt && d.depMapa && selDep.indexOf(d.depMapa) < 0) selDep.push(d.depMapa); });
     var tot = {}, sob = {};
-    ev.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.sobre) sob[d.depMapa] = (sob[d.depMapa] || 0) + 1; });
+    evMapa.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.sobre) sob[d.depMapa] = (sob[d.depMapa] || 0) + 1; });
     var v = {}; Object.keys(tot).forEach(function (k) { v[k] = Math.round((sob[k] || 0) / tot[k] * 100); });
     T.mapa($("m2"), v, {
+      sel: selDep,
       escala: ["#FDF1EF", "#F8D3CD", "#EFA79C", "#E07A6B", "#C0392B", "#8E2318"],
       fmt: function (x) { return x + "%"; },
       etiqueta: function (val, d) { return tot[d] ? (sob[d] || 0) + " de " + tot[d] + " oficinas con sobrecarga<br>" + val + "%" : "sin oficinas evaluadas"; },

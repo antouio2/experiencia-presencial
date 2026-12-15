@@ -211,7 +211,9 @@
   /* ===================== 2. ¿DÓNDE ESTÁN? ===================== */
   function tab2(f, ctx) {
     var c = calc(f), abi = {}, tot = {};
-    f.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (!d.cerrado) abi[d.depMapa] = (abi[d.depMapa] || 0) + 1; });
+    var fMapa = ctx.base(["deptoTxt"]);     /* el mapa no se filtra por departamento */
+    var selDep = []; if (ctx.filtro.deptoTxt) ctx.datos().forEach(function (d) { if (d.deptoTxt === ctx.filtro.deptoTxt && d.depMapa && selDep.indexOf(d.depMapa) < 0) selDep.push(d.depMapa); });
+    fMapa.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (!d.cerrado) abi[d.depMapa] = (abi[d.depMapa] || 0) + 1; });
     var oficinas = {}; f.forEach(function (d) { oficinas[norm(d.oficina)] = 1; });
     var peor = c.pl.slice().sort(function (a, b) { return (b.tot - b.cer) - (a.tot - a.cer); })[0];
     T.kpis($("k2"), [
@@ -220,6 +222,7 @@
       { n: peor && peor.tot > peor.cer ? esc(peor.oficina) : "—", t: "Oficina con más pendientes", d: peor && peor.tot > peor.cer ? mil(peor.tot - peor.cer) + " de " + mil(peor.tot) + " hallazgos abiertos" : "", c: "b" }
     ]);
     T.mapa($("m2"), abi, {
+      sel: selDep,
       escala: ["#E9F3F3", "#C0DEDE", "#8FC6C6", "#5EADAD", "#2E8B8B", "#1B5C5C"],
       etiqueta: function (v, d) { return tot[d] ? mil(v) + " abiertos de " + mil(tot[d]) + " hallazgos" : "sin auditorías en la selección"; },
       alClic: function (dm) {

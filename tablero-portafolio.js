@@ -179,23 +179,21 @@
     var max = vals.length ? Math.max.apply(null, vals) : 0;
     var esc5 = opt.escala || ESCALA;
 
-    /* con un solo departamento (filtro activo) se pinta claro y con contorno, para que se vea su silueta */
-    var solo = vals.length === 1;
     function tono(v) {
       if (!v) return "#F4F6FA";
-      if (solo) return esc5[2];
       if (opt.max100) return esc5[Math.min(esc5.length - 1, Math.floor(v / 100.0001 * esc5.length))];
       var r = max > 0 ? v / max : 0;
       return esc5[Math.min(esc5.length - 1, Math.floor(Math.pow(r, 0.55) * esc5.length))];
     }
 
     var nIsla = M.isla ? M.isla.n : null;
+    var sel = opt.sel || null;      /* departamento elegido: se resalta, los demás siguen visibles para elegir otro */
     var paths = Object.keys(M.dep).filter(function (d) { return d !== nIsla; })
-      .sort(function (a, b) { return (valores[a] > 0 ? 1 : 0) - (valores[b] > 0 ? 1 : 0); }).map(function (d) {
+      .sort(function (a, b) { return (a === sel ? 1 : 0) - (b === sel ? 1 : 0); }).map(function (d) {
       var v = valores[d] || 0;
       return '<path class="dp" data-d="' + esc(d) + '" data-v="' + v + '" d="' + M.dep[d] + '" fill="' + tono(v) +
-             (solo && v > 0 ? '" stroke="' + esc5[esc5.length - 1] + '" stroke-width="2.4" stroke-linejoin="round"/>'
-                            : '" stroke="#fff" stroke-width="1.1"/>');
+             (d === sel ? '" stroke="#0F1A4D" stroke-width="2.8" stroke-linejoin="round"/>'
+                        : '" stroke="#fff" stroke-width="1.1"' + (sel ? ' opacity=".55"' : "") + "/>");
     }).join("");
 
     var vb = M.vb || [0, 0, M.w, M.h];
@@ -232,6 +230,15 @@
         if (real && CTX) CTX.ponerFiltro("depto", real);
       }
     });
+  }
+
+  /* datos para pintar los mapas: todos los filtros menos el de departamento,
+     así al elegir un departamento los demás siguen coloreados y se puede cambiar de elección */
+  function paraMapa() { return CTX ? CTX.base(["depto"]) : DATOS; }
+  function depSel() {
+    if (!FILTRO.depto) return null;
+    var r = null; DATOS.forEach(function (x) { if (x.depto === FILTRO.depto && x.depMapa) r = x.depMapa; });
+    return r;
   }
 
   function porDepto(f, fn) {
@@ -421,11 +428,11 @@
       { n: pct(con.length, f.length) + "<small>%</small>", t: "Del territorio cubierto", d: "municipios con punto sobre el total" }
     ]);
     var tot = {}, hay = {};
-    f.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.hay) hay[d.depMapa] = (hay[d.depMapa] || 0) + 1; });
+    paraMapa().forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.hay) hay[d.depMapa] = (hay[d.depMapa] || 0) + 1; });
     var v = {};
     Object.keys(tot).forEach(function (k) { v[k] = Math.round((hay[k] || 0) / tot[k] * 100); });
     mapa($("m1"), v, {
-      max100: true, fmt: function (x) { return x + "%"; },
+      sel: depSel(), max100: true, fmt: function (x) { return x + "%"; },
       etiqueta: function (val, d) { return (hay[d] || 0) + " de " + (tot[d] || 0) + " municipios con punto<br>" + val + "% cubierto"; }
     });
     $("m1-t").textContent = "Entre más oscuro, mayor porcentaje de municipios con punto de atención.";
@@ -453,7 +460,8 @@
       { n: mil(rs), t: "Régimen subsidiado", d: pct(rs, afi) + "% de los afiliados", c: "b" },
       { n: mil(ind), t: "Población indígena", d: pct(ind, afi) + "% de los afiliados", c: "d" }
     ]);
-    mapa($("m2"), porDepto(f, function (d) { return d.afiliados; }), {
+    mapa($("m2"), porDepto(paraMapa(), function (d) { return d.afiliados; }), {
+      sel: depSel(),
       etiqueta: function (v) { return mil(v) + " afiliados"; }
     });
     $("m2-t").textContent = "Entre más oscuro, más afiliados viven en ese departamento.";
@@ -478,7 +486,8 @@
       { n: mil(new Set(con.map(function (d) { return d.regional; })).size), t: "Regionales", d: "con al menos un punto" },
       { n: mil(new Set(con.map(function (d) { return d.depto; })).size), t: "Departamentos", d: "con al menos un punto", c: "d" }
     ]);
-    mapa($("m3"), porDepto(con, function () { return 1; }), {
+    mapa($("m3"), porDepto(paraMapa().filter(function (d) { return d.hay; }), function () { return 1; }), {
+      sel: depSel(),
       etiqueta: function (v) { return v + (v === 1 ? " punto de atención" : " puntos de atención"); }
     });
     $("m3-t").textContent = "Entre más oscuro, más puntos de atención hay en ese departamento.";
@@ -542,7 +551,8 @@
       { n: con.length ? (eq / con.length).toFixed(1) : "0", t: "Personas por punto", d: "promedio en la selección", c: "c" },
       { n: mil(sinEq.length), t: "Puntos sin equipo registrado", d: sinEq.length ? "revisar si falta el dato" : "todos tienen equipo", c: sinEq.length ? "b" : "c" }
     ]);
-    mapa($("m5"), porDepto(f, function (d) { return d.equipo; }), {
+    mapa($("m5"), porDepto(paraMapa(), function (d) { return d.equipo; }), {
+      sel: depSel(),
       escala: ["#E9F3F3", "#C0DEDE", "#8FC6C6", "#5EADAD", "#2E8B8B", "#1B5C5C"],
       etiqueta: function (v) { return v + (v === 1 ? " persona" : " personas") + " en los puntos"; }
     });

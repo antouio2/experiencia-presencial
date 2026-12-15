@@ -140,11 +140,16 @@ window.TableroDEP = (function () {
       return esc5[Math.min(esc5.length - 1, Math.floor(Math.pow(r, 0.55) * esc5.length))];
     }
     var nIsla = M.isla ? M.isla.n : null;
-    var paths = Object.keys(M.dep).filter(function (d) { return d !== nIsla; }).map(function (d) {
+    /* opt.sel: departamentos elegidos; se resaltan y los demás siguen visibles para poder cambiar la elección */
+    var sel = {}, haySel = false;
+    (opt.sel || []).forEach(function (k) { sel[k] = 1; haySel = true; });
+    var paths = Object.keys(M.dep).filter(function (d) { return d !== nIsla; })
+      .sort(function (a, b) { return (sel[a] ? 1 : 0) - (sel[b] ? 1 : 0); }).map(function (d) {
       var v = valores[d] || 0;
       var et = "<b>" + esc(TILDES[d] || titulo(d)) + "</b>" + (opt.etiqueta ? opt.etiqueta(v, d) : mil(v));
       return '<path class="dp" data-d="' + esc(d) + '" data-tip="' + esc(et) + '" d="' + M.dep[d] + '" fill="' + tono(v) +
-        '" stroke="#fff" stroke-width="1.1"/>';
+        (sel[d] ? '" stroke="#0F1A4D" stroke-width="2.8" stroke-linejoin="round"/>'
+                : '" stroke="#fff" stroke-width="1.1"' + (haySel ? ' opacity=".55"' : "") + "/>");
     }).join("");
     var vb = M.vb || [0, 0, M.w, M.h];
     cont.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Mapa de Colombia">' + paths + "</svg>";
