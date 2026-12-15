@@ -1,0 +1,19 @@
+ACTUALIZAR LOS DATOS DE LOS TABLEROS
+=====================================
+Una sola vez (en el equipo que va a publicar):
+  1. Instalar Python 3 y Git.
+  2. Instalar las librerias:   pip install openpyxl pyarrow
+  3. Clonar el repositorio y dejar iniciada la sesion de GitHub.
+  4. Abrir configuracion.json y poner las rutas de las carpetas de SharePoint
+     ya sincronizadas en el equipo (portafolio, requerimientos, gestion de la informacion).
+
+Cada vez que cambien los Excel:
+  Doble clic en publicar.bat
+
+Que hace: busca en esas carpetas las hojas que usan los tableros (por nombre y,
+si cambiaron de nombre, por sus columnas), deja solo las columnas que el tablero
+necesita en archivos .parquet dentro de v2/datos y los sube a GitHub.
+Si una hoja no se encuentra, conserva los datos anteriores de esa hoja.
+
+IMPORTANTE: lo que queda en v2/datos se ve publicamente con el enlace.
+Las columnas que se publican estan en la lista CONJUNTOS de publicar_datos.py.
