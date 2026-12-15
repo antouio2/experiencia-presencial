@@ -11,14 +11,14 @@
    c / t   -> color y tono de la pestana
    ============================================================ */
 window.TABLEROS = [
-  { clave:'requerimientos', corto:'Requerimientos',   nombre:'Tablero de requerimientos',                                    url:'tablero-requerimientos.html', c:'#2E8B8B', t:'#EDF7F7' },
-  { clave:'mejora',         corto:'Planes de mejora', nombre:'Tablero de planes de mejora',                                  url:'tablero-mejora.html', c:'#6B8E23', t:'#F4F7EC' },
   { clave:'portafolio',     corto:'Portafolio',       nombre:'Tablero de portafolio',                                        url:'tablero-portafolio.html', c:'#8E5BA6', t:'#F7F1FA' },
-  { clave:'pac',            corto:'PAC',              nombre:'Tablero de PAC: visitas y caracterización de afiliados',     url:'', c:'#2A9D8F', t:'#EAF6F4' },
-  { clave:'quejas',         corto:'Quejas',           nombre:'Tablero de quejas del proceso',                                url:'', c:'#C0504D', t:'#FBEFEE' },
+  { clave:'capacidad',      corto:'Capacidad operativa', nombre:'Tablero de capacidad operativa',                           url:'tablero-capacidad.html', c:'#B04A6E', t:'#FBF0F4' },
+  { clave:'requerimientos', corto:'Requerimientos',   nombre:'Tablero de requerimientos',                                    url:'tablero-requerimientos.html', c:'#2E8B8B', t:'#EDF7F7' },
   { clave:'proyectos',      corto:'Proyectos',        nombre:'Tablero de proyectos',                                         url:'', c:'#C77D2E', t:'#FCF4EA' },
   { clave:'filas',          corto:'Gestión de filas', nombre:'Tablero de control integral del sistema de gestión de filas',  url:'', c:'#2F6FA8', t:'#EFF5FB' },
-  { clave:'capacidad',      corto:'Capacidad operativa', nombre:'Tablero de capacidad operativa',                           url:'tablero-capacidad.html', c:'#B04A6E', t:'#FBF0F4' }
+  { clave:'pac',            corto:'PAC',              nombre:'Tablero de PAC: visitas y caracterización de afiliados',     url:'', c:'#2A9D8F', t:'#EAF6F4' },
+  { clave:'quejas',         corto:'Quejas DEP',          nombre:'Quejas DEP: quejas asociadas al proceso',                              url:'', c:'#C0504D', t:'#FBEFEE' },
+  { clave:'mejora',         corto:'Planes de mejora', nombre:'Tablero de planes de mejora',                                  url:'tablero-mejora.html', c:'#6B8E23', t:'#F4F7EC' }
 ];
 
 window.TABLEROS_VOLVER = 'https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx';
