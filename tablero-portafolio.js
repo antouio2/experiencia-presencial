@@ -179,18 +179,23 @@
     var max = vals.length ? Math.max.apply(null, vals) : 0;
     var esc5 = opt.escala || ESCALA;
 
+    /* con un solo departamento (filtro activo) se pinta claro y con contorno, para que se vea su silueta */
+    var solo = vals.length === 1;
     function tono(v) {
       if (!v) return "#F4F6FA";
+      if (solo) return esc5[2];
       if (opt.max100) return esc5[Math.min(esc5.length - 1, Math.floor(v / 100.0001 * esc5.length))];
       var r = max > 0 ? v / max : 0;
       return esc5[Math.min(esc5.length - 1, Math.floor(Math.pow(r, 0.55) * esc5.length))];
     }
 
     var nIsla = M.isla ? M.isla.n : null;
-    var paths = Object.keys(M.dep).filter(function (d) { return d !== nIsla; }).map(function (d) {
+    var paths = Object.keys(M.dep).filter(function (d) { return d !== nIsla; })
+      .sort(function (a, b) { return (valores[a] > 0 ? 1 : 0) - (valores[b] > 0 ? 1 : 0); }).map(function (d) {
       var v = valores[d] || 0;
       return '<path class="dp" data-d="' + esc(d) + '" data-v="' + v + '" d="' + M.dep[d] + '" fill="' + tono(v) +
-             '" stroke="#fff" stroke-width="1.1"/>';
+             (solo && v > 0 ? '" stroke="' + esc5[esc5.length - 1] + '" stroke-width="2.4" stroke-linejoin="round"/>'
+                            : '" stroke="#fff" stroke-width="1.1"/>');
     }).join("");
 
     var vb = M.vb || [0, 0, M.w, M.h];
