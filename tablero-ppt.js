@@ -29,7 +29,7 @@ window.PptDEP = (function () {
   var IMG = {};
   async function cargarImagen(nombre) {
     if (IMG[nombre]) return IMG[nombre];
-    var r = await fetch("ppt/" + nombre);
+    var r = await fetch((window.PPT_BASE || "ppt/") + nombre);
     if (!r.ok) throw new Error("Falta la imagen de la plantilla: " + nombre);
     var b = await r.blob();
     IMG[nombre] = await new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b); });
