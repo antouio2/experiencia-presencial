@@ -204,7 +204,11 @@ window.DatosDEP = (function () {
       if (i >= 0) { mapa[req.id] = i; sug[req.id] = libro.hojas[i]; usadas.push(i); }
       else if (req.requerida) falta = true;
     }
-    if (preguntar || falta) return pedir(sug, falta ? "no-encontrada" : "elegir");
+    if (falta) {
+      var sin = cfg.hojas.filter(function (r) { return r.requerida && !(r.id in mapa); })
+        .map(function (r) { return "«" + r.etiqueta + "»"; }).join(", ");
+      throw new Error("El archivo no tiene la hoja de " + sin + ". Enlace el archivo de datos centralizado.");
+    }
     return cargarHojas(mapa);
   }
 
