@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Tablero de PAC · Experiencia Presencial</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=13">
+<link rel="stylesheet" href="unificado.css?v=4">
+<link rel="stylesheet" href="tablero-graficos.css?v=6">
+<style>.tb-filtros{grid-template-columns:repeat(6,minmax(0,1fr)) auto}</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">
+      <span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
+    <span class="hdr-sp"></span>
+    <div class="hdr-act">
+      <a class="btn" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Volver a Tableros</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Tableros"><div class="wrap" id="tabs"></div></nav>
+
+<div class="crumb"><div class="wrap">
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a>
+  <span>›</span>
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
+  <span>›</span><b>Tablero de PAC</b>
+</div></div>
+
+<div class="tb-top"><div class="wrap">
+  <h1 style="font-size:1.3rem;margin:0">Tablero de PAC</h1>
+  <span class="tb-sp"></span>
+  <span class="tb-corte" id="corte"></span>
+  <span class="tb-corte" id="estado"></span>
+  <details class="menu"><summary aria-label="Más opciones">···</summary>
+    <div class="menu-caja">
+      <div class="menu-tit">Archivo</div>
+      <div class="menu-dato"><span id="origen"></span><span id="hoja-actual"></span></div>
+      <button id="btn-actualizar">Actualizar datos</button>
+      <button id="btn-m-completo">Enlazar archivo de datos</button>
+      <button id="btn-m-propio" style="display:none">Cargar archivo solo para este tablero</button>
+      <button id="btn-desconectar">Desconectar</button>
+      <button id="btn-ayuda" class="menu-ayuda">¿Cómo mantenerlo al día?</button>
+      <div class="menu-tit">Exportar</div>
+      <button id="btn-pdf-vista">PDF de esta vista</button>
+      <button id="btn-pdf-todo">PDF del tablero completo</button>
+      <button id="btn-exportar">Datos en Excel</button>
+      <button id="btn-ppt-vista" style="display:none"></button>
+      <button id="btn-ppt-todo" style="display:none"></button>
+          </div>
+  </details>
+</div></div>
+
+<main>
+<section class="blk" style="padding-top:24px"><div class="wrap">
+
+  <!-- pantalla inicial -->
+  <div class="tb-vacio" id="vacio">
+    <svg viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M8 7l4-4 4 4"/><path d="M12 3v13"/></svg>
+    <h2 id="vacio-t">Conecte el archivo de datos</h2>
+    <p class="eh-d" id="vacio-tip">Cuando el navegador pregunte, elija <b>«Permitir en cada visita»</b>. Así no tendrá que volver a darle permiso y los datos cargarán solos al abrir el tablero.</p>
+    <div class="vacio-btns">
+      <button class="btn pri oculto" id="btn-actualizar-vacio">Actualizar</button>
+      <button class="btn pri" id="btn-completo">Enlazar archivo de datos</button>
+      <button class="btn" id="btn-propio" style="display:none">Solo para este tablero</button>
+    </div>
+    <p class="vacio-e" id="vacio-e"></p>
+  </div>
+
+  <div class="pr-cab" id="pr-cab"></div>
+
+  <!-- elección de hojas -->
+  <div class="tb-vacio oculto" id="elegir-hoja">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    <h2 id="eh-t">¿Qué hoja usar?</h2>
+    <p class="eh-d" id="eh-d"></p>
+    <div class="eh-campos" id="eh-campos"></div>
+    <p class="vacio-e" id="eh-error"></p>
+    <div class="vacio-btns"><button class="btn pri" id="eh-cargar">Cargar</button><button class="btn" id="eh-cancelar">Cancelar</button></div>
+  </div>
+
+  <!-- tablero -->
+  <div id="cuerpo" class="oculto">
+
+    <div class="tb-tabs">
+      <button class="tb-tab on" data-t="1" style="--ct:#EAF6F4;--c:#2A9D8F">¿Cómo vamos?<small>visitas y afiliados</small></button>
+      <button class="tb-tab" data-t="2" style="--ct:#EFF5FB;--c:#2F6FA8">¿Quiénes vienen?<small>caracterización</small></button>
+      <button class="tb-tab" data-t="3" style="--ct:#EDF7F7;--c:#2E8B8B">¿Dónde?<small>oficinas y territorio</small></button>
+      <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿A qué vienen?<small>servicios y trámites</small></button>
+      <button class="tb-tab" data-t="5" style="--ct:#FCF4EA;--c:#C77D2E">¿Cuánto esperan?<small>tiempos y horas</small></button>
+      <button class="tb-tab" data-t="6" style="--ct:#FBF0F4;--c:#B04A6E">Oficina por oficina<small>detalle</small></button>
+    </div>
+
+    <div class="tb-filtros">
+      <div class="tb-f"><label>Mes</label><select id="f-mes"></select></div>
+      <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+      <div class="tb-f"><label>Departamento</label><select id="f-deptoTxt"></select></div>
+      <div class="tb-f"><label>Oficina</label><select id="f-oficina"></select></div>
+      <div class="tb-f"><label>Fila</label><select id="f-fila"></select></div>
+      <div class="tb-f"><label>Grupo de edad</label><select id="f-gr"></select></div>
+      <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
+    </div>
+    <p class="tb-alcance" id="alcance"></p>
+
+    <!-- 1 -->
+    <section class="hoja" data-t="1">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo va la atención PAC?</h2>
+        <p>Cuántos afiliados del Plan de Atención Complementaria vienen a las oficinas, cuántas veces y por cuál fila.</p></div><span class="ilu-slot" data-ilu="meta"></span></div>
+      <div class="tb-kpis" id="k1"></div>
+      <div class="panelx mb16"><h3>Visitas por mes</h3><p class="sub">Turnos atendidos en la fila PAC y en la fila preferencial.</p><div id="col1"></div></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>Por fila</h3><p class="sub">Qué parte de las visitas entra por la fila preferencial.</p><div id="d1"></div></div>
+        <div class="panelx"><h3>¿Cuántas veces viene cada afiliado?</h3><p class="sub">Afiliados según el número de visitas en el período.</p><div class="barras" id="b1"></div></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="hoja oculto" data-t="2">
+      <div class="hoja-h con-ilu"><div><h2>¿Quiénes son los afiliados PAC que vienen?</h2>
+        <p>Edad, generación, régimen y documento de cada afiliado, contado una sola vez. La base no trae sexo, por eso no aparece.</p></div><span class="ilu-slot" data-ilu="equipo"></span></div>
+      <div class="tb-kpis" id="k2"></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>Afiliados por edad</h3><p class="sub">Rangos de edad según la base.</p><div id="col2"></div></div>
+        <div class="panelx"><h3>Por grupo etario</h3><p class="sub">La generación tal como la clasifica la base.</p><div class="barras" id="b2"></div></div>
+      </div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>Régimen del afiliado</h3><p class="sub">Contributivo, subsidiado o sin dato en la base.</p><div id="d2"></div></div>
+        <div class="panelx"><h3>Tipo de documento</h3><p class="sub">Con qué documento se identifica.</p><div class="barras" id="b2b"></div></div>
+      </div>
+      <div class="panelx"><h3>¿Qué pide cada edad?</h3><p class="sub">Los servicios más pedidos, en cada rango de edad.</p><div id="a2"></div></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="hoja oculto" data-t="3">
+      <div class="hoja-h con-ilu"><div><h2>¿Dónde se atiende a los afiliados PAC?</h2>
+        <p>Oficinas, regionales y departamentos con más visitas, y cuántos afiliados viajan desde otro municipio.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
+      <div class="tb-kpis" id="k3"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Visitas por departamento</h3><p class="sub">Departamento de la oficina, tal como viene en la base.</p>
+          <div class="mapa" id="m3"></div><div class="ley" id="m3-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
+        <div class="panelx"><h3>Oficinas con más visitas</h3><p class="sub">Las 15 primeras de la selección.</p><div class="barras" id="b3"></div></div>
+      </div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>Por regional</h3><p class="sub">Visitas en fila PAC y preferencial.</p><div id="a3"></div></div>
+        <div class="panelx"><h3>¿De dónde viajan?</h3><p class="sub">Departamento donde vive el afiliado, cuando viene de otro municipio.</p><div class="barras" id="b3b"></div></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="hoja oculto" data-t="4">
+      <div class="hoja-h con-ilu"><div><h2>¿A qué vienen?</h2>
+        <p>Los servicios y trámites que más se piden y las IPS primarias de los afiliados que vienen.</p></div><span class="ilu-slot" data-ilu="lupa"></span></div>
+      <div class="tb-kpis" id="k4"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Por servicio</h3><p class="sub">El servicio del turno.</p><div id="d4"></div></div>
+        <div class="panelx"><h3>Trámites más frecuentes</h3><p class="sub">Los 15 subservicios con más visitas.</p><div class="barras" id="b4"></div></div>
+      </div>
+      <div class="panelx"><h3>IPS primaria de quienes vienen</h3><p class="sub">Las 10 IPS con más visitas de sus afiliados (sin contar las visitas sin dato).</p><div class="barras" id="b4b"></div></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="hoja oculto" data-t="5">
+      <div class="hoja-h con-ilu"><div><h2>¿Cuánto esperan y cuándo llegan?</h2>
+        <p>Tiempos de espera y de atención, las horas y los días de más afluencia y las oficinas donde más se espera.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
+      <div class="tb-kpis" id="k5"></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>¿A qué hora llegan?</h3><p class="sub">Visitas según la hora de llegada a la oficina.</p><div id="col5"></div></div>
+        <div class="panelx"><h3>Por día de la semana</h3><p class="sub">Qué días se concentran las visitas.</p><div class="barras" id="b5"></div></div>
+      </div>
+      <div class="panelx"><h3>Oficinas donde más se espera</h3><p class="sub">Espera promedio, en oficinas con 30 visitas o más. En rojo, las que pasan de 15 minutos.</p><div class="barras" id="b5b"></div></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="hoja oculto" data-t="6">
+      <div class="hoja-h con-ilu"><div><h2>Oficina por oficina</h2>
+        <p>Cada oficina con sus visitas, sus afiliados y cómo es su atención PAC. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+      <div class="tb-tabla">
+        <div class="cab"><h3>Detalle</h3>
+          <input id="buscar6" type="search" placeholder="Buscar oficina, municipio, departamento o servicio" autocomplete="off"></div>
+        <div class="tb-scroll"><table class="dt"><thead id="th6"></thead><tbody id="tb6"></tbody></table></div>
+        <div class="tb-pie" id="pie6"></div>
+      </div>
+    </section>
+
+    <div class="tb-aviso">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>Los datos de PAC vienen de la base de visitas PAC 2026 (enero a noviembre). El archivo central solo abre el tablero; todavía no trae PAC.</span>
+    </div>
+
+  </div>
+</div></section>
+</main>
+
+<dialog class="ayuda-dlg" id="ayuda">
+  <h3>¿Cómo mantenerlo al día?</h3>
+  <ol>
+    <li>En SharePoint, abra la biblioteca <b>Datos DEP</b> y pulse <b>Sincronizar</b>.</li>
+    <li>Cargue el archivo desde esa carpeta sincronizada de su equipo.</li>
+    <li>Cuando el archivo cambie en SharePoint, aquí solo pulse <b>Actualizar datos</b>.</li>
+  </ol>
+  <p><b>No lo descargue:</b> una copia descargada no recibe los cambios y tendría que cargarla otra vez cada mes.</p>
+  <p class="ayuda-nota">En celular o tableta no se puede sincronizar ni recordar el archivo: hay que elegirlo cada vez.</p>
+  <button class="btn pri" id="ayuda-cerrar">Entendido</button>
+</dialog>
+
+<footer><div class="wrap">
+  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
+  <div class="fl">Gestión del Conocimiento</div>
+</div></footer>
+
+<script>
+document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
+window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+</script>
+<script src="tableros-lista.js?v=7"></script>
+<script>window.PINTAR_PESTANAS_TABLEROS("pac");</script>
+<script src="mapa-colombia.js?v=3"></script>
+<script src="lector-xlsx.js?v=2"></script>
+<script src="datos-dep.js?v=6"></script>
+<script src="tablero-motor.js?v=9"></script>
+<script src="datos-pac-2026.js?v=1"></script>
+<script src="tablero-pac.js?v=1"></script>
+</body>
+</html>
