@@ -516,7 +516,7 @@ window.TableroDEP = (function () {
       datos: function () { return DATOS; }, tablas: function () { return TABLAS; }, filtro: FILTRO,
       ponerFiltro: function (campo, v) {
         FILTRO[campo] = FILTRO[campo] === v ? "" : v;
-        var s = $("f-" + campo); if (s) s.value = FILTRO[campo] || "";
+        opciones();
         render();
       },
       render: function () { render(); },
@@ -524,22 +524,34 @@ window.TableroDEP = (function () {
       cfg: cfg
     };
 
-    function unicos(campo) {
-      var s = {};
-      DATOS.forEach(function (d) { var v = d[campo]; if (v !== "" && v != null) s[v] = 1; });
-      return Object.keys(s);
+    /* ¿la fila cumple el filtro x? Los de selección múltiple guardan los valores unidos con "|" */
+    function coincide(d, x) {
+      var v = FILTRO[x.campo]; if (!v) return true;
+      if (x.multiple) return v.split("|").indexOf(String(d[x.campo])) >= 0;
+      return String(d[x.campo]) === v;
     }
     /* excluir: filtros que no se aplican (por ejemplo el mes, para ver la tendencia) */
     function base(excluir) {
       excluir = excluir || [];
       return DATOS.filter(function (d) {
         for (var i = 0; i < cfg.filtros.length; i++) {
-          var c = cfg.filtros[i].campo;
-          if (excluir.indexOf(c) >= 0) continue;
-          if (FILTRO[c] && String(d[c]) !== FILTRO[c]) return false;
+          if (excluir.indexOf(cfg.filtros[i].campo) >= 0) continue;
+          if (!coincide(d, cfg.filtros[i])) return false;
         }
         return true;
       });
+    }
+    /* valores de la lista de un filtro. Los marcados "cascada" solo ofrecen lo que
+       existe con lo ya elegido en los demás de su grupo (regional → zonal → departamento → municipio) */
+    function listaOpc(x) {
+      var s = {};
+      DATOS.forEach(function (d) {
+        if (x.cascada) for (var i = 0; i < cfg.filtros.length; i++) {
+          var y = cfg.filtros[i]; if (y !== x && y.cascada && !coincide(d, y)) return;
+        }
+        var v = d[x.campo]; if (v !== "" && v != null) s[v] = 1;
+      });
+      return Object.keys(s).sort(x.orden || function (a, b) { return a.localeCompare(b, "es"); });
     }
     function hayFiltro() { return cfg.filtros.some(function (x) { return FILTRO[x.campo]; }); }
     ctx.base = base;
@@ -547,7 +559,8 @@ window.TableroDEP = (function () {
     ctx.filtrosTexto = function () {
       var p = cfg.filtros.filter(function (x) { return FILTRO[x.campo]; }).map(function (x) {
         var et = ($("f-" + x.campo) && $("f-" + x.campo).closest(".tb-f")) ? $("f-" + x.campo).closest(".tb-f").querySelector("label").textContent : x.campo;
-        return et + ": " + (x.bonito ? x.bonito(FILTRO[x.campo]) : FILTRO[x.campo]);
+        var vs = x.multiple ? FILTRO[x.campo].split("|") : [FILTRO[x.campo]];
+        return et + ": " + vs.map(function (v) { return x.bonito ? x.bonito(v) : v; }).join(", ");
       });
       return p.length ? p.join(" · ") : "Sin filtros: toda la información";
     };
@@ -575,16 +588,45 @@ window.TableroDEP = (function () {
     ctx.irA = irA;
     ctx.tab = function () { return TAB; };
 
+    function pintarOpciones(x) {
+      var el = $("f-" + x.campo); if (!el) return;
+      var lista = listaOpc(x), cur = FILTRO[x.campo] || "";
+      function txt(v) { return x.bonito ? x.bonito(v) : v; }
+      if (x.multiple) {
+        var sel = cur ? cur.split("|") : [];
+        if (!el.querySelector("summary")) el.innerHTML = "<summary></summary><div class=\"mf-l\"></div>";
+        var firma = lista.join("\u0001");
+        if (el.__firma !== firma) {            /* la lista cambió: se arma de nuevo */
+          el.__firma = firma;
+          el.querySelector(".mf-l").innerHTML = lista.map(function (v) {
+            return '<label class="mf-o"><input type="checkbox" value="' + esc(v) + '"><span>' + esc(txt(v)) + "</span></label>";
+          }).join("");
+        }
+        Array.prototype.forEach.call(el.querySelectorAll("input"), function (i) { i.checked = sel.indexOf(i.value) >= 0; });
+        el.querySelector("summary").textContent = sel.length ? (x.resumen ? x.resumen(sel) : sel.map(txt).join(", ")) : x.todos;
+        el.classList.toggle("con-sel", sel.length > 0);
+        return;
+      }
+      el.innerHTML = '<option value="">' + esc(x.todos) + "</option>" + lista.map(function (v) {
+        return '<option value="' + esc(v) + '">' + esc(txt(v)) + "</option>";
+      }).join("");
+      el.value = cur;
+    }
     function opciones() {
-      cfg.filtros.forEach(function (x) {
-        var sel = $("f-" + x.campo); if (!sel) return;
-        var lista = unicos(x.campo).sort(x.orden || function (a, b) { return a.localeCompare(b, "es"); });
-        sel.innerHTML = '<option value="">' + esc(x.todos) + "</option>" + lista.map(function (v) {
-          return '<option value="' + esc(v) + '">' + esc(x.bonito ? x.bonito(v) : v) + "</option>";
-        }).join("");
-        sel.value = FILTRO[x.campo] || "";
-        if (sel.value !== (FILTRO[x.campo] || "")) FILTRO[x.campo] = "";
-      });
+      /* si lo elegido ya no existe con los otros filtros, se suelta (hasta que todo quede coherente) */
+      for (var pasada = 0; pasada < 4; pasada++) {
+        var cambio = false;
+        cfg.filtros.forEach(function (x) {
+          var cur = FILTRO[x.campo] || ""; if (!cur) return;
+          var lista = listaOpc(x);
+          if (x.multiple) {
+            var ok = cur.split("|").filter(function (v) { return lista.indexOf(v) >= 0; }).join("|");
+            if (ok !== cur) { FILTRO[x.campo] = ok; cambio = true; }
+          } else if (lista.indexOf(cur) < 0) { FILTRO[x.campo] = ""; cambio = true; }
+        });
+        if (!cambio) break;
+      }
+      cfg.filtros.forEach(pintarOpciones);
     }
 
     var primeraVez = true;
@@ -732,15 +774,22 @@ window.TableroDEP = (function () {
       });
       cfg.filtros.forEach(function (x) {
         var s = $("f-" + x.campo);
-        if (s) s.addEventListener("change", function (e) { FILTRO[x.campo] = e.target.value; render(); });
+        if (s) s.addEventListener("change", function (e) {
+          if (x.multiple) FILTRO[x.campo] = Array.prototype.map.call(s.querySelectorAll("input:checked"), function (i) { return i.value; }).join("|");
+          else FILTRO[x.campo] = e.target.value;
+          opciones(); render();
+        });
       });
       $("f-limpiar").addEventListener("click", function () {
-        cfg.filtros.forEach(function (x) { FILTRO[x.campo] = ""; var s = $("f-" + x.campo); if (s) s.value = ""; });
-        render();
+        cfg.filtros.forEach(function (x) { FILTRO[x.campo] = ""; });
+        opciones(); render();
       });
 
       var menu = document.querySelector(".menu");
-      document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+      document.addEventListener("click", function (e) {
+        if (menu.open && !menu.contains(e.target)) menu.open = false;
+        Array.prototype.forEach.call(document.querySelectorAll("details.mf[open]"), function (d) { if (!d.contains(e.target)) d.open = false; });
+      });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") { menu.open = false; $("ayuda").close && $("ayuda").open && $("ayuda").close(); } });
       Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { menu.open = false; }); });
       $("btn-exportar").addEventListener("click", exportar);

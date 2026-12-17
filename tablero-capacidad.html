@@ -9,7 +9,19 @@
 <link rel="stylesheet" href="tablero.css?v=13">
 <link rel="stylesheet" href="unificado.css?v=4">
 <link rel="stylesheet" href="tablero-graficos.css?v=6">
-<style>.tb-filtros{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+<style>.tb-filtros{grid-template-columns:repeat(7,minmax(0,1fr)) auto}
+@media(max-width:1250px){.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}}
+@media(max-width:760px){.tb-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-limpiar{grid-column:1/-1}}
+.mf{position:relative;min-width:0}
+.mf>summary{display:block;box-sizing:border-box;height:36px;line-height:34px;list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:0 28px 0 11px;font-size:13px;color:var(--ink);background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:.16s}
+.mf>summary::-webkit-details-marker{display:none}
+.mf>summary::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border:solid #7E8CA0;border-width:0 1.6px 1.6px 0;transform:translateY(-70%) rotate(45deg)}
+.mf[open]>summary{border-color:var(--p);box-shadow:0 0 0 3px var(--tint)}
+.mf.con-sel>summary{border-color:var(--p);font-weight:600}
+.mf-l{position:absolute;z-index:30;left:0;top:calc(100% + 4px);min-width:100%;width:max-content;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px rgba(20,30,60,.16);padding:6px;display:flex;flex-direction:column}
+.tb-f .mf-o{display:flex;gap:9px;align-items:center;padding:7px 9px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.tb-f .mf-o:hover{background:var(--tint)}
+.tb-f .mf-o input{min-width:0;width:16px;height:16px;padding:0;margin:0;border:0;accent-color:var(--p);box-shadow:none}
 #t3b td:first-child{white-space:normal;min-width:130px}#t3b th,#t3b td{padding-left:8px;padding-right:8px}
 .tb-tabla .cab .nota{font-size:12px;color:var(--soft);margin-top:2px}</style>
 <style>.ab-nov{color:#5A6478;border-top:1px dashed #E3E7EF;padding-top:6px;margin-top:6px}</style>
@@ -105,8 +117,10 @@
     <div class="tb-filtros">
       <div class="tb-f"><label>Mes</label><select id="f-mes"></select></div>
       <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+      <div class="tb-f"><label>Zonal</label><select id="f-zonal"></select></div>
       <div class="tb-f"><label>Departamento</label><select id="f-deptoTxt"></select></div>
-      <div class="tb-f"><label>Tipo de oficina</label><select id="f-tipo"></select></div>
+      <div class="tb-f"><label>Municipio</label><select id="f-muniK"></select></div>
+      <div class="tb-f"><label>Tipo de oficina</label><details class="mf" id="f-tipo"></details></div>
       <div class="tb-f"><label>Nivel de capacidad</label><select id="f-medTxt"></select></div>
       <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
     </div>
@@ -151,19 +165,15 @@
     <!-- 3 -->
     <section class="hoja oculto" data-t="3">
       <div class="hoja-h con-ilu"><div><h2>¿Cómo se reparte la atención?</h2>
-        <p>Qué tipo de oficina atiende a quién, cuánto le toca a cada asesor, si se conectan los asesores contratados y cuántas visitas hay frente a la población afiliada.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
+        <p>Qué tipo de oficina atiende a quién, cómo se reparten las visitas entre regionales y cuántas hay frente a la población afiliada.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
       <div class="tb-kpis" id="k3"></div>
       <div class="tb-grid">
         <div class="panelx"><h3>Visitas por tipo de oficina</h3><p class="sub">Participación de cada tipo de oficina en el período elegido.</p><div id="d3"></div></div>
         <div class="panelx"><h3>Visitas por regional</h3><p class="sub">Atenciones efectivas en la selección.</p><div class="barras" id="b3"></div></div>
       </div>
       <div class="tb-g2">
-        <div class="panelx"><h3>Visitas por asesor</h3><p class="sub">Visitas al mes por asesor de planta en cada tipo de oficina.</p><div id="l3"></div></div>
         <div class="panelx"><h3>Regional y tipo de oficina</h3><p class="sub">Cómo se reparten las visitas de cada regional.</p><div id="a3"></div></div>
-      </div>
-      <div class="tb-g2">
-        <div class="panelx"><h3>Tasa de visitas</h3><p class="sub">Visitas mensuales en OAA y PAF por cada 10.000 afiliados de la regional.</p><div id="l3b"></div></div>
-        <div class="tb-tabla"><div class="cab"><div><h3>Conectados frente a contratados</h3><p class="nota" id="t3b-n"></p></div></div><div class="tb-scroll"><table class="dt" id="t3b"></table></div></div>
+        <div class="panelx"><h3>Tasa de visitas</h3><p class="sub">Visitas mensuales de las oficinas elegidas (todos los tipos si no filtra) por cada 10.000 afiliados de la regional.</p><div id="l3b"></div></div>
       </div>
     </section>
 
@@ -245,8 +255,8 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="mapa-colombia.js?v=3"></script>
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=6"></script>
-<script src="tablero-motor.js?v=9"></script>
-<script src="tablero-capacidad.js?v=10"></script>
-<script src="tablero-capacidad-ppt.js?v=7"></script>
+<script src="tablero-motor.js?v=10"></script>
+<script src="tablero-capacidad.js?v=11"></script>
+<script src="tablero-capacidad-ppt.js?v=8"></script>
 </body>
 </html>

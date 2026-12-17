@@ -31,15 +31,16 @@
   var PPT = {};
 
   PPT[1] = function (f, ctx) {
-    var V = K.varios(ctx), nM = K.nMeses(ctx);
+    var V = K.varios(ctx), nM = K.nMeses(ctx), filas = f;
     f = K.vista(f, ctx);
     var c = K.calc(f), a = K.calc(K.anterior(ctx)), m = K.mesSel(ctx), mes = nombreMes(ctx);
+    c.usoProm = K.calc(filas).usoProm;                       /* promedio del %Capacidad_Uso de la hoja */
     var fm = ctx.base(["mes"]);
     var acum = fm.filter(function (d) { return d.mesN <= m; }).reduce(function (s, d) { return s + d.visitas; }, 0);
     var vis = serieMes(fm, function (g) { return g.vis; });
     var niv = serieMes(fm, function (g) { return g.nivel == null ? null : g.nivel * 100; });
     var esp = serieMes(fm, function (g) { return g.espera == null ? null : g.espera / 60; });
-    var uso = serieMes(fm, function (g) { return g.uso == null ? null : g.uso * 100; });
+    var uso = serieMes(fm, function (g) { return g.usoProm == null ? null : g.usoProm * 100; });
     var cumplen = niv.v.filter(function (v) { return v != null && v >= K.META_SERVICIO; }).length;
     var rr = regs(f);
     return [
@@ -49,12 +50,12 @@
           { n: mil(c.vis / nM), t: "Promedio mensual de visitas", d: nM + " meses", c: "c" },
           { n: mil(c.dia), t: "Visitas por día (prom. mensual)", c: "d" },
           { n: mil(c.op), t: "Oficinas operando", d: mil(c.munis) + " municipios", c: "" },
-          { n: mil(c.ases), t: "Asesores (prom. mensual)", d: c.ases ? mil(c.vis / nM / c.ases) + " visitas por asesor al mes" : "", c: "c" }] : [
+          { n: mil(c.ases), t: "Asesores (prom. mensual)", d: nM + " meses", c: "c" }] : [
           { n: mil(c.vis), t: "Visitas del mes", d: cv(K.variacion(c.vis, a.vis)) },
           { n: mil(acum), t: "Visitas acumuladas del año", d: "enero a " + mes, c: "c" },
           { n: mil(c.dia), t: "Visitas por día", d: cv(K.variacion(c.dia, a.dia)), c: "d" },
           { n: mil(c.op), t: "Oficinas operando", d: mil(c.munis) + " municipios", c: "" },
-          { n: mil(c.ases), t: "Asesores en planta", d: c.ases ? mil(c.vis / c.ases) + " visitas por asesor en el mes" : "", c: "c" }],
+          { n: mil(c.ases), t: "Asesores en planta", d: cv(K.variacion(c.ases, a.ases)), c: "c" }],
         izq: { tipo: "col", titulo: "Visitas por mes", cats: vis.cats, series: [{ n: "Visitas", v: vis.v }], colores: ["429AC9"] },
         lectura: [
           "En " + mes + " se atendieron " + mil(c.vis) + " visitas" + (V ? "." : " (" + cv(K.variacion(c.vis, a.vis)) + ")."),
@@ -70,44 +71,46 @@
           V ? "Promedio ponderado por visitas de " + mes + "." : "Variación: " + cv(K.variacion(c.nivel, a.nivel)) + "."] },
       { titulo: "Espera y uso de la capacidad", sub: "Cómo evolucionan el tiempo en sala y la exigencia sobre las oficinas",
         izq: { tipo: "linea", titulo: "Espera promedio en sala (minutos)", cats: esp.cats, series: [{ n: "Minutos", v: esp.v.map(r0) }], colores: ["E07A3F"] },
-        der: { tipo: "col", titulo: "Uso de la capacidad (visitas / capacidad)", cats: uso.cats, series: [{ n: "Uso", v: uso.v.map(r0) }], pct: true, colores: ["96002E"] },
-        banner: "Espera de " + K.mmss(c.espera) + " minutos en " + mes + " y uso de capacidad de " + (c.uso == null ? "—" : Math.round(c.uso * 100) + "%") + ".", etiquetaBanner: "Clave" },
+        der: { tipo: "col", titulo: "Uso promedio de la capacidad (%)", cats: uso.cats, series: [{ n: "Uso", v: uso.v.map(r0) }], pct: true, colores: ["96002E"] },
+        banner: "Espera de " + K.mmss(c.espera) + " minutos en " + mes + " y uso promedio de la capacidad de " + (c.usoProm == null ? "—" : Math.round(c.usoProm * 100) + "%") + ".", etiquetaBanner: "Clave" },
       { titulo: "Resultados por regional", sub: "Visitas, servicio y presión en " + mes,
-        izq: { tipo: "tabla", cols: ["Regional", "Visitas", "Nivel de servicio", "Espera", "Uso de capacidad", "Oficinas con sobrecarga"],
+        izq: { tipo: "tabla", cols: ["Regional", "Visitas", "Nivel de servicio", "Espera", "Uso promedio de capacidad", "Oficinas con sobrecarga"],
           anchos: [0.24, 0.14, 0.16, 0.14, 0.16, 0.16],
           filas: rr.map(function (g) { var k = K.calc(g.f);
             return [g.k, mil(k.vis), { t: k.nivel == null ? "—" : Math.round(k.nivel * 100) + "%", color: k.nivel != null && k.nivel * 100 >= K.META_SERVICIO ? "2E8B57" : "C0392B", bold: true },
-              K.mmss(k.espera), k.uso == null ? "—" : Math.round(k.uso * 100) + "%", k.ev ? pctS(k.sob, k.ev) : "—"]; }) },
+              K.mmss(k.espera), (function () { var u = K.calc(filas.filter(function (d) { return d.regional === g.k; })).usoProm; return u == null ? "—" : Math.round(u * 100) + "%"; })(), k.ev ? pctS(k.sob, k.ev) : "—"]; }) },
         lectura: rr.length ? ["La regional con más visitas es " + rr[0].k + " (" + pctS(K.calc(rr[0].f).vis, c.vis) + " del total).",
           "Nivel de servicio nacional: " + (c.nivel == null ? "sin dato" : Math.round(c.nivel * 100) + "%") + "."] : [] }
     ];
   };
 
   PPT[2] = function (f, ctx) {
-    var V = K.varios(ctx);
+    var V = K.varios(ctx), nM = K.nMeses(ctx), filas = f;
     f = K.vista(f, ctx);
-    var c = K.calc(f), ev = f.filter(function (d) { return d.evaluada; }), mes = nombreMes(ctx);
+    var c = K.calc(filas), ev = f.filter(function (d) { return d.evaluada; }), mes = nombreMes(ctx);
+    /* los conteos de oficinas son los de cada mes; con todos los meses, el promedio mensual */
+    var evF = filas.filter(function (d) { return d.evaluada; });
     var nv = K.NIVELES.slice(0, 3);
     var tot = {}, sob = {};
-    ev.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.sobre) sob[d.depMapa] = (sob[d.depMapa] || 0) + 1; });
+    evF.forEach(function (d) { if (!d.depMapa) return; tot[d.depMapa] = (tot[d.depMapa] || 0) + 1; if (d.sobre) sob[d.depMapa] = (sob[d.depMapa] || 0) + 1; });
     var v = {}; Object.keys(tot).forEach(function (k) { v[k] = Math.round((sob[k] || 0) / tot[k] * 100); });
-    var deps = K.grupos(ev, "deptoTxt").map(function (g) { var s = g.f.filter(function (d) { return d.sobre; }).length; return { k: g.k, s: s, t: g.f.length }; })
+    var deps = K.grupos(evF, "deptoTxt").map(function (g) { var s = g.f.filter(function (d) { return d.sobre; }).length; return { k: g.k, s: Math.round(s / nM), t: Math.round(g.f.length / nM) }; })
       .sort(function (a, b) { return b.s - a.s; });
-    var rr = K.grupos(ev, "regional").sort(function (a, b) { return b.f.length - a.f.length; });
+    var rr = K.grupos(evF, "regional").sort(function (a, b) { return b.f.length - a.f.length; });
     var conUso = ev.filter(function (d) { return d.uso != null && d.uso > 0; });
     var top = conUso.slice().sort(function (a, b) { return b.uso - a.uso; }).slice(0, 4);
     var baja = conUso.slice().sort(function (a, b) { return a.uso - b.uso; }).filter(function (d) { return top.indexOf(d) < 0; }).slice(0, 4);
     function hueco(d) { var n = d.nMeses || 1, x = Math.round((d.visitas - (d.capMes || 0)) / n); return x > 0 ? "≈ " + mil(x) + " visitas/mes por encima" : "≈ " + mil(-x) + " visitas/mes libres"; }
-    var tipos = K.grupos(ev, "tipo");
     return [
       { titulo: "¿Dónde hay presión?", sub: "Oficinas resolutivas medidas contra su capacidad en " + mes,
-        kpis: [{ n: mil(c.ev), t: "Oficinas evaluadas" }, { n: mil(c.sob), t: "Con sobrecarga", d: pctS(c.sob, c.ev) + " de las evaluadas", c: "m" },
-          { n: mil(c.muy), t: "Muy críticas", d: pctS(c.muy, c.ev), c: "b" }, { n: c.uso == null ? "—" : Math.round(c.uso * 100) + "%", t: "Uso de la capacidad", c: "d" }],
+        kpis: [{ n: mil(c.ev / nM), t: V ? "Oficinas evaluadas (prom. mensual)" : "Oficinas evaluadas" }, { n: mil(c.sob / nM), t: "Con sobrecarga", d: pctS(c.sob, c.ev) + " de las evaluadas", c: "m" },
+          { n: mil(c.muy / nM), t: "Muy críticas", d: pctS(c.muy, c.ev), c: "b" }, { n: c.usoProm == null ? "—" : Math.round(c.usoProm * 100) + "%", t: "Uso promedio de la capacidad", c: "d" },
+          { n: c.uso == null ? "—" : Math.round(c.uso * 100) + "%", t: "Visitas frente a la capacidad total", c: "c" }],
         izq: { tipo: "dona", titulo: "Segmentación de presión", cats: nv.map(function (n) { return n.l.replace("Capacidad ", ""); }),
-          series: [{ n: "Oficinas", v: nv.map(function (n) { return ev.filter(function (d) { return d.med === n.k; }).length; }) }],
-          colores: nv.map(function (n) { return n.c; }), centro: { n: mil(c.ev), t: "oficinas" } },
+          series: [{ n: "Oficinas", v: nv.map(function (n) { return evF.filter(function (d) { return d.med === n.k; }).length / nM; }) }],
+          colores: nv.map(function (n) { return n.c; }), centro: { n: mil(c.ev / nM), t: V ? "oficinas al mes" : "oficinas" } },
         der: { tipo: "apilada", titulo: "Por regional", cats: rr.map(function (g) { return g.k; }),
-          series: nv.map(function (n) { return { n: n.l.replace("Capacidad ", ""), v: rr.map(function (g) { return g.f.filter(function (d) { return d.med === n.k; }).length; }) }; }),
+          series: nv.map(function (n) { return { n: n.l.replace("Capacidad ", ""), v: rr.map(function (g) { return g.f.filter(function (d) { return d.med === n.k; }).length / nM; }) }; }),
           colores: nv.map(function (n) { return n.c; }) }, ancho: 0.42 },
       { titulo: "Mapa de la presión", sub: "Porcentaje de oficinas con capacidad crítica o muy crítica por departamento",
         izq: { tipo: "mapa", valores: v, max100: true, fmt: function (x) { return x + "%"; }, escala: ["FDF1EF", "F8D3CD", "EFA79C", "E07A6B", "C0392B", "8E2318"] },
@@ -126,7 +129,7 @@
         return { titulo: "Territorialización del modelo OAA + PAF", sub: "¿Dónde está ocurriendo la operación?",
           izq: { tipo: "barra", titulo: "Visitas OAA + PAF por regional", cats: rr2.map(function (g) { return g.k; }),
             series: [{ n: "Visitas", v: rr2.map(function (g) { return K.calc(g.f).vis; }) }], colores: ["B04A6E"] },
-          der: { tipo: "tabla", titulo: "Nivel de capacidad", cols: ["Regional", "Oficinas con sobrecarga", "Oficinas evaluadas", "Tasa de visitas (x 10.000 afiliados)"], anchos: [0.34, 0.24, 0.2, 0.22],
+          der: { tipo: "tabla", titulo: "Nivel de capacidad", cols: ["Regional", "Oficinas con sobrecarga", "Oficinas evaluadas", "Visitas OAA + PAF por 10.000 afiliados"], anchos: [0.34, 0.24, 0.2, 0.22],
             filas: rr2.map(function (g) { var k = K.calc(g.f);
               return [g.k, { t: k.ev ? pctS(k.sob, k.ev) : "—", color: "C0392B", bold: true }, mil(k.ev), AFI.reg[g.k] ? mil(Math.round(K.calc(g.f.filter(function (d) { return d.tipo === "OAA" || d.tipo === "PAF"; })).vis / nM2 / AFI.reg[g.k] * 10000)) : "—"]; }) },
           banner: "Totales nacionales: " + mil(ct.vis) + " visitas · sobrecarga en la capacidad " + pctS(ct.sob, ct.ev) + " (" + mil(ct.sob) + " oficinas)", etiquetaBanner: "OAA + PAF" };
@@ -142,7 +145,6 @@
     var fm = ctx.base(["mes"]), sv = K.mesesDe(fm).filter(function (x) { return x <= m; });
     var tipos = K.grupos(f, "tipo").sort(function (a, b) { return K.calc(b.f).vis - K.calc(a.f).vis; });
     var rr = regs(f), tk = tipos.map(function (g) { return g.k; });
-    var conA = tipos.filter(function (g) { return K.calc(g.f).ases; });
     return [
       { titulo: "Configuración del modelo", sub: "¿Cómo está configurado y cómo está respondiendo? · " + mes,
         kpis: tipos.slice(0, 5).map(function (g, i) { var k = K.calc(g.f), ka = K.calc(ant.filter(function (d) { return d.tipo === g.k; }));
@@ -158,17 +160,11 @@
         der: { tipo: "apilada", titulo: "Regional y tipo de oficina", cats: rr.map(function (g) { return g.k; }), porcentaje: true, valores: false,
           series: tk.map(function (t) { return { n: t, v: rr.map(function (g) { return g.f.filter(function (d) { return d.tipo === t; }).reduce(function (s, d) { return s + d.visitas; }, 0); }) }; }),
           colores: tk.map(function (t) { return K.COLOR_TIPO[t] || "#7E8CA0"; }) } },
-      { titulo: "Asesores: carga y conexión", sub: "Visitas por asesor y asesores conectados frente a contratados",
-        izq: { tipo: "barra", titulo: "Visitas al mes por asesor de planta", cats: conA.map(function (g) { return K.TIPOS[g.k] || g.k; }),
-          series: [{ n: "Visitas por asesor", v: conA.map(function (g) { var k = K.calc(g.f); return Math.round(k.vis / nM / k.ases); }) }], colores: ["1B3A5C"] },
-        der: { tipo: "tabla", titulo: "Oficinas que conectan distinto a lo contratado", cols: ["Oficina", "Contratados", "Conectados", "Diferencia"], anchos: [0.43, 0.19, 0.19, 0.19],
-          filas: f.filter(function (d) { return d.dif != null && Math.round(d.dif) !== 0; }).sort(function (a, b) { return Math.abs(b.dif) - Math.abs(a.dif); }).slice(0, 10)
-            .map(function (d) { var df = Math.round(d.dif); return [d.oficina, mil(d.asesPlanta), mil(d.asesOAA), { t: (df > 0 ? "+" : "") + mil(df), bold: true, color: df > 0 ? "B5791A" : "C0392B" }]; }) } },
-      { titulo: "Tasa de visitas", sub: "Visitas mensuales en OAA y PAF por cada 10.000 afiliados de la regional",
+      { titulo: "Tasa de visitas", sub: "Visitas mensuales de las oficinas elegidas por cada 10.000 afiliados de la regional",
         izq: AFI.total ? { tipo: "barra", cats: rr.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) { return g.k; }),
-          series: [{ n: "Visitas por cada 10.000 afiliados", v: rr.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) { return Math.round(K.calc(g.f.filter(function (d) { return d.tipo === "OAA" || d.tipo === "PAF"; })).vis / nM / AFI.reg[g.k] * 10000); }) }], dec: 0, colores: ["2E8B8B"] }
+          series: [{ n: "Visitas por cada 10.000 afiliados", v: rr.filter(function (g) { return AFI.reg[g.k]; }).map(function (g) { return Math.round(K.calc(g.f).vis / nM / AFI.reg[g.k] * 10000); }) }], dec: 0, colores: ["2E8B8B"] }
           : { tipo: "lectura", puntos: ["Para calcularlo cargue el archivo completo: los afiliados salen de la tabla de portafolio."] },
-        lectura: AFI.total ? ["Afiliados en la selección de regionales: " + mil(rr.reduce(function (s, g) { return s + (AFI.reg[g.k] || 0); }, 0)) + ".", "Tasa de visitas del archivo de Indicadores: visitas mensuales de OAA y PAF por cada 10.000 afiliados."] : [] }
+        lectura: AFI.total ? ["Afiliados en la selección de regionales: " + mil(rr.reduce(function (s, g) { return s + (AFI.reg[g.k] || 0); }, 0)) + ".", "Tasa de visitas: visitas mensuales de los tipos de oficina elegidos (todos si no hay filtro) por cada 10.000 afiliados."] : [] }
     ];
   };
 
@@ -177,7 +173,7 @@
     f = K.vista(f, ctx);
     var c = K.calc(f), a = K.calc(K.anterior(ctx)), mes = nombreMes(ctx), rr = regs(f);
     var conE = f.filter(function (d) { return d.espera != null; });
-    var rangos = [["Menos de 15 min", 0, 900], ["15 a 30 min", 900, 1800], ["30 a 60 min", 1800, 3600], ["60 a 90 min", 3600, 5400], ["Más de 90 min", 5400, 1e9]];
+    var rangos = [["Más de 90 min", 5400, 1e9], ["60 a 90 min", 3600, 5400], ["30 a 60 min", 1800, 3600], ["15 a 30 min", 900, 1800], ["Menos de 15 min", 0, 900]];
     var top = conE.slice().sort(function (x, y) { return y.espera - x.espera; }).slice(0, 8);
     var med = f.filter(function (d) { return d.nivel != null; }), ok = med.filter(function (d) { return d.nivel * 100 >= K.META_SERVICIO; }).length;
     return [
@@ -259,7 +255,7 @@
   K.ctx.cfg.pestanasPpt = [
     { titulo: "¿Cómo vamos?", sub: "Visitas, ritmo y servicio de la red presencial" },
     { titulo: "¿Dónde hay presión?", sub: "Oficinas medidas contra su capacidad" },
-    { titulo: "¿Cómo se reparte la atención?", sub: "Tipos de oficina, regionales y carga por asesor" },
+    { titulo: "¿Cómo se reparte la atención?", sub: "Tipos de oficina, regionales y tasa de visitas" },
     { titulo: "¿Cuánto esperan los afiliados?", sub: "Tiempo en sala y nivel de servicio" },
     { titulo: "¿Cuáles son las novedades?", sub: "Incidentes que afectan la atención" },
     { titulo: "Uno por uno", sub: "Detalle por oficina" }
