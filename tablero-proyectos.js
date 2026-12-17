@@ -176,6 +176,7 @@
       o.th = siNo(p.th); o.contrato = siNo(p.contrato); o.internet = siNo(p.internet); o.compu = siNo(p.compu);
       o.capac = T.limpio(p.capac); o.proyecto = T.limpio(p.proyecto);
       o.visMes = nPct(p.visMes); o.visDia = nPct(p.visDia);
+      o.tInternet = T.limpio(p.tInternet); o.tCompu = T.limpio(p.tCompu);
 
       var rows = porCod[o.cod] || [];
       /* % de cada hito: el último acumulado que tenga */
@@ -219,6 +220,7 @@
       var opera = ultimaFase.hitos.some(function (h) { return (pctH[h.cod] || 0) >= 100; });
       var pend = HITOS.filter(function (h) { return h.fase !== ultimaFase.fase && (pctH[h.cod] || 0) < 100; });
       o.opera = opera;
+      o.pendTodos = pend;
       o.pend = opera ? pend : [];
       o.estOf = !opera ? "Aún no opera" : (pend.length ? "Operando con pendientes" : "Operando sin pendientes");
 
@@ -426,6 +428,67 @@
       buscar: function (d) { return norm([d.cod, d.muni, d.deptoTxt, d.regional, d.tipoProy, d.ofDes, d.proxTxt, d.proxResp, d.proyecto, d.ultTxt].join(" ")); }
     });
     pintarTabla(f);
+    FICHAS = {}; f.forEach(function (d) { FICHAS[d.cod] = d; });
+    if (!tab6.ok) {
+      tab6.ok = true;
+      $("tb6").addEventListener("click", function (e) {
+        var tr = e.target.closest("tr"); if (!tr || !tr.firstChild) return;
+        var d = FICHAS[T.limpio(tr.firstChild.textContent).toUpperCase()]; if (d) abrirFicha(d);
+      });
+    }
+  }
+
+  /* ---- ficha técnica de un proyecto (igual a la hoja «Ficha técnica» del Excel) ---- */
+  var FICHAS = {};
+  function dato(t, v) {
+    var x = v == null || v === "" ? "Sin dato" : v;
+    return '<div class="fi-d"><span>' + esc(t) + "</span><b>" + (typeof x === "string" && x.indexOf("<") === 0 ? x : esc(x)) + "</b></div>";
+  }
+  function abrirFicha(d) {
+    var dlg = $("ficha"), hoy = T.hoy();
+    var pc = function (cod) { return Math.round(d.pctH[cod] || 0); };
+    var rutaFase = FASES.map(function (fa, i) {
+      var hs = fa.hitos.map(function (h) {
+        var v = pc(h.cod), cl = v >= 100 ? "ok" : (v > 0 ? "al" : "ma");
+        return '<li><span class="fi-h">' + esc(h.hito) + '</span><span class="fi-r">' + esc(h.resp) + (h.ans != null ? " · ANS " + mil(h.ans) + " d" : "") +
+          '</span><span class="pill ' + cl + '">' + v + "%</span></li>";
+      }).join("");
+      var v = Math.round(d.fases[i] * 100);
+      return '<div class="fi-fase"><div class="fi-fh" style="border-color:' + TONO_FASE[i % 6] + '"><b>' + esc(fa.corto + " · " + fa.nombre) + "</b><span>" + v + "%</span></div>" +
+        '<div class="fi-bar"><i style="width:' + v + "%;background:" + TONO_FASE[i % 6] + '"></i></div><ul>' + hs + "</ul></div>";
+    }).join("");
+    var regs = BIT.filter(function (b) { return b.cod === d.cod; }).sort(function (a, b) {
+      return (b.fecha ? +b.fecha : 0) - (a.fecha ? +a.fecha : 0) || b.i - a.i; }).slice(0, 12);
+    var seg = regs.length ? "<table class=\"dt\"><tr><th>Fecha</th><th>Hito</th><th class=\"num\">Acumulado</th><th>Observación</th><th>Registró</th></tr>" +
+      regs.map(function (b) {
+        return "<tr><td>" + (b.fecha ? T.fechaTxt(b.fecha) : "—") + '</td><td class="ancho" title="' + esc(b.hito) + '">' + esc(b.hito) + '</td><td class="num">' +
+          (b.acum == null ? "—" : mil(b.acum) + "%") + '</td><td class="ancho" title="' + esc(b.obs) + '">' + esc(b.obs) + "</td><td>" + esc(b.quien) + "</td></tr>";
+      }).join("") + "</table>" : '<p class="sub">Este proyecto aún no tiene registros en la bitácora.</p>';
+    var pill = '<span class="pill ' + PILL_T[d.estT] + '">' + esc(d.estT === "Vencido" ? "Fuera de ANS" : d.estT) + "</span>";
+    dlg.innerHTML =
+      '<div class="fi-cab"><div><small>FICHA TÉCNICA DEL PROYECTO</small><h3>' + esc(d.cod) + " · " + esc(d.muni) + "</h3>" +
+      "<p>" + esc(d.deptoTxt + " · Regional " + d.regional) + "</p>" +
+      (d.proyecto ? "<p><b>Proyecto a desarrollar:</b> " + esc(d.proyecto) + "</p>" : "") + "</div>" +
+      '<div class="fi-der"><span>Corte: ' + T.fechaTxt(hoy) + '</span><button class="btn" id="fi-x" type="button">Cerrar</button></div></div>' +
+      '<div class="fi-cols"><div><h4>Datos del proyecto</h4><div class="fi-g">' +
+        dato("Población activa", d.pob != null ? mil(d.pob) : "") + dato("Origen del proyecto", bonitoTxt(d.origen)) +
+        dato("¿Req. de ente?", d.req ? "Sí" : "No") + dato("Modelo actual", bonitoTxt(d.modelo)) +
+        dato("Qué solicita", d.reqQue ? bonitoTxt(d.reqQue) : "") + dato("Oficina a desarrollar", bonitoTxt(d.ofDes)) +
+        dato("Entidad", d.reqEnt) + dato("Tipo de proyecto", d.tipoProy) +
+        dato("Año solicitud", d.reqAnio) + dato("Visitas mes / día", (d.visMes != null ? mil(d.visMes) : "—") + " / " + (d.visDia != null ? mil(d.visDia) : "—")) +
+        dato("¿TH contratado?", d.th) + dato("¿Contrato de local?", d.contrato) +
+        dato("Capacidades actuales", d.capac ? bonitoTxt(d.capac) : "") + dato("Internet en el punto", d.tInternet ? bonitoTxt(d.tInternet) : d.internet) +
+        dato("Computador en el punto", d.tCompu ? bonitoTxt(d.tCompu) : d.compu) + dato("Hitos pendientes F1 a F5", mil(d.pendTodos.length)) +
+      '</div></div><div><h4>Avance y estado</h4><div class="fi-av"><b>' + pctTxt0(d.avPct) + "</b><span>avance total</span></div><div class=\"fi-g fi-g1\">" +
+        dato("Próximo hito", d.proxTxt) + dato("Responsable", d.proxResp) +
+        dato("Días / tiempo", d.diasH == null ? "—" : mil(d.diasH) + (d.ans != null ? " de " + mil(d.ans) + " días" : " días")) +
+        dato("Estado del tiempo", pill) + dato("Estado oficina", d.estOf) +
+      "</div></div></div>" +
+      '<h4>Ruta del proyecto · avance por fase y por hito</h4><div class="fi-ruta">' + rutaFase + "</div>" +
+      "<h4>Últimos registros de la bitácora</h4><div class=\"tb-scroll\" style=\"max-height:260px\">" + seg + "</div>";
+    $("fi-x").onclick = function () { dlg.close(); };
+    dlg.scrollTop = 0;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   }
 
   /* ========================= MONTAJE ========================= */

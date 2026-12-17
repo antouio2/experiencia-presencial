@@ -12,13 +12,21 @@
 <style>.tb-filtros{grid-template-columns:repeat(7,minmax(0,1fr)) auto}
 @media(max-width:1250px){.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}}
 @media(max-width:760px){.tb-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-limpiar{grid-column:1/-1}}
-.calor{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}
-.calor th{font-size:11px;color:var(--muted,#6B7A90);font-weight:700;text-align:center;padding:4px}
-.calor th:first-child{text-align:left}
-.calor td{text-align:center;padding:8px 4px;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}
-.calor td:first-child{text-align:left;font-weight:600;color:var(--ink);background:none}
-.calor td.n{background:none;color:var(--body);font-weight:500}
-.ab-pend{font-size:12px;color:var(--body);margin-top:4px}
+#tb6 tr{cursor:pointer}#tb6 tr:hover td{background:#F3F6FB}
+.ficha-dlg{margin:auto;position:fixed;inset:0;height:fit-content;max-height:92vh;overflow:auto;border:none;border-radius:16px;padding:22px 26px;width:min(960px,94vw);box-shadow:0 20px 60px rgba(16,49,76,.25);color:var(--body);font-family:inherit}
+.ficha-dlg::backdrop{background:rgba(16,49,76,.35)}
+.ficha-dlg h3{margin:2px 0 4px;color:var(--ink);font-size:1.3rem}.ficha-dlg h4{margin:20px 0 10px;color:var(--ink);font-size:.95rem;border-bottom:1px solid #E3E9F2;padding-bottom:6px}
+.ficha-dlg p{margin:2px 0;font-size:.88rem}.ficha-dlg small{color:#7A8AA0;letter-spacing:.06em;font-size:.7rem;font-weight:700}
+.fi-cab{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.fi-der{display:flex;gap:12px;align-items:center;font-size:.8rem;color:#7A8AA0}
+.fi-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}@media(max-width:760px){.fi-cols{grid-template-columns:1fr}}
+.fi-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.fi-g1{grid-template-columns:1fr}
+.fi-d{display:flex;flex-direction:column;font-size:.84rem;min-width:0}.fi-d span{color:#7A8AA0;font-size:.74rem}.fi-d b{color:#1F2D45;font-weight:600;overflow-wrap:anywhere}
+.fi-av{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.fi-av b{font-size:2.2rem;color:var(--ink)}.fi-av span{color:#7A8AA0;font-size:.82rem}
+.fi-ruta{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.fi-fase{border:1px solid #E3E9F2;border-radius:12px;padding:10px 12px}.fi-fh{display:flex;justify-content:space-between;border-left:4px solid;padding-left:8px;font-size:.86rem;color:var(--ink)}
+.fi-bar{height:6px;background:#EEF2F8;border-radius:4px;margin:8px 0}.fi-bar i{display:block;height:100%;border-radius:4px}
+.fi-fase ul{list-style:none;margin:0;padding:0}.fi-fase li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-top:1px solid #F0F3F8;font-size:.8rem}
+.fi-h{color:#1F2D45}.fi-r{grid-column:1;color:#7A8AA0;font-size:.72rem}.fi-fase li .pill{grid-row:1/3;grid-column:2;align-self:center}
 </style>
 </head>
 <body>
@@ -193,7 +201,7 @@
     <!-- 6 -->
     <section class="hoja oculto" data-t="6">
       <div class="hoja-h con-ilu"><div><h2>¿Cómo va cada proyecto?</h2>
-        <p>Todos los proyectos de la selección con su avance, próximo hito, responsable y estado del tiempo. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+        <p>Todos los proyectos de la selección con su avance, próximo hito, responsable y estado del tiempo. Pulse un título de columna para ordenar y pulse un proyecto para ver su <b>ficha técnica</b>.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
       <div class="tb-tabla">
         <div class="cab"><h3>Detalle</h3>
           <input id="buscar6" type="search" placeholder="Buscar código, municipio, hito o responsable" autocomplete="off"></div>
@@ -210,6 +218,8 @@
   </div>
 </div></section>
 </main>
+
+<dialog class="ficha-dlg" id="ficha"></dialog>
 
 <dialog class="ayuda-dlg" id="ayuda">
   <h3>¿Cómo mantenerlo al día?</h3>
@@ -238,6 +248,6 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=6"></script>
 <script src="tablero-motor.js?v=10"></script>
-<script src="tablero-proyectos.js?v=1"></script>
+<script src="tablero-proyectos.js?v=2"></script>
 </body>
 </html>
