@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Tablero de proyectos · Experiencia Presencial</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="tablero.css?v=13">
+<link rel="stylesheet" href="unificado.css?v=4">
+<link rel="stylesheet" href="tablero-graficos.css?v=6">
+<style>.tb-filtros{grid-template-columns:repeat(7,minmax(0,1fr)) auto}
+@media(max-width:1250px){.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}}
+@media(max-width:760px){.tb-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-limpiar{grid-column:1/-1}}
+.calor{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}
+.calor th{font-size:11px;color:var(--muted,#6B7A90);font-weight:700;text-align:center;padding:4px}
+.calor th:first-child{text-align:left}
+.calor td{text-align:center;padding:8px 4px;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.calor td:first-child{text-align:left;font-weight:600;color:var(--ink);background:none}
+.calor td.n{background:none;color:var(--body);font-weight:500}
+.ab-pend{font-size:12px;color:var(--body);margin-top:4px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="tip"></div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">
+      <span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
+    <span class="hdr-sp"></span>
+    <div class="hdr-act">
+      <a class="btn" href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Volver a Tableros</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Tableros"><div class="wrap" id="tabs"></div></nav>
+
+<div class="crumb"><div class="wrap">
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Home.aspx">Gestión del Conocimiento</a>
+  <span>›</span>
+  <a href="https://nuevaeps.sharepoint.com/sites/EXPERIENCIAPRESENCIAL-GESTIN/SitePages/Tableros-de-control.aspx">Tableros de control</a>
+  <span>›</span><b>Tablero de proyectos</b>
+</div></div>
+
+<div class="tb-top"><div class="wrap">
+  <h1 style="font-size:1.3rem;margin:0">Tablero de proyectos</h1>
+  <span class="tb-sp"></span>
+  <span class="tb-corte" id="corte"></span>
+  <span class="tb-corte" id="estado"></span>
+  <details class="menu"><summary aria-label="Más opciones">···</summary>
+    <div class="menu-caja">
+      <div class="menu-tit">Archivo</div>
+      <div class="menu-dato"><span id="origen"></span><span id="hoja-actual"></span></div>
+      <button id="btn-actualizar">Actualizar datos</button>
+      <button id="btn-m-completo">Enlazar archivo de datos</button>
+      <button id="btn-m-propio" style="display:none">Cargar archivo solo para este tablero</button>
+      <button id="btn-desconectar">Desconectar</button>
+      <button id="btn-ayuda" class="menu-ayuda">¿Cómo mantenerlo al día?</button>
+      <div class="menu-tit">Exportar</div>
+      <button id="btn-pdf-vista">PDF de esta vista</button>
+      <button id="btn-pdf-todo">PDF del tablero completo</button>
+      <button id="btn-exportar">Datos en Excel</button>
+      <button id="btn-ppt-vista">PPTX de esta vista</button>
+      <button id="btn-ppt-todo">PPTX del tablero completo</button>
+    </div>
+  </details>
+</div></div>
+
+<main>
+<section class="blk" style="padding-top:24px"><div class="wrap">
+
+  <!-- pantalla inicial -->
+  <div class="tb-vacio" id="vacio">
+    <svg viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M8 7l4-4 4 4"/><path d="M12 3v13"/></svg>
+    <h2 id="vacio-t">Conecte el archivo de datos</h2>
+    <p class="eh-d" id="vacio-tip">Cuando el navegador pregunte, elija <b>«Permitir en cada visita»</b>. Así no tendrá que volver a darle permiso y los datos cargarán solos al abrir el tablero.</p>
+    <div class="vacio-btns">
+      <button class="btn pri oculto" id="btn-actualizar-vacio">Actualizar</button>
+      <button class="btn pri" id="btn-completo">Enlazar archivo de datos</button>
+      <button class="btn" id="btn-propio" style="display:none">Solo para este tablero</button>
+    </div>
+    <p class="vacio-e" id="vacio-e"></p>
+  </div>
+
+  <div class="pr-cab" id="pr-cab"></div>
+
+  <!-- elección de hojas -->
+  <div class="tb-vacio oculto" id="elegir-hoja">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    <h2 id="eh-t">¿Qué hoja usar?</h2>
+    <p class="eh-d" id="eh-d"></p>
+    <div class="eh-campos" id="eh-campos"></div>
+    <p class="vacio-e" id="eh-error"></p>
+    <div class="vacio-btns"><button class="btn pri" id="eh-cargar">Cargar</button><button class="btn" id="eh-cancelar">Cancelar</button></div>
+  </div>
+
+  <!-- tablero -->
+  <div id="cuerpo" class="oculto">
+
+    <div class="tb-tabs">
+      <button class="tb-tab on" data-t="1" style="--ct:#FCF4EA;--c:#C77D2E">¿Cómo vamos?<small>avance del portafolio</small></button>
+      <button class="tb-tab" data-t="2" style="--ct:#EDF7F7;--c:#2E8B8B">¿Dónde están?<small>regiones y territorio</small></button>
+      <button class="tb-tab" data-t="3" style="--ct:#FBEFEE;--c:#C0392B">¿Qué los frena?<small>hitos, áreas y ANS</small></button>
+      <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Por qué se hacen?<small>origen y requerimientos</small></button>
+      <button class="tb-tab" data-t="5" style="--ct:#EFF5FB;--c:#2F6FA8">Bitácora<small>seguimiento registrado</small></button>
+      <button class="tb-tab" data-t="6" style="--ct:#FBF0F4;--c:#B04A6E">Proyecto por proyecto<small>detalle de cada uno</small></button>
+    </div>
+
+    <div class="tb-filtros">
+      <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
+      <div class="tb-f"><label>Departamento</label><select id="f-deptoTxt"></select></div>
+      <div class="tb-f"><label>Tipo de proyecto</label><select id="f-tipoProy"></select></div>
+      <div class="tb-f"><label>Oficina a desarrollar</label><select id="f-ofDes"></select></div>
+      <div class="tb-f"><label>Req. de ente</label><select id="f-reqTxt"></select></div>
+      <div class="tb-f"><label>Semáforo</label><select id="f-semTxt"></select></div>
+      <div class="tb-f"><label>Estado del tiempo</label><select id="f-estT"></select></div>
+      <button class="tb-limpiar" id="f-limpiar">Ver todo</button>
+    </div>
+    <p class="tb-alcance" id="alcance"></p>
+
+    <!-- 1 -->
+    <section class="hoja" data-t="1">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo van los proyectos?</h2>
+        <p>Cada proyecto de infraestructura recorre seis fases, desde el inicio hasta la oficina en operación. El avance se pondera por el peso de cada hito y de cada fase, igual que el archivo de proyectos.</p></div><span class="ilu-slot" data-ilu="camino"></span></div>
+      <div class="tb-kpis" id="k1"></div>
+      <div class="tb-g3">
+        <div class="panelx"><h3>Avance promedio</h3><p class="sub">Promedio del avance total de los proyectos de la selección.</p><div class="medidor" id="g1"></div></div>
+        <div class="panelx"><h3>Semáforo del portafolio</h3><p class="sub">Sin iniciar (0%), en curso (1% a 99%) y terminados (100%).</p><div id="d1"></div></div>
+        <div class="panelx"><h3>Avance promedio por fase</h3><p class="sub">Qué tanto se ha cumplido de cada fase, en promedio.</p><div class="barras" id="b1"></div></div>
+      </div>
+      <div class="panelx"><h3>¿En qué fase va cada proyecto?</h3><p class="sub">La fase de su próximo hito pendiente. Los terminados ya cumplieron todos sus hitos.</p><div id="cam1"></div></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="hoja oculto" data-t="2">
+      <div class="hoja-h con-ilu"><div><h2>¿Dónde están los proyectos?</h2>
+        <p>Los municipios con proyecto, la población afiliada que atienden y cómo avanza cada regional en cada fase.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
+      <div class="tb-kpis" id="k2"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Proyectos por departamento</h3><p class="sub">Entre más oscuro, más proyectos en ese departamento.</p>
+          <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
+        <div class="panelx"><h3>Por regional</h3><p class="sub">Proyectos según el estado del tiempo de su hito actual.</p><div id="a2"></div></div>
+      </div>
+      <div class="panelx"><h3>Mapa de calor: avance por regional y fase</h3><p class="sub">Avance promedio de los proyectos de cada regional en cada fase. Entre más verde, más avanzado.</p><div class="tb-scroll"><table class="calor" id="hm2"></table></div></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="hoja oculto" data-t="3">
+      <div class="hoja-h con-ilu"><div><h2>¿Qué frena los proyectos?</h2>
+        <p>El próximo hito de cada proyecto, el área que debe moverlo y si ya pasó el tiempo acordado (ANS). El tiempo se cuenta desde el primer registro del hito en la bitácora.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
+      <div class="tb-kpis" id="k3"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Área que debe actuar</h3><p class="sub">Responsable del próximo hito de cada proyecto, según el estado del tiempo.</p><div id="a3"></div></div>
+        <div class="panelx"><h3>Hitos donde están detenidos</h3><p class="sub">Próximo hito pendiente con más proyectos.</p><div class="barras" id="b3"></div></div>
+      </div>
+      <div class="panelx mb16"><h3>Habilitantes del territorio</h3><p class="sub">Con qué cuenta hoy cada municipio para operar.</p><div id="a3b"></div></div>
+      <div class="panelx"><h3>Proyectos que requieren atención</h3><p class="sub">Hito actual fuera del ANS, del que más se pasó al que menos.</p>
+        <div class="abiertos" id="ab3"></div><p class="tarjetas-mas" id="ab3-mas"></p></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="hoja oculto" data-t="4">
+      <div class="hoja-h con-ilu"><div><h2>¿Por qué se hacen?</h2>
+        <p>De dónde sale cada proyecto, qué se va a construir y qué entes de control, alcaldías o usuarios lo pidieron.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
+      <div class="tb-kpis" id="k4"></div>
+      <div class="tb-g3">
+        <div class="panelx"><h3>Origen del proyecto</h3><p class="sub">Qué lo motivó.</p><div id="d4"></div></div>
+        <div class="panelx"><h3>Tipo de proyecto</h3><p class="sub">Qué se va a hacer.</p><div class="barras" id="b4"></div></div>
+        <div class="panelx"><h3>Oficina a desarrollar</h3><p class="sub">El modelo de atención que se busca.</p><div class="barras" id="b4b"></div></div>
+      </div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Quién lo solicita</h3><p class="sub">Entidad que hizo el requerimiento.</p><div class="barras" id="b4c"></div></div>
+        <div class="panelx"><h3>Requerimientos de entes</h3><p class="sub">Proyectos con requerimiento, el más reciente primero.</p><div class="tb-scroll" style="max-height:420px"><table class="dt" id="t4"></table></div></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="hoja oculto" data-t="5">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo va el seguimiento?</h2>
+        <p>Lo que se ha registrado en la bitácora: cuándo, de qué proyectos y qué oficinas ya operan pero tienen hitos sin cerrar.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
+      <div class="tb-kpis" id="k5"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Registros por mes</h3><p class="sub">Novedades escritas en la bitácora cada mes.</p><div id="col5"></div></div>
+        <div class="panelx"><h3>Oficinas operando con pendientes</h3><p class="sub">Ya atienden, pero falta cerrar hitos de las fases 1 a 5.</p><div class="abiertos" id="ab5"></div></div>
+      </div>
+      <div class="tb-tabla"><div class="cab"><h3>Últimos registros</h3></div><div class="tb-scroll" style="max-height:460px"><table class="dt" id="t5"></table></div></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="hoja oculto" data-t="6">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo va cada proyecto?</h2>
+        <p>Todos los proyectos de la selección con su avance, próximo hito, responsable y estado del tiempo. Pulse un título de columna para ordenar.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+      <div class="tb-tabla">
+        <div class="cab"><h3>Detalle</h3>
+          <input id="buscar6" type="search" placeholder="Buscar código, municipio, hito o responsable" autocomplete="off"></div>
+        <div class="tb-scroll"><table class="dt"><thead id="th6"></thead><tbody id="tb6"></tbody></table></div>
+        <div class="tb-pie" id="pie6"></div>
+      </div>
+    </section>
+
+    <div class="tb-aviso">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>La fecha de arriba es la del archivo. Para traer lo último: menú <b>···</b> › <b>Actualizar datos</b>.</span>
+    </div>
+
+  </div>
+</div></section>
+</main>
+
+<dialog class="ayuda-dlg" id="ayuda">
+  <h3>¿Cómo mantenerlo al día?</h3>
+  <ol>
+    <li>En SharePoint, abra la biblioteca <b>Datos DEP</b> y pulse <b>Sincronizar</b>.</li>
+    <li>Cargue el archivo desde esa carpeta sincronizada de su equipo.</li>
+    <li>Cuando el archivo cambie en SharePoint, aquí solo pulse <b>Actualizar datos</b>.</li>
+  </ol>
+  <p><b>No lo descargue:</b> una copia descargada no recibe los cambios y tendría que cargarla otra vez cada mes.</p>
+  <p class="ayuda-nota">En celular o tableta no se puede sincronizar ni recordar el archivo: hay que elegirlo cada vez.</p>
+  <button class="btn pri" id="ayuda-cerrar">Entendido</button>
+</dialog>
+
+<footer><div class="wrap">
+  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
+  <div class="fl">Gestión del Conocimiento</div>
+</div></footer>
+
+<script>
+document.getElementById('vb').innerHTML='<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
+window.addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+</script>
+<script src="tableros-lista.js?v=8"></script>
+<script>window.PINTAR_PESTANAS_TABLEROS("proyectos");</script>
+<script src="mapa-colombia.js?v=3"></script>
+<script src="lector-xlsx.js?v=2"></script>
+<script src="datos-dep.js?v=6"></script>
+<script src="tablero-motor.js?v=10"></script>
+<script src="tablero-proyectos.js?v=1"></script>
+</body>
+</html>
