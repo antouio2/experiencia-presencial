@@ -56,13 +56,14 @@
     disp: ["Disponibilidad Operativa"], nivel: ["Promedio de 15 Minutos"], espera: ["Promedio de Espera en Sala"],
     visitas: ["Total Visitas Efectivas"], asesOAA: ["Asesores_en_OAA"], asesPlanta: ["Asesores_Planta"],
     capMes: ["Capacidad_Mes"], uso: ["%Capacidad_Uso"], promDia: ["Promedio Dia"], promAsesor: ["Promedio_Asesor"],
-    medicion: ["Medicion"], estado: ["Estado"], tipo: ["Tipo"]
+    medicion: ["Medicion"], estado: ["Estado Portafolio", "Estado"], tipo: ["Tipo"],
+    demanda: ["% Demanda"], agenda: ["% Agenda"]
   };
   var COLS_NOV = {
     anio: ["Año"], mes: ["Mes"], fecha: ["Fecha"], oficina: ["NombreOficina"], dane: ["Dane"], regional: ["Regional"],
     depto: ["Departamento"], muni: ["Municipio"], coord: ["Coordinador"], novedad: ["Novedad"],
     desc: ["Descripción Novedad", "Descripcion Novedad"], obs: ["Observaciones"], estado: ["Estado"],
-    fCierre: ["Fecha_Cierre_Caso"], homo: ["Homo_Nov"], dias: ["Dias"]
+    fCierre: ["Fecha_Cierre_Caso"], homo: ["Homo_Nov"], dias: ["Dias"], habiles: ["Dias_Habiles"], id: ["id_Oficina"]
   };
 
   var META_SERVICIO = 70;                       /* nivel de servicio: meta mayor o igual a 70% */
@@ -141,7 +142,7 @@
       o.dane = codDane(o.dane);
       o.id = T.limpio(o.id);
       o.tipo = T.limpio(o.tipo).toUpperCase() || "SD";
-      ["disp", "nivel", "visitas", "asesOAA", "asesPlanta", "capMes", "uso", "promDia", "promAsesor"].forEach(function (c) { o[c] = numo(o[c]); });
+      ["disp", "nivel", "visitas", "asesOAA", "asesPlanta", "capMes", "uso", "promDia", "promAsesor", "demanda", "agenda"].forEach(function (c) { o[c] = numo(o[c]); });
       o.visitas = o.visitas || 0;
       o.dif = o.asesOAA != null && o.asesPlanta != null ? o.asesOAA - o.asesPlanta : null;   /* conectados − contratados */
       o.espera = segundos(o.espera);
@@ -197,7 +198,7 @@
         o.obs = T.sinMarca(o.obs);
         o.cerrada = norm(o.estado) === "CERRADO";
         o.homo = /TECNIC/.test(norm(o.homo)) ? "Técnico" : (/ADMIN/.test(norm(o.homo)) ? "Administrativo" : "Sin clasificar");
-        o.dias = numo(o.dias);
+        o.dias = numo(o.dias); o.habiles = numo(o.habiles); o.id = T.limpio(o.id);
         return o;
       }).filter(function (o) { return o.mesN && o.oficina; });
     }
@@ -263,13 +264,14 @@
      - visitas y capacidad del mes: se suman;
      - uso de capacidad: promedio de su % de uso de cada mes (igual que
        la tabla dinámica "Promedio de %Capacidad_Uso" del archivo);
-     - nivel de capacidad: se recalcula con ese promedio y los mismos
-       umbrales (hasta 100% óptima, 100% a 110% crítica, más de 110% muy crítica);
-     - asesores, visitas por día y disponibilidad: promedio de los meses;
+     - nivel de capacidad: el que trae la hoja (columna Medicion) en el
+       último mes de la oficina; no se recalcula;
+     - asesores y disponibilidad de cada oficina: promedio de sus meses.
+     Los totales de la red (asesores, visitas por día) salen directo de
+     la hoja: suma de cada mes y promedio de los meses (ver totalesMes).
      - espera y nivel de servicio: ponderados por visitas.
      Así los totales de visitas suman y lo demás promedia. */
   function varios(ctx) { return !ctx.filtro.mes; }
-  function nivelPorUso(u) { return u == null ? "" : (u <= 1 ? "opt" : (u <= 1.1 ? "cri" : "muy")); }
   function porOficina(f) {
     var m = {}, orden = [];
     f.forEach(function (d) { var k = d.id || norm(d.oficina + "|" + d.muni); if (!m[k]) { m[k] = []; orden.push(k); } m[k].push(d); });
@@ -286,12 +288,9 @@
       o.nivel = pond(g, "nivel"); o.espera = pond(g, "espera");
       if (o.nivel == null) o.nivel = prom("nivel");
       if (o.espera == null) o.espera = prom("espera");
-      var evaluada = g.some(function (d) { return d.evaluada; });
-      o.med = evaluada ? (nivelPorUso(o.uso) || ult.med) : (g.some(function (d) { return d.med === "nr"; }) ? "nr" : ult.med);
-      var nv = NIVELES.filter(function (x) { return x.k === o.med; })[0];
-      o.medTxt = nv ? nv.l : "Sin medición";
-      o.evaluada = o.med === "opt" || o.med === "cri" || o.med === "muy";
-      o.sobre = o.med === "cri" || o.med === "muy";
+      /* nivel de capacidad: el que trae la hoja (Medicion) en el último mes de la oficina */
+      o.med = ult.med; o.medTxt = ult.medTxt; o.evaluada = ult.evaluada; o.sobre = ult.sobre;
+      o.demanda = prom("demanda"); o.agenda = prom("agenda");
       o.nMeses = g.length;
       return o;
     });
@@ -308,6 +307,13 @@
     var o = porOficina(ctx.base(["medTxt", "deptoTxt"]));
     return ctx.filtro.medTxt ? o.filter(function (d) { return d.medTxt === ctx.filtro.medTxt; }) : o;
   }
+  /* totales de la red tal cual la hoja: suma de cada mes y promedio de los meses */
+  function totalesMes(f) {
+    var ms = mesesDe(f), n = ms.length || 1, t = calc(f), ult = ms[ms.length - 1];
+    var fu = f.filter(function (d) { return d.mesN === ult; });
+    return { dia: t.dia / n, ases: t.ases / n, disp: t.disp, op: fu.filter(function (d) { return d.operando; }).length,
+      munis: calc(fu).munis, ultMes: ult };
+  }
   function nMeses(ctx) { return varios(ctx) ? (mesesDe(ctx.base(["mes"])).length || 1) : 1; }
   /* "octubre" o "enero a octubre" */
   function periodo(ctx) {
@@ -323,11 +329,12 @@
   function tab1(f, ctx) {
     var V = varios(ctx), O = vista(f, ctx), c = calc(O), m = mesSel(ctx), a = calc(anterior(ctx)), nM = nMeses(ctx), per = periodo(ctx);
     if (V) {
+      var tm = totalesMes(f); c.dia = tm.dia; c.ases = tm.ases; c.disp = tm.disp;
       T.kpis($("k1"), [
         { n: mil(c.vis), t: "Visitas de " + per, d: "total de los " + nM + " meses", ico: "gente" },
         { n: mil(c.vis / nM), t: "Promedio mensual de visitas", d: "visitas de " + per + " entre " + nM + " meses", c: "c" },
         { n: mil(c.dia), t: "Visitas por día (promedio mensual)", d: "promedio de los meses", c: "d" },
-        { n: mil(c.op), t: "Oficinas operando", d: mil(c.munis) + " municipios con presencia", ico: "obra" },
+        { n: mil(tm.op), t: "Oficinas operando", d: "en " + (T.MESES_L[tm.ultMes - 1] || "").toLowerCase() + " · " + mil(tm.munis) + " municipios con presencia", ico: "obra" },
         { n: mil(c.ases), t: "Asesores en planta (promedio mensual)", d: c.ases ? mil(c.vis / nM / c.ases) + " visitas por asesor al mes" : "", c: "c", ico: "check" }
       ]);
     } else {
@@ -376,7 +383,7 @@
     var V = varios(ctx), O = vista(f, ctx), c = calc(O), ev = O.filter(function (d) { return d.evaluada; }), per = periodo(ctx);
     var a = calc(anterior(ctx));
     T.kpis($("k2"), [
-      { n: mil(c.ev), t: "Oficinas evaluadas", d: V ? "resolutivas · nivel según su uso promedio de " + per : "resolutivas, medidas contra su capacidad", ico: "obra" },
+      { n: mil(c.ev), t: "Oficinas evaluadas", d: V ? "resolutivas · nivel que trae la hoja en su último mes" : "resolutivas, medidas contra su capacidad", ico: "obra" },
       { n: mil(c.sob), t: "Oficinas con sobrecarga", d: Math.round(pct(c.sob, c.ev)) + "% de las evaluadas", c: c.sob ? "m" : "ok", ico: "alerta" },
       { n: mil(c.muy), t: "En capacidad muy crítica", d: Math.round(pct(c.muy, c.ev)) + "%" + (V ? " de las evaluadas" : " · " + cvTxt(variacion(c.muy, a.muy), true)), c: "b" },
       { n: c.uso == null ? "—" : Math.round(c.uso * 100) + "<small>%</small>", t: "Uso de la capacidad", d: V ? "visitas de " + per + " sobre su capacidad" : "visitas sobre la capacidad del mes", c: "d" }
@@ -405,8 +412,33 @@
     var conUso = ev.filter(function (d) { return d.uso != null && d.uso > 0; });
     var altas = conUso.slice().sort(function (x, y) { return y.uso - x.uso; }).slice(0, 8);
     var bajas = conUso.slice().sort(function (x, y) { return x.uso - y.uso; }).filter(function (d) { return altas.indexOf(d) < 0; }).slice(0, 8);
+    novOficinas(ctx);
     $("ab2").innerHTML = altas.length ? altas.map(function (d) { return tarjetaUso(d, true, V); }).join("") : '<p class="sub">Sin oficinas evaluadas en esta selección.</p>';
     $("ab2b").innerHTML = bajas.length ? bajas.map(function (d) { return tarjetaUso(d, false, V); }).join("") : '<p class="sub">Sin oficinas evaluadas en esta selección.</p>';
+  }
+  /* novedades de cada oficina en la selección: días registrados en la hoja
+     Novedades frente a los días hábiles de esos meses (Dias_Habiles) */
+  var NOVOF = {};
+  function novOficinas(ctx) {
+    NOVOF = {}; if (!NOV.length) return;
+    var hab = {}; NOV.forEach(function (n) { if (n.habiles) hab[n.mesN] = n.habiles; });
+    var ms = ctx.filtro.mes ? [+ctx.filtro.mes] : mesesDe(ctx.base(["mes"]));
+    var totHab = ms.reduce(function (s, m) { return s + (hab[m] || 0); }, 0);
+    novFiltradas(ctx).forEach(function (n) {
+      var k = n.id ? "id:" + n.id : norm(n.oficina), o = NOVOF[k] || (NOVOF[k] = { dias: 0, n: 0, tipos: {} });
+      o.dias += n.dias || 0; o.n++; o.tipos[n.novedad] = (o.tipos[n.novedad] || 0) + (n.dias || 0);
+    });
+    Object.keys(NOVOF).forEach(function (k) {
+      var o = NOVOF[k]; o.pct = totHab ? Math.min(100, o.dias / totHab * 100) : null;
+      o.principal = Object.keys(o.tipos).sort(function (a, b) { return o.tipos[b] - o.tipos[a]; })[0];
+    });
+  }
+  function lineaNov(d) {
+    if (!NOV.length) return "";
+    var o = (d.id && NOVOF["id:" + d.id]) || NOVOF[norm(d.oficina)];
+    if (!o) return '<div class="ab-p ab-nov">Sin novedades registradas</div>';
+    return '<div class="ab-p ab-nov"><b>Novedades:</b> ' + mil(o.dias) + (o.dias === 1 ? " día" : " días") +
+      (o.pct != null ? " · " + Math.round(o.pct) + "% de los días hábiles" : "") + " · principal: " + esc(o.principal) + "</div>";
   }
   /* tarjeta de una oficina con su uso de capacidad y cuánto le sobra o le falta al mes */
   function tarjetaUso(d, alta, V) {
@@ -420,7 +452,7 @@
       '<div class="ab-t">' + esc(d.muni + " · " + d.deptoTxt) + "</div>" +
       '<div class="ab-p">' + (V ? "Al mes, en promedio: " : "En el mes: ") + mil(visM) + " visitas · capacidad " + mil(capM) +
         (d.asesPlanta != null ? " · " + mil(d.asesPlanta) + (Math.round(d.asesPlanta) === 1 ? " asesor" : " asesores") : "") + "</div>" +
-      (hueco ? '<div class="ab-p ab-hueco">' + hueco + "</div>" : "") + "</div>";
+      (hueco ? '<div class="ab-p ab-hueco">' + hueco + "</div>" : "") + lineaNov(d) + "</div>";
   }
 
   /* ===================== 3. REPARTO ===================== */
@@ -548,10 +580,10 @@
     f = vista(f, ctx);
     /* días con novedad de cada oficina en la selección */
     var dn = {};
-    novFiltradas(ctx).forEach(function (n) { if (n.dias != null) { var k = norm(n.oficina); dn[k] = (dn[k] || 0) + n.dias; } });
-    f.forEach(function (d) { d.diasNov = NOV.length ? (dn[norm(d.oficina)] || 0) : null; });
+    novFiltradas(ctx).forEach(function (n) { if (n.dias != null) { var k = n.id ? "id:" + n.id : norm(n.oficina); dn[k] = (dn[k] || 0) + n.dias; } });
+    f.forEach(function (d) { d.diasNov = NOV.length ? ((d.id && dn["id:" + d.id]) || dn[norm(d.oficina)] || 0) : null; });
     $("p6").textContent = V
-      ? "Con todos los meses, cada oficina aparece una sola vez: visitas y capacidad suman los " + nMeses(ctx) + " meses, el uso de capacidad es el promedio de su uso mensual y asesores y disponibilidad son promedios mensuales. Pulse un título de columna para ordenar."
+      ? "Con todos los meses, cada oficina aparece una sola vez: visitas y capacidad suman los " + nMeses(ctx) + " meses, el uso de capacidad es el promedio de su uso mensual, el nivel de capacidad es el que trae la hoja en su último mes y asesores y disponibilidad son promedios mensuales. Pulse un título de columna para ordenar."
       : "Todas las oficinas del mes elegido con sus visitas, capacidad, espera y servicio. Pulse un título de columna para ordenar.";
     if (!pintarTabla) pintarTabla = T.tabla({
       th: "th6", tb: "tb6", pie: "pie6", buscador: "buscar6", orden: "visitas",
@@ -562,6 +594,8 @@
         { k: "medTxt", t: "Nivel de capacidad", f: function (v, d) { return '<span class="pill ' + ({ opt: "ok", cri: "al", muy: "ma" }[d.med] || "gr") + '">' + esc(v) + "</span>"; } },
         { k: "espera", t: "Espera", n: true, f: function (v) { return mmss(v); } },
         { k: "nivel", t: "Nivel de servicio", n: true, f: function (v) { return v == null ? "—" : '<span class="pill ' + (v * 100 >= META_SERVICIO ? "ok" : "ma") + '">' + Math.round(v * 100) + "%</span>"; } },
+        { k: "demanda", t: "% Demanda", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } },
+        { k: "agenda", t: "% Agenda", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } },
         { k: "asesPlanta", t: "Contratados", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
         { k: "asesOAA", t: "Conectados", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
         { k: "disp", t: "Disponibilidad", n: true, f: function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; } },
