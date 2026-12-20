@@ -17,7 +17,7 @@ window.TABLEROS = [
   { clave:'proyectos',      corto:'Proyectos',        nombre:'Tablero de proyectos',                                         url:'tablero-proyectos.html', c:'#C77D2E', t:'#FCF4EA' },
   { clave:'filas',          corto:'Gestión de filas', nombre:'Tablero de control integral del sistema de gestión de filas',  url:'', c:'#2F6FA8', t:'#EFF5FB' },
   { clave:'pac',            corto:'PAC',              nombre:'Tablero de PAC: visitas y caracterización de afiliados',     url:'tablero-pac.html', c:'#2A9D8F', t:'#EAF6F4' },
-  { clave:'quejas',         corto:'Quejas DEP',          nombre:'Quejas DEP: quejas asociadas al proceso',                              url:'', c:'#C0504D', t:'#FBEFEE' },
+  { clave:'quejas',         corto:'Quejas DEP',          nombre:'Quejas DEP: quejas asociadas al proceso',                              url:'tablero-quejas.html', c:'#C0504D', t:'#FBEFEE' },
   { clave:'mejora',         corto:'Planes de mejora', nombre:'Tablero de planes de mejora',                                  url:'tablero-mejora.html', c:'#6B8E23', t:'#F4F7EC' }
 ];
 
