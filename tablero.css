@@ -186,7 +186,7 @@ table.dt tr:hover td{background:var(--tint)}
 .menu-caja button:hover{background:var(--tint);color:var(--p)}
 
 /* ---------- caritas de analistas ---------- */
-.caras{display:flex;flex-wrap:wrap;gap:16px 14px}
+.caras{display:flex;flex-wrap:wrap;gap:16px 14px;justify-content:center}
 .cara{display:flex;flex-direction:column;align-items:center;width:92px;text-align:center;cursor:default}
 .cara svg{transition:transform .18s}
 .cara:hover svg{transform:translateY(-3px) scale(1.06)}

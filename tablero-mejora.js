@@ -30,7 +30,7 @@
   var COLS = {
     id:        ["ID"],
     anio:      ["Año del plan", "Vigencia", "Año"],
-    fAud:      ["Fecha de Auditoria", "Fecha de Auditoría"],
+    fAud:      ["Fecha de Auditoria", "Fecha de Auditoría", "Fecha que se realizó la Auditoria", "Año"],
     mes:       ["Mes"],
     regional:  ["Regional"],
     depto:     ["Departamento"],

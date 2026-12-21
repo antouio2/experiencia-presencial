@@ -528,7 +528,7 @@
         var tono = TONOTAB[3].c;
         return '<div class="cara" title="' + esc(titulo(x.a)) + ": " + x.d.muni + ' municipios">' +
           '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 16 16" fill="' + tono + '">' + FIG.cara + "</svg>" +
-          '<span class="cn">' + esc(titulo(x.a)) + '</span><span class="cm">' + x.d.muni + " mpios</span></div>";
+          '<span class="cn">' + esc(titulo(x.a)) + '</span><span class="cm">' + x.d.muni + " municipios</span></div>";
       }).join("");
     puntos($("b4"), lista.slice(0, 14).map(function (x) { return { k: titulo(x.a), v: x.d.muni }; }), TONOTAB[3].c);
     $("t4").innerHTML = "<tr><th>Analista</th><th>Regionales</th><th class=\"num\">Municipios</th><th class=\"num\">Puntos</th><th class=\"num\">Afiliados</th></tr>" +
