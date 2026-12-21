@@ -16,6 +16,8 @@
 .tb-corte{font-size:12.5px;color:var(--soft)}
 .tb-corte b{color:var(--ink);font-weight:700}
 .tb-sp{flex:1}
+.btn-act{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--p);border-radius:8px;height:32px;padding:0 12px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn-act:hover{border-color:var(--p);background:var(--tint)}
 
 /* ---------- pantalla vacia ---------- */
 .tb-vacio{border:2px dashed var(--line);border-radius:16px;background:var(--bg2);padding:54px 32px;text-align:center;

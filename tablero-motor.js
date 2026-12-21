@@ -635,6 +635,7 @@ window.TableroDEP = (function () {
       DATOS = cfg.mapear(tablas);
       META = meta;
       pantalla("cuerpo");
+      $("btn-actualizar").classList.remove("oculto");
       $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
       $("origen").textContent = (meta.origen === "propio" ? "Archivo solo de este tablero: " : "Archivo completo: ") + meta.nombre.replace(/\.xlsx$/i, "");
       $("hoja-actual").textContent = meta.hojas.join(" · ");
@@ -756,7 +757,7 @@ window.TableroDEP = (function () {
 
     function vacioSinDatos() {
       DATOS = []; META = null; pantalla("vacio");
-      $("hoja-actual").textContent = ""; $("corte").textContent = ""; $("origen").textContent = "";
+      $("btn-actualizar").classList.add("oculto"); $("hoja-actual").textContent = ""; $("corte").textContent = ""; $("origen").textContent = "";
       $("vacio-t").textContent = "Conecte el archivo de datos";
       $("btn-actualizar-vacio").classList.add("oculto");
     }

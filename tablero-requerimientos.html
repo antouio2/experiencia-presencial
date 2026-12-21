@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Tablero de requerimientos · Experiencia Presencial</title>
 <link rel="stylesheet" href="estilos.css?v=5">
-<link rel="stylesheet" href="tablero.css?v=14">
+<link rel="stylesheet" href="tablero.css?v=15">
 <link rel="stylesheet" href="unificado.css?v=4">
 <link rel="stylesheet" href="tablero-graficos.css?v=6">
 <style>.tb-filtros{grid-template-columns:repeat(6,minmax(0,1fr)) auto}</style>
@@ -38,13 +38,13 @@
 <div class="tb-top"><div class="wrap">
   <h1 style="font-size:1.3rem;margin:0">Tablero de requerimientos</h1>
   <span class="tb-sp"></span>
+  <button id="btn-actualizar" class="btn-act oculto" title="Traer lo último del archivo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Actualizar datos</button>
   <span class="tb-corte" id="corte"></span>
   <span class="tb-corte" id="estado"></span>
   <details class="menu"><summary aria-label="Más opciones">···</summary>
     <div class="menu-caja">
       <div class="menu-tit">Archivo</div>
       <div class="menu-dato"><span id="origen"></span><span id="hoja-actual"></span></div>
-      <button id="btn-actualizar">Actualizar datos</button>
       <button id="btn-m-completo">Enlazar archivo de datos</button>
       <button id="btn-m-propio" style="display:none">Cargar archivo solo para este tablero</button>
       <button id="btn-desconectar">Desconectar</button>
@@ -242,7 +242,7 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="mapa-colombia.js?v=3"></script>
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=6"></script>
-<script src="tablero-motor.js?v=9"></script>
+<script src="tablero-motor.js?v=10"></script>
 <script src="tablero-requerimientos.js?v=5"></script>
 <script src="tablero-requerimientos-ppt.js?v=4"></script>
 </body>
