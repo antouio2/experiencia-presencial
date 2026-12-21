@@ -46,7 +46,8 @@
     coordReg:    ["COORDINADOR (REGIONAL)"],
     coordZonal:  ["COORDINADOR (ZONAL - OFICINA)"],
     gteReg:      ["GERENTE REGIONAL"],
-    clasTerr:    ["CLASIFICACION_TERRITORIAL"]
+    clasTerr:    ["CLASIFICACION_TERRITORIAL"],
+    mias:        ["CLASIFICACION_MIAS"]
   };
 
   /* roles que suman el equipo del punto */
@@ -105,6 +106,12 @@
       .replace(/\b(De|Del|Y|En|Por|Para)\b/g, function (m, p, i) { return i ? m.toLowerCase() : m; });
   }
 
+  /* clasificación MIAS de cada municipio, de lo más urbano a lo más disperso */
+  var MIAS_ORD = ["METROPOLITANO", "URBANO - ALTA RURALIDAD", "DISPERSOS"];
+  var MIAS_TXT = { "METROPOLITANO": "Metropolitano", "URBANO - ALTA RURALIDAD": "Urbano y alta ruralidad", "DISPERSOS": "Disperso", "SIN CLASIFICAR": "Sin clasificar" };
+  var MIAS_COL = { "METROPOLITANO": "#3B4C9E", "URBANO - ALTA RURALIDAD": "#2E8B8B", "DISPERSOS": "#C77D2E", "SIN CLASIFICAR": "#7E8CA0" };
+  var FIJOS = ["OAA", "PAF", "PAA", "PAA-R", "POD"];
+
   /* ========================= ESTADO ========================= */
   var DATOS = [], META = null, TAB = 1, FILTRO = {}, BUSCA = "", ORDEN = { c: "afiliados", asc: false };
   var SIN_MAPA = [];
@@ -142,6 +149,8 @@
       o.regional = titulo(o.regional) || "Sin regional";
       o.hay = esSi(o.presencia);
       o.resuelve = esSi(o.resolutivo);
+      o.miasK = MIAS_ORD.filter(function (k) { return norm(k) === norm(o.mias); })[0] || "SIN CLASIFICAR";
+      o.asIndig = (o.roles["Asesores indígenas"] || 0);
       var n = norm(o.depto);
       o.depMapa = depIdx[norm(ALIAS[n] || n)] || null;
       if (!o.depMapa && o.depto) noMapea[o.depto] = 1;
@@ -271,7 +280,8 @@
   /* ===================== COLOR DE CADA PESTAÑA ===================== */
   var TONOTAB = [
     { c: "#3B4C9E", t: "#F1F3FC" }, { c: "#2E8B8B", t: "#EDF7F7" }, { c: "#6B8E23", t: "#F4F7EC" },
-    { c: "#8E5BA6", t: "#F7F1FA" }, { c: "#C77D2E", t: "#FCF4EA" }, { c: "#2F6FA8", t: "#EFF5FB" }
+    { c: "#8E5BA6", t: "#F7F1FA" }, { c: "#C77D2E", t: "#FCF4EA" }, { c: "#2F6FA8", t: "#EFF5FB" },
+    { c: "#B04A6E", t: "#FBF0F4" }, { c: "#2A9D8F", t: "#EAF6F4" }
   ];
   var PALETA = ["#3B4C9E", "#2E8B8B", "#6B8E23", "#C77D2E", "#8E5BA6", "#B04A6E", "#5F75C4", "#7E8CA0"];
 
@@ -610,6 +620,92 @@
     });
   }
 
+
+  /* ===================== PESTAÑA 7 · TIPO DE TERRITORIO (MIAS) ===================== */
+  function resumenMias(f) {
+    return MIAS_ORD.concat(["SIN CLASIFICAR"]).map(function (k) {
+      var g = f.filter(function (d) { return d.miasK === k; });
+      var con = g.filter(function (d) { return d.hay; });
+      return {
+        k: k, g: g, m: g.length, afi: g.reduce(function (s, d) { return s + d.afiliados; }, 0),
+        indig: g.reduce(function (s, d) { return s + d.indigena; }, 0),
+        fijo: g.filter(function (d) { return FIJOS.indexOf(d.modelo) >= 0; }).length,
+        itin: g.filter(function (d) { return d.modelo === "A-IT"; }).length,
+        sin: g.filter(function (d) { return !d.hay; }).length, con: con.length,
+        res: g.filter(function (d) { return d.resuelve; }).length
+      };
+    }).filter(function (x) { return x.m > 0; });
+  }
+  function tab7(f) {
+    var R = resumenMias(f), totM = f.length, totA = f.reduce(function (s, d) { return s + d.afiliados; }, 0);
+    var dis = R.filter(function (x) { return x.k === "DISPERSOS"; })[0] || { m: 0, afi: 0, con: 0, sin: 0, g: [] };
+    kpis($("k7"), [
+      { n: mil(dis.m), t: "Municipios dispersos", d: pct(dis.m, totM) + "% de los municipios en la selección", c: "d" },
+      { n: mil(dis.afi), t: "Afiliados en municipios dispersos", d: pct(dis.afi, totA) + "% de los afiliados", c: "c" },
+      { n: dis.m ? pct(dis.con, dis.m) + "%" : "—", t: "Dispersos con presencia", d: mil(dis.con) + " de " + mil(dis.m) + " tienen punto o asesor itinerante" },
+      { n: mil(dis.sin), t: "Dispersos sin punto propio", d: mil(dis.g.filter(function (d) { return !d.hay; }).reduce(function (s, d) { return s + d.afiliados; }, 0)) + " afiliados viven allí", c: dis.sin ? "b" : "c" }
+    ]);
+    dona($("p7"), R.map(function (x) { return { l: MIAS_TXT[x.k], v: x.m, c: MIAS_COL[x.k] }; }), "municipios");
+    barras($("b7"), R.map(function (x) { return { k: MIAS_TXT[x.k], v: pct(x.con, x.m), kk: x.k }; }), "#2E8B8B", function (v) { return v + "%"; });
+    $("t7").innerHTML = "<tr><th>Tipo de territorio</th><th class=\"num\">Municipios</th><th class=\"num\">Afiliados</th><th class=\"num\">Con punto fijo</th>" +
+      "<th class=\"num\">Con asesor itinerante</th><th class=\"num\">Sin punto propio</th><th class=\"num\">Con presencia</th><th class=\"num\">Resuelven en el sitio</th></tr>" +
+      R.map(function (x) {
+        return "<tr><td><span class=\"etq\" style=\"background:" + MIAS_COL[x.k] + "\">" + esc(MIAS_TXT[x.k]) + "</span></td><td class=\"num\">" + mil(x.m) +
+          "</td><td class=\"num\">" + mil(x.afi) + "</td><td class=\"num\">" + mil(x.fijo) + "</td><td class=\"num\">" + mil(x.itin) +
+          "</td><td class=\"num\">" + mil(x.sin) + "</td><td class=\"num\">" + pct(x.con, x.m) + "%</td><td class=\"num\">" + pct(x.res, x.m) + "%</td></tr>";
+      }).join("");
+    var dm = paraMapa().filter(function (d) { return d.miasK === "DISPERSOS"; });
+    mapa($("m7"), porDepto(dm, function () { return 1; }), {
+      sel: depSel(), escala: ["#FCF4EA", "#F6DDBA", "#EDC38A", "#DFA25A", "#C77D2E", "#8F5416"],
+      etiqueta: function (v) { return v + (v === 1 ? " municipio disperso" : " municipios dispersos"); }
+    });
+    $("m7-t").textContent = "Entre más oscuro, más municipios dispersos tiene ese departamento.";
+    barras($("b7b"), agrupar(f.filter(function (d) { return d.miasK === "DISPERSOS"; }), "regional"), "#C77D2E");
+    var sinP = f.filter(function (d) { return d.miasK === "DISPERSOS" && !d.hay; }).sort(function (a, b) { return b.afiliados - a.afiliados; });
+    $("t7b").innerHTML = "<tr><th>Municipio</th><th>Departamento</th><th>Regional</th><th class=\"num\">Afiliados</th><th class=\"num\">Afiliados indígenas</th><th>Estado</th></tr>" +
+      (sinP.length ? sinP.slice(0, 12).map(function (d) {
+        return "<tr><td>" + esc(d.muni) + "</td><td>" + esc(titulo(d.depto)) + "</td><td>" + esc(d.regional) + "</td><td class=\"num\">" + mil(d.afiliados) +
+          "</td><td class=\"num\">" + mil(d.indigena) + "</td><td>" + esc(d.modelo || "") + "</td></tr>";
+      }).join("") : "<tr><td colspan=\"6\">Todos los municipios dispersos de esta selección tienen presencia.</td></tr>");
+    $("t7b-t").textContent = sinP.length > 12 ? "Los 12 con más afiliados, de " + mil(sinP.length) + " municipios dispersos sin punto propio." : "Municipios dispersos sin punto propio, de mayor a menor número de afiliados.";
+  }
+
+  /* ===================== PESTAÑA 8 · ATENCIÓN DIFERENCIAL (POBLACIÓN INDÍGENA) ===================== */
+  function tab8(f) {
+    var totA = f.reduce(function (s, d) { return s + d.afiliados; }, 0), ind = f.reduce(function (s, d) { return s + d.indigena; }, 0);
+    var conInd = f.filter(function (d) { return d.indigena > 0; });
+    var asesores = f.reduce(function (s, d) { return s + d.asIndig; }, 0), muniAs = f.filter(function (d) { return d.asIndig > 0; });
+    var indConAs = muniAs.reduce(function (s, d) { return s + d.indigena; }, 0);
+    kpis($("k8"), [
+      { n: mil(ind), t: "Afiliados indígenas", d: pct(ind, totA) + "% de los afiliados", c: "d" },
+      { n: mil(conInd.length), t: "Municipios con población indígena", d: "de " + mil(f.length) + " en la selección" },
+      { n: mil(asesores), t: "Asesores indígenas", d: "en " + mil(muniAs.length) + (muniAs.length === 1 ? " municipio" : " municipios"), c: "c" },
+      { n: ind ? pct(indConAs, ind) + "%" : "—", t: "Indígenas con asesor propio", d: "viven en municipios donde hay asesor indígena", c: "b" }
+    ]);
+    mapa($("m8"), porDepto(paraMapa(), function (d) { return d.indigena; }), {
+      sel: depSel(), escala: ["#EAF6F4", "#C2E5E0", "#92D0C8", "#5DB8AD", "#2A9D8F", "#176B61"],
+      etiqueta: function (v) { return mil(v) + " afiliados indígenas"; }
+    });
+    $("m8-t").textContent = "Entre más oscuro, más afiliados indígenas hay en ese departamento.";
+    barras($("b8"), agrupar(f, "regional", function (d) { return d.indigena; }), "#2A9D8F");
+    barras($("b8b"), resumenMias(f).map(function (x) { return { k: MIAS_TXT[x.k], v: x.afi ? Math.round(x.indig / x.afi * 1000) / 10 : 0 }; }).filter(function (x) { return x.v > 0; }),
+      "#C77D2E", function (v) { return String(v).replace(".", ",") + "%"; });
+    /* un municipio puede tener varias filas (un punto cada una): se junta en una sola línea */
+    var por = {}, orden = [];
+    f.filter(function (d) { return d.indigena > 0; }).forEach(function (d) {
+      var nm = String(d.muni).replace(/\s*\(.*\)\s*$/, ""), k = nm + "|" + d.depto;
+      if (!por[k]) { por[k] = { muni: nm, depto: d.depto, indigena: d.indigena, afiliados: d.afiliados, modelos: [], asIndig: 0 }; orden.push(k); }
+      if (por[k].modelos.indexOf(d.modelo) < 0) por[k].modelos.push(d.modelo);
+      por[k].asIndig += d.asIndig;
+    });
+    var top = orden.map(function (k) { return por[k]; }).sort(function (a, b) { return b.indigena - a.indigena; }).slice(0, 15);
+    $("t8").innerHTML = "<tr><th>Municipio</th><th>Departamento</th><th class=\"num\">Afiliados indígenas</th><th class=\"num\">Parte de sus afiliados</th><th>Modelos de punto</th><th class=\"num\">Asesores indígenas</th></tr>" +
+      top.map(function (d) {
+        return "<tr><td>" + esc(d.muni) + "</td><td>" + esc(titulo(d.depto)) + "</td><td class=\"num\">" + mil(d.indigena) + "</td><td class=\"num\">" + pct(d.indigena, d.afiliados) +
+          "%</td><td>" + d.modelos.map(function (m) { return "<span class=\"etq\" title=\"" + esc(QUEES[m] || "") + "\" style=\"background:" + color(m) + "\">" + esc(m) + "</span>"; }).join(" ") + "</td><td class=\"num\">" + mil(d.asIndig) + "</td></tr>";
+      }).join("");
+  }
+
   /* ========================= MONTAJE ========================= */
   /* la carga del archivo, filtros, menú, PDF y presentaciones los pone el
      motor común (tablero-motor.js); aquí solo va lo propio del portafolio */
@@ -619,7 +715,8 @@
     clave: "portafolio", hojas: HOJAS,
     nombre: "Tablero de portafolio",
     nombresPestanas: ["¿Dónde estamos?", "¿A cuánta gente atendemos?", "¿Cuántos puntos tenemos?",
-                      "¿Quién responde por cada zona?", "¿Con qué equipo contamos?", "¿Cómo es cada punto?"],
+                      "¿Quién responde por cada zona?", "¿Con qué equipo contamos?", "¿Cómo es cada punto?",
+                      "¿Qué tipo de territorio es?", "Atención diferencial"],
     tonos: TONOTAB,
     mapear: function (tablas) {
       DATOS = mapear(tablas.portafolio || []);
@@ -638,7 +735,7 @@
       { campo: "modelo", todos: "Todos los modelos" },
       { campo: "regimen", todos: "Todos los regímenes" }
     ],
-    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6 },
+    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6, 7: tab7, 8: tab8 },
     ppt: window.PPT_PORTAFOLIO ? window.PPT_PORTAFOLIO({ QUEBAR: QUEBAR, QUEES: QUEES, color: color, titulo: titulo }) : null,
     alcance: function (f, total, hay) {
       return hay ? "Viendo " + mil(f.length) + " de " + mil(total) + " municipios" : "Viendo los " + mil(total) + " municipios del país";

@@ -396,7 +396,11 @@
       return '<div class="ab"><div class="ab-h"><span class="ab-c">' + esc(d.cod) + " · " + esc(d.muni) + "</span>" +
         '<span class="ab-d">' + mil(d.pend.length) + (d.pend.length === 1 ? " hito pendiente" : " hitos pendientes") + "</span></div>" +
         '<div class="ab-p">' + esc(la.slice(0, 2).join(" · ") + (la.length > 2 ? " y " + (la.length - 2) + (la.length === 3 ? " área más" : " áreas más") : "")) + "</div>" +
-        '<div class="ab-pend">' + esc(d.pend.map(function (h) { return h.cod; }).join(", ")) + "</div></div>";
+        '<div class="ab-chips">' + FASES.map(function (fa) {
+          var n = d.pend.filter(function (h) { return h.fase === fa.fase; }).length;
+          return n ? '<span class="ab-chip" title="' + esc(fa.fase) + '"><b>' + fa.corto + "</b> " + esc(fa.nombre) + ": faltan " + mil(n) + " de " + mil(fa.hitos.length) + "</span>" : "";
+        }).join("") + "</div>" +
+        (d.prox ? '<div class="ab-sig"><span>Sigue:</span> ' + esc((function (t) { return t.length > 80 ? t.slice(0, 78) + "…" : t; })(d.prox.hito.replace(/^\d+(\.\d+)*\s*[·.\-–]?\s*/, ""))) + " <em>· " + esc(d.prox.resp) + "</em></div>" : "") + "</div>";
     }).join("") + (opP.length > 6 ? '<p class="tarjetas-mas">Y ' + mil(opP.length - 6) + " más.</p>" : "") : '<p class="sub">Ninguna oficina opera con hitos pendientes en esta selección.</p>';
     var muni = {}; f.forEach(function (d) { muni[d.cod] = d.muni; });
     var ultimos = conFecha.slice().sort(function (a, b) { return b.fecha - a.fecha || b.i - a.i; }).slice(0, 40);

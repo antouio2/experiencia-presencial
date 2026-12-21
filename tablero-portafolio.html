@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="estilos.css?v=5">
 <link rel="stylesheet" href="tablero.css?v=15">
 <link rel="stylesheet" href="unificado.css?v=4">
-<link rel="stylesheet" href="tablero-graficos.css?v=6">
+<link rel="stylesheet" href="tablero-graficos.css?v=7">
 <style>.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}</style>
 </head>
 <body>
@@ -97,6 +97,8 @@
       <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Quién responde por cada zona?<small>analista asignado</small></button>
       <button class="tb-tab" data-t="5" style="--ct:#FCF4EA;--c:#C77D2E">¿Con qué equipo contamos?<small>personas en los puntos</small></button>
       <button class="tb-tab" data-t="6" style="--ct:#EFF5FB;--c:#2F6FA8">¿Cómo es cada punto?<small>dirección, horario y estado</small></button>
+      <button class="tb-tab" data-t="7" style="--ct:#FBF0F4;--c:#B04A6E">¿Qué tipo de territorio es?<small>clasificación MIAS</small></button>
+      <button class="tb-tab" data-t="8" style="--ct:#EAF6F4;--c:#2A9D8F">Atención diferencial<small>población indígena</small></button>
     </div>
 
     <div class="tb-filtros">
@@ -219,9 +221,53 @@
       </div>
     </section>
 
+    <!-- 7 -->
+    <section class="hoja oculto" data-t="7">
+      <div class="hoja-h"><h2>¿Qué tipo de territorio es?</h2>
+        <p>La clasificación MIAS agrupa los municipios según qué tan concentrada o dispersa está su población: metropolitano, urbano con alta ruralidad o disperso. Sirve para ver dónde la atención presencial llega y dónde cuesta más llegar.</p></div>
+      <div class="tb-kpis" id="k7"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Municipios dispersos por departamento</h3><p class="sub" id="m7-t"></p>
+          <div class="mapa" id="m7"></div><div class="ley" id="m7-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Cómo se reparten los municipios</h3>
+            <p class="sub">Cuántos municipios hay de cada tipo de territorio.</p><div id="p7"></div></div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Dónde llega la atención</h3>
+            <p class="sub">Porcentaje de municipios de cada tipo que tiene punto o asesor itinerante.</p><div class="barras" id="b7"></div></div>
+          <div class="panelx"><h3>Dispersos por regional</h3>
+            <p class="sub">Dónde está concentrado el territorio disperso.</p><div class="barras" id="b7b"></div></div>
+        </div>
+      </div>
+      <div class="tb-tabla" style="margin-top:16px"><div class="cab"><h3>Cómo se atiende cada tipo de territorio</h3></div>
+        <div class="tb-scroll"><table class="dt" id="t7"></table></div></div>
+      <div class="tb-tabla" style="margin-top:16px"><div class="cab"><h3>Dispersos sin punto propio</h3><span class="sub" id="t7b-t"></span></div>
+        <div class="tb-scroll"><table class="dt" id="t7b"></table></div></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="hoja oculto" data-t="8">
+      <div class="hoja-h"><h2>Atención diferencial</h2>
+        <p>Cuántos afiliados indígenas hay, dónde viven y qué tanta atención con enfoque diferencial tienen cerca: los asesores indígenas de los puntos. La población indígena se toma de la hoja Portafolio.</p></div>
+      <div class="tb-kpis" id="k8"></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Afiliados indígenas por departamento</h3><p class="sub" id="m8-t"></p>
+          <div class="mapa" id="m8"></div><div class="ley" id="m8-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él.</p></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>Afiliados indígenas por regional</h3>
+            <p class="sub">Dónde está concentrada esta población.</p><div class="barras" id="b8"></div></div>
+          <div class="panelx"><h3>Qué parte de los afiliados es indígena</h3>
+            <p class="sub">Según el tipo de territorio: en los dispersos pesa mucho más.</p><div class="barras" id="b8b"></div></div>
+        </div>
+      </div>
+      <div class="tb-tabla" style="margin-top:16px"><div class="cab"><h3>Municipios con más afiliados indígenas</h3></div>
+        <div class="tb-scroll"><table class="dt" id="t8"></table></div></div>
+    </section>
+
     <div class="tb-aviso">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-      <span>La fecha de arriba es la del archivo. Para traer lo último: menú <b>···</b> › <b>Actualizar datos</b>.</span>
+      <span>La fecha de arriba es la del archivo. Para traer lo último, use el botón <b>Actualizar datos</b> de arriba.</span>
     </div>
 
   </div>
@@ -255,8 +301,8 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=6"></script>
 <script src="tablero-motor.js?v=10"></script>
-<script src="tablero-portafolio-ppt.js?v=2"></script>
-<script src="tablero-portafolio.js?v=18"></script>
+<script src="tablero-portafolio-ppt.js?v=3"></script>
+<script src="tablero-portafolio.js?v=19"></script>
 <script>
 /* Si el navegador abrió una copia guardada y en el servidor hay una versión
    más nueva, la página se recarga sola una vez. Evita que la gente vea el
