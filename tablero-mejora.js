@@ -20,7 +20,6 @@
   var $ = T.$, esc = T.esc, mil = T.mil, norm = T.norm, pct = T.pct, pctTxt = T.pctTxt, titulo = T.titulo;
 
   /* ========================= CONFIG ========================= */
-  /* prototipo: la matriz de planes de mejora todavía no está en el archivo completo */
   var HOJAS = [
     { id: "matriz", etiqueta: "Matriz de planes de mejora", requerida: true,
       nombres: ["Tabla planes de mejora", "MATRIZ"],
@@ -374,7 +373,7 @@
 
   /* ========================= MONTAJE ========================= */
   var CTX = T.montar({
-    clave: "mejora", hojas: HOJAS, prototipo: true,
+    clave: "mejora", hojas: HOJAS,
     nombre: "Tablero de planes de mejora",
     nombresPestanas: ["¿Cómo vamos?", "¿Dónde están?", "¿Qué se encontró?", "¿Quién debe actuar?", "¿Quién hace seguimiento?", "Uno por uno"],
     tonos: [{ c: "#6B8E23", t: "#F4F7EC" }, { c: "#2E8B8B", t: "#EDF7F7" }, { c: "#C77D2E", t: "#FCF4EA" }, { c: "#8E5BA6", t: "#F7F1FA" },
