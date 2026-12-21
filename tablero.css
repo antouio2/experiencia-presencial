@@ -325,3 +325,8 @@ table.dt tr:hover td{background:var(--tint)}
 .tb-tabs::-webkit-scrollbar{display:none}
 .tb-tab{flex:1 1 0;min-width:150px;padding:9px 12px 10px;font-size:13px}
 .tb-tab small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ocho pestañas: dos filas de cuatro, sin recortes */
+.tb-tabs.dos{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;gap:6px;border-bottom:0}
+.tb-tabs.dos .tb-tab{min-width:0;border-bottom-color:var(--line2)}
+.tb-tabs.dos .tb-tab.on{border-bottom-color:var(--c)}
+@media(max-width:760px){.tb-tabs.dos{grid-template-columns:repeat(2,1fr)}}
