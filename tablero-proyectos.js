@@ -497,8 +497,17 @@
 
   /* ========================= MONTAJE ========================= */
   var ORDEN_T = TIEMPOS.map(function (t) { return t.k; });
+  /* datos incluidos en la página. El archivo central los reemplaza cuando
+     ya los contiene: llega al menos a esa fecha y a ese número de registros */
+  var BASE = window.PROYECTOS_BASE;
+  if (BASE) BASE.vigente = function (tablas) {
+    var filas = leer(tablas.bitacora || [], COLS_BIT).filter(function (b) { return /^DE-/i.test(T.limpio(b.cod)); });
+    var corte = T.fecha(BASE.corte);
+    return filas.length >= BASE.filas && filas.some(function (b) { var f = T.fecha(b.fecha); return f && f >= corte; });
+  };
+
   var CTX = T.montar({
-    clave: "proyectos", hojas: HOJAS,
+    clave: "proyectos", hojas: HOJAS, base: BASE,
     nombre: "Tablero de proyectos",
     nombresPestanas: ["¿Cómo vamos?", "¿Dónde están?", "¿Qué los frena?", "¿Por qué se hacen?", "Bitácora", "Proyecto por proyecto"],
     tonos: [{ c: "#C77D2E", t: "#FCF4EA" }, { c: "#2E8B8B", t: "#EDF7F7" }, { c: "#C0392B", t: "#FBEFEE" }, { c: "#8E5BA6", t: "#F7F1FA" },

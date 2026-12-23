@@ -637,7 +637,7 @@ window.TableroDEP = (function () {
       pantalla("cuerpo");
       $("btn-actualizar").classList.remove("oculto");
       $("corte").innerHTML = "Datos al <b>" + esc(meta.fecha) + "</b>";
-      $("origen").textContent = (meta.origen === "propio" ? "Archivo solo de este tablero: " : "Archivo completo: ") + meta.nombre.replace(/\.xlsx$/i, "");
+      $("origen").textContent = (meta.origen === "base" ? "" : meta.origen === "propio" ? "Archivo solo de este tablero: " : "Archivo completo: ") + meta.nombre.replace(/\.xlsx$/i, "");
       $("hoja-actual").textContent = meta.hojas.join(" · ");
       var d = cfg.defecto ? cfg.defecto(DATOS) : {};
       cfg.filtros.forEach(function (x) { if (FILTRO[x.campo] === undefined) FILTRO[x.campo] = d[x.campo] || ""; });
@@ -828,12 +828,21 @@ window.TableroDEP = (function () {
         if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que cargue otro. ¿Continuar?")) return;
         await window.DatosDEP.desconectar();
         vacioSinDatos(); aviso("");
+        if (cfg.base) arrancar(cfg.base.tablas, cfg.base.meta);
       });
 
       var r = await window.DatosDEP.iniciar({
         clave: cfg.clave, hojas: cfg.hojas,
         alCargar: function (tablas, meta) {
-          try { arrancar(tablas, meta); }
+          try {
+            /* un archivo más viejo que los datos incluidos no los pisa */
+            if (cfg.base && !cfg.base.vigente(tablas)) {
+              arrancar(cfg.base.tablas, cfg.base.meta);
+              setTimeout(function () { aviso("El archivo cargado está menos al día que los datos del tablero. Se muestran los del " + cfg.base.meta.fecha + ".", true); }, 50);
+              return;
+            }
+            arrancar(tablas, meta);
+          }
           catch (e) { if (window.console) console.error(e); aviso("No se pudo armar el tablero. " + (e && e.message ? e.message : ""), true); }
         },
         alPedirHojas: pedirHojas
@@ -843,6 +852,8 @@ window.TableroDEP = (function () {
         $("btn-actualizar-vacio").classList.remove("oculto");
         if (r.error) $("vacio-e").textContent = r.error;
       }
+      /* sin archivo (o sin permiso todavía): se muestran los datos incluidos */
+      if (cfg.base && !DATOS.length) arrancar(cfg.base.tablas, cfg.base.meta);
     });
 
     return ctx;
