@@ -9,7 +9,9 @@
    Oportunidad DEP   = INDICADOR DEP "OPORTUNO" / total
    Oportunidad NEPS  = INDICADOR NEPS "OPORTUNO" / total
    Calidad           = cerrados con calidad "Satisfactorio" / cerrados
-   Escalamiento      = inoportunos DEP escalados ("SI") / inoportunos DEP
+   Reiteración       = REITERADO "SI" / total (menos es mejor). Reiterado: mismo
+                       municipio y misma subtipificación ya recibidos antes
+   Trazabilidad      = LLEGADA DEP (vigente o vencido) y respuesta de la Dirección
 
    PARA MANTENER: el bloque CONFIG es lo único que suele
    cambiar. Si en el Excel renombran una columna, se agrega el
@@ -55,7 +57,11 @@
     fCierre:   ["FECHA CIERRE SOLICITUD ENTE"],
     estado:    ["CERRADO/PENDIENTE"],
     indDep:    ["INDICADOR DEP"],
-    escal:     ["Escalamiento"],
+    llegada:   ["LLEGADA DEP"],
+    diasVenLl: ["DIAS VENC LLEGADA"],
+    diasVenDep:["DIAS VENC DEP"],
+    claveReit: ["CLAVE REIT"],
+    reit:      ["REITERADO"],
     diasDep:   ["CANTIDAD DIAS RESPUESTA DEP"],
     indNeps:   ["INDICADOR NEPS"],
     diasNeps:  ["CANTIDAD DIAS RESPUESTA NEPS"],
@@ -73,8 +79,8 @@
       sub: function (x) { return mil(x.n) + " de " + mil(x.d) + " cerrados a tiempo ante el ente"; } },
     { k: "cal",    t: "Calidad de la respuesta",        r: { a: 98, b: 99 }, meta: "98%", ico: "estrella",
       sub: function (x) { return mil(x.n) + " de " + mil(x.d) + " cerrados con respuesta satisfactoria"; } },
-    { k: "esc",    t: "Escalamiento oportuno de críticos", r: { a: 98, b: 99 }, meta: "98%", ico: "flecha",
-      sub: function (x) { return mil(x.n) + " de " + mil(x.d) + " fuera de tiempo que sí se escalaron"; } }
+    { k: "reit",   t: "Reiteración (menos es mejor)", r: { a: 10, b: 5, inv: true }, meta: "máx. 10%", ico: "flecha",
+      sub: function (x) { return mil(x.n) + " de " + mil(x.d) + " repiten municipio y tema ya recibidos"; } }
   ];
 
   var C_OK = "#2E8B8B", C_NO = "#E07A3F", C_PEN = "#B9C4D4";
@@ -115,7 +121,7 @@
   function leerHoja(filas) {
     var mapa = indice(filas);
     var hoy = T.hoy();
-    var conInd = !!mapa.indDep, conNeps = !!mapa.indNeps, conCal = !!mapa.calidad, conEsc = !!mapa.escal;
+    var conInd = !!mapa.indDep, conNeps = !!mapa.indNeps, conCal = !!mapa.calidad, conReit = !!mapa.reit, conLleg = !!mapa.llegada;
     return filas.map(function (f) {
       var o = {};
       Object.keys(mapa).forEach(function (c) { o[c] = f[mapa[c]]; });
@@ -127,12 +133,15 @@
       o.mes = mes ? String(mes) : "";
       o.mesN = mes;
       o.estado = norm(o.estado);
-      o.conInd = conInd; o.conNeps = conNeps; o.conCal = conCal; o.conEsc = conEsc;
+      o.conInd = conInd; o.conNeps = conNeps; o.conCal = conCal; o.conReit = conReit; o.conLleg = conLleg;
       o.cerrado = o.estado === "CERRADO";
       o.indDep = norm(o.indDep); o.indNeps = norm(o.indNeps);
       o.opDep = o.indDep === "OPORTUNO"; o.inopDep = o.indDep === "INOPORTUNO";
       o.opNeps = o.indNeps === "OPORTUNO";
-      o.escalado = norm(o.escal) === "SI";
+      o.reiterado = norm(o.reit) === "SI";
+      o.llegada = norm(o.llegada);
+      o.claveReit = T.limpio(o.claveReit);
+      ["diasVenLl", "diasVenDep"].forEach(function (c) { o[c] = o[c] === "" || o[c] == null ? null : T.num(o[c]); });
       o.satisf = norm(o.calidad) === "SATISFACTORIO";
       o.diasDep = o.diasDep === "" || o.diasDep == null ? null : T.num(o.diasDep);
       o.diasNeps = o.diasNeps === "" || o.diasNeps == null ? null : T.num(o.diasNeps);
@@ -151,8 +160,11 @@
       o.area = T.sinMarca(o.area);
       o.asunto = T.sinMarca(o.asunto); o.obs = T.sinMarca(o.obs);
       o.abiertoDias = !o.cerrado && o.fIngreso ? T.dias(o.fIngreso, hoy) : null;
-      o.vencido = !o.cerrado && o.fPromDep && o.fPromDep < hoy;
+      /* vencido: abierto y con INDICADOR DEP inoportuno, igual que en el Excel */
+      o.vencido = !o.cerrado && (conInd ? o.inopDep : !!(o.fPromDep && o.fPromDep < hoy));
       o.estadoTxt = o.cerrado ? "Cerrado" : (o.estado ? titulo(o.estado) : "Sin estado");
+      o.llegTxt = o.llegada === "VIGENTE" ? "A tiempo" : o.llegada === "VENCIDO" ? "Vencido" : "—";
+      o.reitTxt = o.reiterado ? "Sí" : norm(o.reit) === "NO" ? "No" : "—";
       o.indTxt = o.opDep ? "A tiempo" : (o.inopDep ? "Fuera de tiempo" : "—");
       return o;
     }).filter(function (o) { return o.anio && (o.estado || o.indDep); });   /* fuera las filas de plantilla vacías */
@@ -163,13 +175,13 @@
   /* cada indicador se calcula solo con los registros que traen su columna:
      los años sin ese dato no cuentan (salen "sin datos") */
   function calc(f) {
-    var tot = f.length, cer = 0, op = 0, opN = 0, sat = 0, inop = 0, esc = 0, dias = 0, nd = 0, ven = 0;
+    var tot = f.length, cer = 0, op = 0, opN = 0, sat = 0, tReit = 0, reit = 0, dias = 0, nd = 0, ven = 0;
     var tInd = 0, tNeps = 0, cCal = 0;
     f.forEach(function (d) {
       if (d.cerrado) { cer++; if (d.conCal) { cCal++; if (d.satisf) sat++; } }
       if (d.conInd) { tInd++; if (d.opDep) op++; }
       if (d.conNeps) { tNeps++; if (d.opNeps) opN++; }
-      if (d.inopDep && d.conEsc) { inop++; if (d.escalado) esc++; }
+      if (d.conReit) { tReit++; if (d.reiterado) reit++; }
       if (d.diasDep != null) { dias += d.diasDep; nd++; }
       if (d.vencido) ven++;
     });
@@ -178,8 +190,29 @@
       opDep: { v: pct(op, tInd), n: op, d: tInd },
       opNeps: { v: pct(opN, tNeps), n: opN, d: tNeps },
       cal: { v: pct(sat, cCal), n: sat, d: cCal },
-      esc: { v: pct(esc, inop), n: esc, d: inop }
+      reit: { v: pct(reit, tReit), n: reit, d: tReit }
     };
+  }
+  /* trazabilidad: cómo llegó cada requerimiento a la Dirección y cómo se respondió */
+  function traza(f) {
+    var g = f.filter(function (d) { return d.conLleg; });
+    function rama(cual) {
+      var l = g.filter(function (d) { return d.llegada === cual; }), r = { tot: l.length, ok: 0, no: 0, pen: 0 };
+      l.forEach(function (d) {
+        if (d.cerrado) { if (d.opDep) r.ok++; else if (d.inopDep) r.no++; }
+        else if (d.estado === "PENDIENTE") r.pen++;
+      });
+      r.sd = r.tot - r.ok - r.no - r.pen;
+      return r;
+    }
+    var vig = rama("VIGENTE"), ven = rama("VENCIDO");
+    return { tot: g.length, vig: vig, ven: ven, sin: g.length - vig.tot - ven.tot,
+      neps: { ok: g.filter(function (d) { return d.indNeps === "OPORTUNO"; }).length, no: g.filter(function (d) { return d.indNeps === "INOPORTUNO"; }).length } };
+  }
+  /* casos más reiterados: mismo municipio y subtipificación, veces en la selección */
+  function reiterados(f) {
+    return T.agrupar(f.filter(function (d) { return d.claveReit; }), "claveReit").filter(function (x) { return x.v > 1; })
+      .map(function (x) { var p = x.k.split(" · "); return { k: titulo(p[0]) + (p[1] ? " · " + T.sinMarca(p.slice(1).join(" · ")) : ""), v: x.v }; });
   }
   function semColor(v, r) { return T.semaforo(v, r).c; }
   function mesesDe(f) {
@@ -225,9 +258,11 @@
       return { t: ind.t, v: x.v, r: ind.r, meta: ind.meta, sub: x.d ? ind.sub(x) : "El archivo no trae este dato para la selección.", ico: ind.ico, sinDato: !x.d };
     }));
 
+    pintarTraza(traza(f));
+
     /* gráfica mes a mes del indicador elegido, sin filtro de mes ni semana */
     $("c1").innerHTML = INDICADORES.map(function (ind) {
-      return '<button class="chip' + (ind.k === IND_SEL ? " on" : "") + '" data-k="' + ind.k + '">' + esc(ind.t.replace(" de respuesta", "")) + "</button>";
+      return '<button class="chip' + (ind.k === IND_SEL ? " on" : "") + '" data-k="' + ind.k + '">' + esc(ind.t.replace(" de respuesta", "").replace(" (menos es mejor)", "")) + "</button>";
     }).join("");
     Array.prototype.forEach.call($("c1").querySelectorAll(".chip"), function (b) {
       b.onclick = function () { IND_SEL = b.getAttribute("data-k"); tab1(ctx.base(), ctx); };
@@ -242,8 +277,13 @@
       etiquetas: meses.map(function (m) { return T.MESES[m - 1]; }),
       etiquetasLargas: meses.map(function (m) { return T.MESES_L[m - 1]; }),
       barras: [{ n: ind.t, v: vals, c: function (v) { return semColor(v, ind.r); } }],
-      meta: { v: ind.r.a, t: "Meta " + ind.meta }, pct: true
+      meta: { v: ind.r.a, t: ind.r.inv ? "Tope 10%" : "Meta " + ind.meta }, pct: true
     });
+
+    /* año frente al último mes con datos, como en el tablero de Excel */
+    var ult = meses[meses.length - 1], cA = calc(fm), cM = calc(fm.filter(function (d) { return d.mesN === ult; }));
+    $("t1").innerHTML = ult ? "<tr><th>Indicador</th><th class=\"num\">" + esc(ctx.filtro.anio || "Todos los años") + "</th><th class=\"num\">" + T.MESES_L[ult - 1] + "</th><th class=\"num\">Meta</th></tr>" +
+      INDICADORES.map(function (x) { return "<tr><td>" + esc(x.t) + '</td><td class="num">' + celInd(cA[x.k], x.r) + '</td><td class="num">' + celInd(cM[x.k], x.r) + '</td><td class="num">' + esc(x.meta) + "</td></tr>"; }).join("") : "";
 
     /* abiertos */
     var ab = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.abiertoDias || 0) - (a.abiertoDias || 0); });
@@ -255,6 +295,25 @@
         '<div class="ab-p">' + esc(d.analista) + (d.fPromDep ? " · prometido para el " + T.fechaTxt(d.fPromDep) : "") + "</div></div>";
     }).join("") : '<p class="sub">No hay requerimientos abiertos en esta selección.</p>';
     $("ab1-mas").textContent = ab.length > 12 ? "Y " + mil(ab.length - 12) + " más. Véalos todos en la pestaña «Uno por uno»." : "";
+  }
+
+  function celInd(o, r) { return o.d ? '<span class="pill ' + T.semaforo(o.v, r).k + '">' + pctTxt(o.v) + "</span>" : "—"; }
+
+  function pintarTraza(z) {
+    if (!z.tot) { $("tz1").innerHTML = '<p class="sub">El archivo no trae este dato para la selección.</p>'; $("tz1-n").innerHTML = ""; return; }
+    function q(n, d) { return Math.round(pct(n, d)) + "%"; }
+    function fila(c, t, n, d) { return '<div class="tz-l" style="--cc:' + c + '"><span>' + t + "</span><b>" + mil(n) + "<small>" + q(n, d) + "</small></b></div>"; }
+    function rama(t, r, c) {
+      return '<div class="tz-r"><div class="tz-c" style="--cc:' + c + '"><small>' + t + "</small><b>" + mil(r.tot) + "</b><i>" + q(r.tot, z.tot) + ' de los trasladados</i></div><span class="tz-f"></span>' +
+        '<div class="tz-g">' + fila(C_OK, "Respondidos a tiempo", r.ok, r.tot) + fila("#C0392B", "Respondidos fuera de plazo", r.no, r.tot) + fila("#7E8CA0", "Continúan pendientes", r.pen, r.tot) +
+        (r.sd ? fila("#B9C4D4", "Sin estado registrado", r.sd, r.tot) : "") + "</div></div>";
+    }
+    $("tz1").innerHTML = '<div class="tz"><div class="tz-c tz-i" style="--cc:#1B3A5C"><small>Trasladados a la Dirección</small><b>' + mil(z.tot) + "</b><i>respuesta final al ente</i>" +
+      fila(C_OK, "Dentro del plazo", z.neps.ok, z.tot) + fila("#C0392B", "Fuera del plazo", z.neps.no, z.tot) + '</div><span class="tz-f"></span><div class="tz-rr">' +
+      rama("Llegaron a tiempo", z.vig, "#2E8B8B") + rama("Llegaron ya vencidos", z.ven, "#E07A3F") + "</div></div>";
+    $("tz1-n").innerHTML = "<b>¿Dónde se pierde la oportunidad?</b> " + mil(z.ven.tot) + " (" + q(z.ven.tot, z.tot) + ") ya venían vencidos al llegar a la Dirección. " +
+      mil(z.vig.no + z.ven.no) + " (" + q(z.vig.no + z.ven.no, z.tot) + ") se respondieron fuera de plazo durante su gestión; " + mil(z.vig.no) + " de ellos habían llegado a tiempo." +
+      (z.sin ? " Sin fecha válida para clasificar la llegada: " + mil(z.sin) + "." : "");
   }
 
   /* ===================== 2. ¿CUÁNTO LLEGA? ===================== */
@@ -372,6 +431,9 @@
     T.dona($("d5"), crit.map(function (x, i) { return { l: x.k, v: x.v, c: T.PALETA[i % T.PALETA.length] }; }), "requerimientos");
     T.barras($("b5"), tip.slice(0, 12), "#C77D2E");
     T.puntos($("l5"), sub.slice(0, 12), "#C77D2E");
+    var rep = reiterados(f);
+    if (rep.length) T.barras($("b5r"), rep.slice(0, 12), "#C0392B", function (v) { return mil(v) + " veces"; });
+    else $("b5r").innerHTML = '<p class="sub">' + (f.some(function (d) { return d.conReit; }) ? "No hay casos repetidos en la selección." : "El archivo no trae este dato para la selección.") + "</p>";
     var critTop = crit.slice(0, 5).map(function (x) { return x.k; });
     var partes = critTop.map(function (k, i) { return { k: k, l: k, c: T.PALETA[i % T.PALETA.length] }; });
     if (crit.length > 5) partes.push({ k: "_otro", l: "Otros", c: "#B9C4D4" });
@@ -406,14 +468,21 @@
       return { k: x.k, p: p };
     }), ls.map(function (s, i) { return { k: s, l: s, c: tonos[i % tonos.length] }; }));
     $("t6").innerHTML = "<tr><th>Analista</th><th class=\"num\">Recibidos</th><th class=\"num\">Cerrados</th><th class=\"num\">Abiertos</th>" +
-      "<th class=\"num\">Vencidos</th><th class=\"num\">Oportunidad DEP</th><th class=\"num\">Oportunidad NEPS</th><th class=\"num\">Calidad</th><th class=\"num\">Días promedio</th></tr>" +
+      "<th class=\"num\">Vencidos</th><th class=\"num\">Oportunidad DEP</th><th class=\"num\">Oportunidad NEPS</th><th class=\"num\">Calidad</th><th class=\"num\">Reiteración</th><th class=\"num\">Días promedio</th></tr>" +
       an.map(function (x) {
         var k = x.c;
-        function cel(o, r) { return o.d ? '<span class="pill ' + T.semaforo(o.v, r).k + '">' + pctTxt(o.v) + "</span>" : "—"; }
         return "<tr><td>" + esc(x.k) + '</td><td class="num">' + mil(k.tot) + '</td><td class="num">' + mil(k.cer) + '</td><td class="num">' + mil(k.pen) +
-          '</td><td class="num">' + mil(k.ven) + '</td><td class="num">' + cel(k.opDep, INDICADORES[0].r) + '</td><td class="num">' + cel(k.opNeps, INDICADORES[1].r) +
-          '</td><td class="num">' + cel(k.cal, INDICADORES[2].r) + '</td><td class="num">' + k.diasProm.toFixed(1).replace(".", ",") + "</td></tr>";
+          '</td><td class="num">' + mil(k.ven) + '</td><td class="num">' + celInd(k.opDep, INDICADORES[0].r) + '</td><td class="num">' + celInd(k.opNeps, INDICADORES[1].r) +
+          '</td><td class="num">' + celInd(k.cal, INDICADORES[2].r) + '</td><td class="num">' + celInd(k.reit, INDICADORES[3].r) + '</td><td class="num">' + k.diasProm.toFixed(1).replace(".", ",") + "</td></tr>";
       }).join("");
+    /* pendientes del analista elegido (o de todo el equipo), del más atrasado al menos */
+    var pe = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.diasVenDep || 0) - (a.diasVenDep || 0) || (a.fPromDep || 0) - (b.fPromDep || 0); });
+    $("t6p-t").textContent = "Pendientes · " + mil(pe.length);
+    $("t6p").innerHTML = pe.length ? "<tr><th>Código</th><th>Analista</th><th class=\"num\" title=\"Días hábiles de atraso\">Días hábiles de atraso</th><th>Municipio</th><th>Ente</th><th>Tipificación</th><th>Ingreso DEP</th><th>Plazo DEP</th><th>Oportunidad DEP</th></tr>" +
+      pe.map(function (d) {
+        return "<tr><td>" + esc(d.codigo) + "</td><td>" + esc(d.analista) + '</td><td class="num">' + (d.diasVenDep == null ? "—" : mil(d.diasVenDep)) + "</td><td>" + esc(d.muni) + "</td><td>" + esc(d.ente) + "</td><td>" + esc(d.tipif) + "</td><td>" + (d.fIngreso ? T.fechaTxt(d.fIngreso) : "—") +
+          "</td><td>" + (d.fPromDep ? T.fechaTxt(d.fPromDep) : "—") + "</td><td>" + (d.indDep ? '<span class="pill ' + (d.opDep ? "ok" : "ma") + '">' + d.indTxt + "</span>" : "—") + "</td></tr>";
+      }).join("") : "<tr><td>No hay requerimientos pendientes en esta selección.</td></tr>";
   }
 
   /* ===================== 7. DETALLE ===================== */
@@ -428,6 +497,7 @@
         { k: "estadoTxt", t: "Estado", f: function (v, d) { return '<span class="pill ' + (d.cerrado ? "ok" : (d.vencido ? "ma" : "al")) + '">' + esc(v) + (d.vencido ? " · vencido" : "") + "</span>"; } },
         { k: "indTxt", t: "Respuesta DEP", f: function (v, d) { return d.indDep ? '<span class="pill ' + (d.opDep ? "ok" : "ma") + '">' + esc(v) + "</span>" : "—"; } },
         { k: "diasDep", t: "Días DEP", n: true, f: function (v) { return v == null ? "—" : mil(v); } },
+        { k: "llegTxt", t: "Llegó a la DEP" }, { k: "reitTxt", t: "Reiterado" },
         { k: "asunto", t: "Asunto", w: true }
       ],
       buscar: function (d) { return norm([d.codigo, d.asunto, d.muni, d.deptoTxt, d.ente, d.analista, d.tipif, d.subtipif].join(" ")); }
@@ -469,10 +539,10 @@
              { k: "tipoSol", t: "Tipo de solicitud" }, { k: "regional", t: "Regional" }, { k: "deptoTxt", t: "Departamento" }, { k: "muni", t: "Municipio" },
              { k: "modelo", t: "Modelo" }, { k: "criterio", t: "Criterio" }, { k: "tipif", t: "Tipificación" }, { k: "subtipif", t: "Subtipificación" },
              { k: "analista", t: "Analista" }, { k: "estadoTxt", t: "Estado" }, { k: "indTxt", t: "Respuesta DEP" }, { k: "diasDep", t: "Días DEP" },
-             { k: "asunto", t: "Asunto" }]
+             { k: "llegTxt", t: "Llegó a la DEP" }, { k: "reitTxt", t: "Reiterado" }, { k: "asunto", t: "Asunto" }]
     }
   });
   /* para la presentación (tablero-requerimientos-ppt.js) */
-  window.REQ_DEP = { ctx: CTX, calc: calc, porAnalista: porAnalista, grupos: grupos, mesesDe: mesesDe, INDICADORES: INDICADORES,
+  window.REQ_DEP = { ctx: CTX, calc: calc, traza: traza, reiterados: reiterados, porAnalista: porAnalista, grupos: grupos, mesesDe: mesesDe, INDICADORES: INDICADORES,
     anterior: function () { return ANTERIOR; } };
 })();

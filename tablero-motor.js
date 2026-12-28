@@ -93,6 +93,8 @@ window.TableroDEP = (function () {
 
   /* semáforo: rangos [deficiente si < a, aceptable hasta b, excelente si > b] */
   function semaforo(valor, r) {
+    /* r.inv: menos es mejor. Rojo por encima de "a", verde por debajo de "b" */
+    if (r.inv) return valor > r.a ? { k: "ma", t: "Deficiente", c: SEM.ma } : valor >= r.b ? { k: "al", t: "Aceptable", c: SEM.al } : { k: "ok", t: "Excelente", c: SEM.ok };
     if (valor < r.a) return { k: "ma", t: "Deficiente", c: SEM.ma };
     if (valor <= r.b) return { k: "al", t: "Aceptable", c: SEM.al };
     return { k: "ok", t: "Excelente", c: SEM.ok };
@@ -365,17 +367,18 @@ window.TableroDEP = (function () {
   function semaforos(cont, lista) {
     cont.innerHTML = lista.map(function (x) {
       var s = x.sinDato ? { k: "", t: "Sin datos", c: SEM.gris } : semaforo(x.v, x.r);
-      var lo = 60, sc = function (v) { return Math.max(0, Math.min(100, (v - lo) / (100 - lo) * 100)); };
+      var lo = x.r.inv ? 0 : 60, hi = x.r.inv ? 40 : 100, sc = function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
+      var p1 = x.r.inv ? x.r.b : x.r.a, p2 = x.r.inv ? x.r.a : x.r.b, c1 = x.r.inv ? SEM.ok : SEM.ma, c2 = x.r.inv ? SEM.ma : SEM.ok;
       return '<div class="sem ' + s.k + '">' +
         '<div class="sem-h"><span class="sem-ico">' + (ICO[x.ico] || "") + '</span><span class="sem-t">' + esc(x.t) + "</span>" +
         '<span class="sem-p" style="background:' + s.c + '">' + s.t + "</span></div>" +
         '<div class="sem-n">' + (x.sinDato ? "—" : pctTxt(x.v)) + "</div>" +
         '<div class="sem-d">' + x.sub + "</div>" +
-        '<div class="sem-r"><span style="left:0;width:' + sc(x.r.a) + '%;background:' + SEM.ma + '"></span>' +
-        '<span style="left:' + sc(x.r.a) + "%;width:" + (sc(x.r.b) - sc(x.r.a)) + "%;background:" + SEM.al + '"></span>' +
-        '<span style="left:' + sc(x.r.b) + "%;width:" + (100 - sc(x.r.b)) + "%;background:" + SEM.ok + '"></span>' +
+        '<div class="sem-r"><span style="left:0;width:' + sc(p1) + '%;background:' + c1 + '"></span>' +
+        '<span style="left:' + sc(p1) + "%;width:" + (sc(p2) - sc(p1)) + "%;background:" + SEM.al + '"></span>' +
+        '<span style="left:' + sc(p2) + "%;width:" + (100 - sc(p2)) + "%;background:" + c2 + '"></span>' +
         (x.sinDato ? "" : '<b style="left:' + sc(x.v) + '%"></b>') + "</div>" +
-        '<div class="sem-e"><span>' + lo + '%</span><span>meta ' + x.meta + "</span><span>100%</span></div></div>";
+        '<div class="sem-e"><span>' + lo + '%</span><span>meta ' + x.meta + "</span><span>" + hi + (x.r.inv ? "% o más" : "%") + "</span></div></div>";
     }).join("");
   }
 

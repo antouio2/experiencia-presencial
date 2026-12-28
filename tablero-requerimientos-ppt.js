@@ -1,6 +1,6 @@
 /* ============================================================
    REQUERIMIENTOS · DIAPOSITIVAS DE CADA PESTAÑA
-   Cuatro diapositivas por pestaña; el separador lo pone
+   Cuatro o cinco diapositivas por pestaña; el separador lo pone
    tablero-ppt.js. Usa los mismos cálculos del tablero.
    ============================================================ */
 (function () {
@@ -31,7 +31,7 @@
   PPT[1] = function (f, ctx) {
     var c = K.calc(f);
     var ab = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.abiertoDias || 0) - (a.abiertoDias || 0); });
-    var od = mensual(ctx, "opDep"), ca = mensual(ctx, "cal"), es = mensual(ctx, "esc");
+    var od = mensual(ctx, "opDep"), ca = mensual(ctx, "cal"), re = mensual(ctx, "reit"), z = K.traza(f);
     return [
       { titulo: "¿Estamos respondiendo a tiempo y bien?", sub: "Indicadores del proceso frente a su meta",
         kpis: [{ n: mil(c.tot), t: "Recibidos" }, { n: mil(c.cer), t: "Cerrados", d: pctS(c.cer, c.tot) + " del total", c: "c" },
@@ -41,21 +41,26 @@
           filas: IND.map(function (ind) { var x = c[ind.k], e = estado(x, ind.r);
             return [ind.t, { t: x.d ? T.pctTxt(x.v) : "—", bold: true, color: e.c }, x.d ? ind.sub(x) : "Sin datos para la selección", ind.meta, { t: e.t, bold: true, color: e.c }]; }) },
         lectura: ["Verde: excelente. Amarillo: aceptable. Rojo: deficiente.",
-          "Oportunidad: deficiente bajo 95%, excelente sobre 97%.", "Calidad y escalamiento: deficiente bajo 98%, excelente sobre 99%."],
+          "Oportunidad: deficiente bajo 95%, excelente sobre 97%.", "Calidad: deficiente bajo 98%, excelente sobre 99%.", "Reiteración: deficiente sobre 10%, excelente bajo 5%."],
         tituloLectura: "Cómo leer el semáforo" },
       { titulo: "Oportunidad de respuesta DEP", sub: "Mes a mes frente a la meta de 95%",
         izq: { tipo: "col", titulo: "Respondidos a tiempo por la Dirección (%)", cats: od.cats, series: [{ n: "Oportunidad DEP", v: od.v }], pct: true, max: 100,
           meta: 95, metaTxt: "Meta 95%", colores: ["2E8B8B"] },
         lectura: [IND[0].t + ": " + (c.opDep.d ? T.pctTxt(c.opDep.v) : "sin datos") + ".",
           od.v.filter(function (v) { return v != null && v >= 95; }).length + " de " + od.v.filter(function (v) { return v != null; }).length + " meses cumplen la meta."] },
-      { titulo: "Calidad y escalamiento", sub: "Mes a mes frente a la meta de 98%",
+      { titulo: "Calidad y reiteración", sub: "Mes a mes: calidad mínima de 98%, reiteración máxima de 10%",
         izq: { tipo: "col", titulo: "Calidad de la respuesta (%)", cats: ca.cats, series: [{ n: "Calidad", v: ca.v }], pct: true, max: 100, meta: 98, metaTxt: "Meta 98%", colores: ["1B3A5C"] },
-        der: { tipo: "col", titulo: "Escalamiento oportuno de críticos (%)", cats: es.cats, series: [{ n: "Escalamiento", v: es.v }], pct: true, max: 100, meta: 98, metaTxt: "Meta 98%", colores: ["96002E"] } },
+        der: { tipo: "col", titulo: "Reiteración de requerimientos (%)", cats: re.cats, series: [{ n: "Reiteración", v: re.v }], pct: true, max: 100, meta: 10, metaTxt: "Tope 10%", colores: ["96002E"] } },
+      { titulo: "El recorrido de la oportunidad", sub: "Cómo llegaron a la Dirección y cómo se respondieron",
+        izq: { tipo: "apilada", titulo: "Respuesta de la Dirección según cómo llegaron", cats: ["Llegaron a tiempo", "Llegaron ya vencidos"], colores: [OK, NO, "B9C4D4"],
+          series: [{ n: "Respondidos a tiempo", v: [z.vig.ok, z.ven.ok] }, { n: "Respondidos fuera de plazo", v: [z.vig.no, z.ven.no] }, { n: "Continúan pendientes", v: [z.vig.pen, z.ven.pen] }] },
+        lectura: z.tot ? [mil(z.ven.tot) + " (" + pctS(z.ven.tot, z.tot) + ") ya venían vencidos al llegar a la Dirección.",
+          mil(z.vig.no + z.ven.no) + " (" + pctS(z.vig.no + z.ven.no, z.tot) + ") se respondieron fuera de plazo; " + mil(z.vig.no) + " de ellos habían llegado a tiempo."] : ["Sin datos para la selección."] },
       { titulo: "Lo que sigue abierto", sub: "Requerimientos pendientes, del más antiguo al más reciente",
         izq: { tipo: "tarjetas", cols: 4, vacio: "No hay requerimientos abiertos en la selección.", items: ab.slice(0, 8).map(function (d) {
           return { tag: (d.codigo || "Sin código") + " · " + d.analista, t1: (d.muni || d.deptoTxt) + " · " + d.ente, t2: d.asunto || d.tipif,
             t3: (d.abiertoDias != null ? mil(d.abiertoDias) + " días abierto" : "") + (d.vencido ? " · vencido" : ""), color: d.vencido ? "C0392B" : "E07A3F" }; }) },
-        banner: mil(c.pen) + " requerimientos abiertos; " + mil(c.ven) + " ya pasaron la fecha prometida de respuesta.", etiquetaBanner: "Atención" }
+        banner: mil(c.pen) + " requerimientos abiertos; " + mil(c.ven) + " están fuera del plazo de la Dirección.", etiquetaBanner: "Atención" }
     ];
   };
 
@@ -171,8 +176,8 @@
         izq: { tipo: "apilada", titulo: "A tiempo y fuera de tiempo", cats: an.map(function (x) { return x.k; }), series: aTiempo(an), colores: [OK, NO] },
         lectura: an.slice(0, 5).map(function (x) { return x.k + ": " + mil(x.f.length) + " requerimientos, " + (x.c.opDep.d ? p0(x.c.opDep.v) : "—") + " a tiempo."; }) },
       { titulo: "Resumen por analista", sub: "Indicadores del proceso por persona",
-        izq: { tipo: "tabla", cols: ["Analista", "Recibidos", "Cerrados", "Abiertos", "Oportunidad DEP", "Oportunidad NEPS", "Calidad"], anchos: [0.25, 0.12, 0.12, 0.11, 0.14, 0.14, 0.12],
-          filas: an.map(function (x) { var k = x.c; return [x.k, mil(k.tot), mil(k.cer), mil(k.pen), k.opDep.d ? p0(k.opDep.v) : "—", k.opNeps.d ? p0(k.opNeps.v) : "—", k.cal.d ? p0(k.cal.v) : "—"]; }) } },
+        izq: { tipo: "tabla", cols: ["Analista", "Recibidos", "Cerrados", "Abiertos", "Oportunidad DEP", "Oportunidad NEPS", "Calidad", "Reiteración"], anchos: [0.22, 0.11, 0.1, 0.1, 0.13, 0.13, 0.1, 0.11],
+          filas: an.map(function (x) { var k = x.c; return [x.k, mil(k.tot), mil(k.cer), mil(k.pen), k.opDep.d ? p0(k.opDep.v) : "—", k.opNeps.d ? p0(k.opNeps.v) : "—", k.cal.d ? p0(k.cal.v) : "—", k.reit.d ? p0(k.reit.v) : "—"]; }) } },
       { titulo: "Semana a semana", sub: "Cuántos recibió cada analista en cada semana del mes",
         izq: { tipo: "apilada", cats: an.map(function (x) { return x.k; }),
           series: ls.map(function (s) { return { n: s, v: an.map(function (x) { return x.f.filter(function (d) { return d.semana === s; }).length; }) }; }),
