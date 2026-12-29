@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="estilos.css?v=5">
 <link rel="stylesheet" href="tablero.css?v=15">
 <link rel="stylesheet" href="unificado.css?v=4">
-<link rel="stylesheet" href="tablero-graficos.css?v=7">
+<link rel="stylesheet" href="tablero-graficos.css?v=8">
 <style>.tb-filtros{grid-template-columns:repeat(7,minmax(0,1fr)) auto}
 @media(max-width:1250px){.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}}
 @media(max-width:760px){.tb-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-limpiar{grid-column:1/-1}}
@@ -27,6 +27,31 @@
 .fi-bar{height:6px;background:#EEF2F8;border-radius:4px;margin:8px 0}.fi-bar i{display:block;height:100%;border-radius:4px}
 .fi-fase ul{list-style:none;margin:0;padding:0}.fi-fase li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-top:1px solid #F0F3F8;font-size:.8rem}
 .fi-h{color:#1F2D45}.fi-r{grid-column:1;color:#7A8AA0;font-size:.72rem}.fi-fase li .pill{grid-row:1/3;grid-column:2;align-self:center}
+
+/* ---------- ficha impresa: una hoja carta por proyecto ---------- */
+#pr-fichas{display:none}
+@media print{
+  body.pr-ficha>*{display:none!important}
+  body.pr-ficha>#pr-fichas{display:block!important}
+  .fp{font-size:8.6px;line-height:1.3;color:#1F2D45;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.fp:last-child{break-after:auto}
+  .fp *{box-sizing:border-box}
+  .fp header{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#0B2E6F;color:#fff;padding:9px 14px;border-radius:6px}
+  .fp header small{font-size:8px;letter-spacing:.06em;font-weight:700}.fp h1{font-size:17px;margin:1px 0;color:#fff}.fp header p{margin:0;font-size:9px;color:#fff}
+  .fp header .d{text-align:right;flex-shrink:0}.fp header .d b{font-size:24px;line-height:1;display:block}.fp header .d span{display:block;font-size:8px}
+  .fp .g{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;border:1px solid #D9E1EC;border-radius:5px;overflow:hidden}
+  .fp .g div{padding:2px 8px;border-bottom:1px solid #EDF1F6;border-right:1px solid #EDF1F6}.fp .g span{display:block;font-size:7.4px;color:#5D6C82}.fp .g b{font-weight:700;overflow-wrap:anywhere}
+  .fp .g.e{background:#EAF6F6;border-color:#A9D8D7}
+  .fp h2{font-size:10.5px;color:#0B2E6F;margin:6px 0 3px;border-bottom:1.5px solid #0B2E6F;padding-bottom:2px}
+  .fp .r{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.fp .x{break-inside:avoid}
+  .fp .t{color:#fff;display:flex;justify-content:space-between;padding:3px 7px;border-radius:4px;font-size:8.8px}
+  .fp .x p{display:grid;grid-template-columns:1fr 62px 26px;gap:6px;align-items:center;margin:0;padding:1.4px 5px;border-bottom:1px solid #EDF1F6;font-size:8.3px}
+  .fp .x i{height:5px;background:#E8EDF4;border-radius:3px;overflow:hidden}.fp .x u{display:block;height:100%}.fp .x p b{text-align:right}
+  .fp table{width:100%;border-collapse:collapse;font-size:8.2px}.fp th{text-align:left;color:#5D6C82;font-size:7.6px;padding:2px 5px}.fp td{padding:3px 5px;border-top:1px solid #DDE4EE;vertical-align:top}
+  .fp td.f{color:#fff;font-weight:700;width:62px;border-top:1px solid #fff}.fp .n{text-align:right;white-space:nowrap}.fp tr{break-inside:avoid}
+  .fp.densa table{font-size:7.4px;line-height:1.2}.fp.densa td{padding:2px 5px}.fp.densa .x p{padding:1px 5px}
+  .fp footer{margin-top:5px;font-size:7.2px;color:#5D6C82;background:none;border:0;padding:0}
+}
+.fi-der{flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -109,12 +134,16 @@
   <div id="cuerpo" class="oculto">
 
     <div class="tb-tabs">
-      <button class="tb-tab on" data-t="1" style="--ct:#FCF4EA;--c:#C77D2E">¿Cómo vamos?<small>avance de los proyectos</small></button>
-      <button class="tb-tab" data-t="2" style="--ct:#EDF7F7;--c:#2E8B8B">¿Dónde están?<small>regiones y territorio</small></button>
-      <button class="tb-tab" data-t="3" style="--ct:#FBEFEE;--c:#C0392B">¿Qué los frena?<small>hitos, áreas y ANS</small></button>
-      <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Por qué se hacen?<small>origen y requerimientos</small></button>
-      <button class="tb-tab" data-t="5" style="--ct:#EFF5FB;--c:#2F6FA8">Bitácora<small>seguimiento registrado</small></button>
-      <button class="tb-tab" data-t="6" style="--ct:#FBF0F4;--c:#B04A6E">Proyecto por proyecto<small>detalle de cada uno</small></button>
+      <button class="tb-tab on" data-t="7" style="--ct:#EEF2FA;--c:#0B2E6F">¿Qué vamos a hacer?<small>contexto y desarrollo</small></button>
+      <button class="tb-tab" data-t="8" style="--ct:#EAF6F6;--c:#0E7F86">¿Cómo avanzamos?<small>fases y puntos clave</small></button>
+      <button class="tb-tab" data-t="9" style="--ct:#F6F0F6;--c:#683065">¿Cuándo terminamos?<small>cronograma</small></button>
+      <button class="tb-tab" data-t="3" style="--ct:#FBEFEE;--c:#C0392B">¿Qué los frena?<small>fases, áreas y hitos</small></button>
+      <button class="tb-tab" data-t="2" style="--ct:#EDF7F7;--c:#2E8B8B">¿Dónde están?<small>regional y departamento</small></button>
+      <button class="tb-tab" data-t="10" style="--ct:#F1F3FC;--c:#3B4C9E">¿Quién los lleva?<small>analista y arquitecto</small></button>
+      <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Quién los pide?<small>origen y entes</small></button>
+      <button class="tb-tab" data-t="11" style="--ct:#FCF4EA;--c:#C77D2E">¿Con qué trabajan?<small>personal y equipos</small></button>
+      <button class="tb-tab" data-t="5" style="--ct:#EFF5FB;--c:#2F6FA8">¿Cómo va el seguimiento?<small>bitácora y tiempos</small></button>
+      <button class="tb-tab" data-t="6" style="--ct:#FBF0F4;--c:#B04A6E">Proyecto por proyecto<small>detalle y ficha técnica</small></button>
     </div>
 
     <div class="tb-filtros">
@@ -129,17 +158,57 @@
     </div>
     <p class="tb-alcance" id="alcance"></p>
 
-    <!-- 1 -->
-    <section class="hoja" data-t="1">
-      <div class="hoja-h con-ilu"><div><h2>¿Cómo van los proyectos?</h2>
-        <p>Cada proyecto de infraestructura recorre seis fases, desde el inicio hasta la oficina en operación. El avance se pondera por el peso de cada hito y de cada fase, igual que el archivo de proyectos.</p></div><span class="ilu-slot" data-ilu="camino"></span></div>
-      <div class="tb-kpis" id="k1"></div>
-      <div class="tb-g3">
-        <div class="panelx"><h3>Avance promedio</h3><p class="sub">Promedio del avance total de los proyectos de la selección.</p><div class="medidor" id="g1"></div></div>
-        <div class="panelx"><h3>Semáforo de los proyectos</h3><p class="sub">Sin iniciar (0%), en curso (1% a 99%) y terminados (100%).</p><div id="d1"></div></div>
-        <div class="panelx"><h3>Avance promedio por fase</h3><p class="sub">Qué tanto se ha cumplido de cada fase, en promedio.</p><div class="barras" id="b1"></div></div>
+    <!-- vista gerencial -->
+    <section class="hoja" data-t="7">
+      <div class="hoja-h con-ilu"><div><h2>¿Qué vamos a hacer, dónde y con qué contamos?</h2>
+        <p>El portafolio de proyectos de infraestructura: qué se transforma, a cuántos afiliados llega y qué está listo para operar.</p></div><span class="ilu-slot" data-ilu="mapa"></span></div>
+      <div class="tb-kpis" id="k7"></div>
+      <div class="tb-g4" id="tp7"></div>
+      <div class="tb-grid m-med">
+        <div class="panelx"><h3>Dónde estamos trabajando</h3><p class="sub">Proyectos por departamento. Entre más oscuro, más proyectos.</p>
+          <div class="mapa" id="m7"></div><div class="ley" id="m7-ley"></div>
+          <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
+        <div>
+          <div class="panelx" style="margin-bottom:16px"><h3>De qué modelo venimos y a cuál vamos</h3><p class="sub">Cada barra es el modelo de hoy; el color, el modelo que tendrá.</p><div id="a7"></div></div>
+          <div class="panelx"><h3>¿Con qué contamos hoy para operar?</h3><p class="sub">Proyectos que ya tienen cada habilitante.</p><div id="a7b"></div></div>
+          <div class="panelx" style="margin-top:16px"><h3>¿Desde cuándo nos lo están pidiendo?</h3><p class="sub" id="col7-t"></p><div id="col7"></div></div>
+        </div>
       </div>
-      <div class="panelx"><h3>¿En qué fase va cada proyecto?</h3><p class="sub">La fase de su próximo hito pendiente. Los terminados ya cumplieron todos sus hitos.</p><div id="cam1"></div></div>
+    </section>
+
+    <section class="hoja oculto" data-t="8">
+      <div class="hoja-h con-ilu"><div><h2>¿Cómo van las seis fases y quién debe actuar?</h2>
+        <p>El avance se pondera por el peso de cada hito y de cada fase, igual que el archivo de proyectos.</p></div><span class="ilu-slot" data-ilu="camino"></span></div>
+      <div class="fs" id="fs8"></div>
+      <div class="tb-g4" id="cl8"></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>¿En manos de quién está el próximo paso?</h3><p class="sub">Proyectos por área responsable del hito actual.</p><div class="barras largas" id="b8"></div></div>
+        <div class="panelx"><h3>Avance por regional</h3><p class="sub">Promedio del avance total de sus proyectos.</p><div class="barras" id="b8b"></div></div>
+      </div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>¿Cuántas oficinas ya atienden?</h3><p class="sub">Estado de operación de la oficina.</p><div id="d8"></div></div>
+        <div class="panelx"><h3>¿Qué tan cerca estamos de terminar?</h3><p class="sub">Proyectos por nivel de avance total.</p><div id="col8"></div></div>
+      </div>
+    </section>
+
+    <section class="hoja oculto" data-t="9">
+      <div class="hoja-h con-ilu"><div><h2>¿Cuándo terminamos cada proyecto?</h2>
+        <p>El recorrido de cada proyecto por sus seis fases, de mayor a menor avance. Pulse un proyecto para ver e imprimir su ficha técnica.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
+      <div class="panelx ver-ficha"><h3>Cronograma de los proyectos</h3><div class="apl-ley" id="ley9" style="margin-top:8px"></div><div id="cr9"></div><p class="sub" id="cr9-n" style="margin:12px 0 0"></p></div>
+    </section>
+
+    <!-- vista operativa -->
+    <!-- 3 -->
+    <section class="hoja oculto" data-t="3">
+      <div class="hoja-h con-ilu"><div><h2>¿Qué frena los proyectos?</h2>
+        <p>El próximo hito de cada proyecto, el área que debe moverlo y si ya pasó el tiempo acordado (ANS). El tiempo se cuenta desde el primer registro del hito en la bitácora.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
+      <div class="tb-kpis" id="k3"></div>
+      <div class="panelx mb16"><h3>Cuántos hay en cada fase y cuántos están detenidos</h3><p class="sub">Detenido: su hito actual pasó el tiempo acordado (ANS). A la derecha, el avance promedio de cada fase.</p><div id="a3f"></div></div>
+      <div class="tb-grid">
+        <div class="panelx"><h3>Área que debe actuar</h3><p class="sub">Responsable del próximo hito de cada proyecto, según el estado del tiempo.</p><div id="a3"></div></div>
+        <div class="panelx"><h3>Hitos donde están detenidos</h3><p class="sub">Próximo hito pendiente con más proyectos.</p><div class="barras largas" id="b3"></div></div>
+      </div>
+      <div class="tb-tabla"><div class="cab"><h3>Proyectos y su hito detenido</h3></div><div class="tb-scroll" style="max-height:560px"><table class="dt ver-ficha" id="t3"></table></div></div>
     </section>
 
     <!-- 2 -->
@@ -153,37 +222,51 @@
           <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
         <div class="panelx"><h3>Por regional</h3><p class="sub">Proyectos según el estado del tiempo de su hito actual.</p><div id="a2"></div></div>
       </div>
+      <div class="panelx mb16"><h3>Por departamento</h3><p class="sub">Proyectos detenidos y al día, con su avance promedio.</p><div id="a2d"></div></div>
       <div class="panelx"><h3>Mapa de calor: avance por regional y fase</h3><p class="sub">Avance promedio de los proyectos de cada regional en cada fase. Entre más verde, más avanzado.</p><div class="tb-scroll"><table class="calor" id="hm2"></table></div></div>
     </section>
 
-    <!-- 3 -->
-    <section class="hoja oculto" data-t="3">
-      <div class="hoja-h con-ilu"><div><h2>¿Qué frena los proyectos?</h2>
-        <p>El próximo hito de cada proyecto, el área que debe moverlo y si ya pasó el tiempo acordado (ANS). El tiempo se cuenta desde el primer registro del hito en la bitácora.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
-      <div class="tb-kpis" id="k3"></div>
-      <div class="tb-grid">
-        <div class="panelx"><h3>Área que debe actuar</h3><p class="sub">Responsable del próximo hito de cada proyecto, según el estado del tiempo.</p><div id="a3"></div></div>
-        <div class="panelx"><h3>Hitos donde están detenidos</h3><p class="sub">Próximo hito pendiente con más proyectos.</p><div class="barras" id="b3"></div></div>
+    <section class="hoja oculto" data-t="10">
+      <div class="hoja-h con-ilu"><div><h2>¿Quién lleva cada proyecto?</h2>
+        <p>Los proyectos a cargo de cada analista y de cada arquitecto, cuántos están detenidos y qué avance llevan.</p></div><span class="ilu-slot" data-ilu="equipo"></span></div>
+      <div class="panelx oculto" id="sin10"><h3>Falta conectar el archivo</h3><p class="sub" style="margin:0">Los datos incluidos en la página no traen nombres. Conecte el archivo central para ver los responsables.</p></div>
+      <div id="con10">
+        <div class="tb-kpis" id="k10"></div>
+        <div class="tb-g2">
+          <div class="panelx"><h3>Por analista</h3><p class="sub">Detenidos y al día, con su avance promedio.</p><div id="a10"></div></div>
+          <div class="panelx"><h3>Por arquitecto</h3><p class="sub">Detenidos y al día, con su avance promedio.</p><div id="a10b"></div></div>
+        </div>
+        <div class="tb-tabla"><div class="cab"><h3>Proyectos y responsables</h3></div><div class="tb-scroll" style="max-height:520px"><table class="dt ver-ficha" id="t10"></table></div></div>
       </div>
-      <div class="panelx mb16"><h3>Habilitantes del territorio</h3><p class="sub">Con qué cuenta hoy cada municipio para operar.</p><div id="a3b"></div></div>
-      <div class="panelx"><h3>Proyectos que requieren atención</h3><p class="sub">Hito actual fuera del ANS, del que más se pasó al que menos.</p>
-        <div class="abiertos" id="ab3"></div><p class="tarjetas-mas" id="ab3-mas"></p></div>
     </section>
 
     <!-- 4 -->
     <section class="hoja oculto" data-t="4">
-      <div class="hoja-h con-ilu"><div><h2>¿Por qué se hacen?</h2>
+      <div class="hoja-h con-ilu"><div><h2>¿Quién los pide y por qué?</h2>
         <p>De dónde sale cada proyecto, qué se va a construir y qué entes de control, alcaldías o usuarios lo pidieron.</p></div><span class="ilu-slot" data-ilu="entes"></span></div>
       <div class="tb-kpis" id="k4"></div>
       <div class="tb-g3">
         <div class="panelx"><h3>Origen del proyecto</h3><p class="sub">Qué lo motivó.</p><div id="d4"></div></div>
-        <div class="panelx"><h3>Tipo de proyecto</h3><p class="sub">Qué se va a hacer.</p><div class="barras" id="b4"></div></div>
-        <div class="panelx"><h3>Oficina a desarrollar</h3><p class="sub">El modelo de atención que se busca.</p><div class="barras" id="b4b"></div></div>
+        <div class="panelx"><h3>Tipo de proyecto</h3><p class="sub">Qué se va a hacer.</p><div class="barras largas" id="b4"></div></div>
+        <div class="panelx"><h3>Oficina a desarrollar</h3><p class="sub">El modelo de atención que se busca.</p><div class="barras largas" id="b4b"></div></div>
       </div>
+      <div class="panelx mb16"><h3>Qué se solicita</h3><p class="sub">En rojo, lo asociado a un plan de mejora de la Superintendencia. No se cuentan los «No aplica».</p><div class="barras largas" id="b4d"></div></div>
       <div class="tb-grid">
-        <div class="panelx"><h3>Quién lo solicita</h3><p class="sub">Entidad que hizo el requerimiento.</p><div class="barras" id="b4c"></div></div>
-        <div class="panelx"><h3>Requerimientos de entes</h3><p class="sub">Proyectos con requerimiento, el más reciente primero.</p><div class="tb-scroll" style="max-height:420px"><table class="dt" id="t4"></table></div></div>
+        <div class="panelx"><h3>Quién lo solicita</h3><p class="sub">Entidad que hizo el requerimiento.</p><div class="barras largas" id="b4c"></div></div>
+        <div class="panelx"><h3>Solicitudes por proyecto</h3><p class="sub">Primero los planes de mejora; luego, el año más reciente.</p><div class="tb-scroll" style="max-height:420px"><table class="dt ver-ficha" id="t4"></table></div></div>
       </div>
+    </section>
+
+    <section class="hoja oculto" data-t="11">
+      <div class="hoja-h con-ilu"><div><h2>¿Con qué trabaja hoy el personal?</h2>
+        <p>Qué proyectos ya tienen personal, con qué equipos trabaja y en qué lugar atiende mientras se entrega la oficina.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
+      <div class="tb-kpis" id="k11"></div>
+      <div class="tb-g2">
+        <div class="panelx"><h3>¿Ya tienen personal contratado?</h3><p class="sub">Estado de la contratación en cada proyecto.</p><div id="d11"></div></div>
+        <div class="panelx"><h3>Con qué herramientas trabaja</h3><p class="sub">Solo proyectos con personal contratado.</p><div id="a11"></div></div>
+      </div>
+      <div class="panelx mb16"><h3>¿Dónde está trabajando el personal?</h3><p class="sub" id="b11-t"></p><div class="barras largas" id="b11"></div></div>
+      <div class="tb-tabla"><div class="cab"><h3>Detalle por proyecto</h3></div><div class="tb-scroll" style="max-height:520px"><table class="dt ver-ficha" id="t11"></table></div></div>
     </section>
 
     <!-- 5 -->
@@ -191,19 +274,19 @@
       <div class="hoja-h con-ilu"><div><h2>¿Cómo va el seguimiento?</h2>
         <p>Lo que se ha registrado en la bitácora: cuándo, de qué proyectos y qué oficinas ya operan pero tienen hitos sin cerrar.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
       <div class="tb-kpis" id="k5"></div>
-      <div class="tb-grid">
-        <div class="panelx"><h3>Registros por mes</h3><p class="sub">Novedades escritas en la bitácora cada mes.</p><div id="col5"></div></div>
-        <div class="panelx"><h3>Oficinas operando con pendientes</h3><p class="sub">Ya atienden, pero falta cerrar hitos de las fases 1 a 5.</p><div class="abiertos" id="ab5"></div></div>
-      </div>
+      <div class="panelx mb16"><h3>Registros por mes</h3><p class="sub">Novedades escritas en la bitácora cada mes.</p><div id="col5"></div></div>
+      <div class="panelx mb16"><h3>Oficinas operando con pendientes</h3><p class="sub">Ya atienden, pero falta cerrar hitos de las fases 1 a 5.</p><div class="abiertos" id="ab5"></div></div>
+      <div class="panelx mb16"><h3>¿Cuántos días lleva cada proyecto en cada fase?</h3><p class="sub" id="a5-t"></p><div id="a5"></div></div>
       <div class="tb-tabla"><div class="cab"><h3>Últimos registros</h3></div><div class="tb-scroll" style="max-height:460px"><table class="dt" id="t5"></table></div></div>
     </section>
 
     <!-- 6 -->
     <section class="hoja oculto" data-t="6">
       <div class="hoja-h con-ilu"><div><h2>¿Cómo va cada proyecto?</h2>
-        <p>Todos los proyectos de la selección con su avance, próximo hito, responsable y estado del tiempo. Pulse un título de columna para ordenar y pulse un proyecto para ver su <b>ficha técnica</b>.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
+        <p>Todos los proyectos de la selección con su avance, próximo hito, responsable y estado del tiempo. Pulse un título de columna para ordenar y pulse un proyecto para ver, imprimir o guardar en PDF su <b>ficha técnica</b>.</p></div><span class="ilu-slot" data-ilu="lista"></span></div>
       <div class="tb-tabla">
         <div class="cab"><h3>Detalle</h3>
+          <button class="btn" id="fi-todas" type="button" title="Una hoja por proyecto de la selección" style="margin-left:auto">Imprimir fichas</button>
           <input id="buscar6" type="search" placeholder="Buscar código, municipio, hito o responsable" autocomplete="off"></div>
         <div class="tb-scroll"><table class="dt"><thead id="th6"></thead><tbody id="tb6"></tbody></table></div>
         <div class="tb-pie" id="pie6"></div>
@@ -220,6 +303,7 @@
 </main>
 
 <dialog class="ficha-dlg" id="ficha"></dialog>
+<div id="pr-fichas" aria-hidden="true"></div>
 
 <dialog class="ayuda-dlg" id="ayuda">
   <h3>¿Cómo mantenerlo al día?</h3>
@@ -246,9 +330,9 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script>window.PINTAR_PESTANAS_TABLEROS("proyectos");</script>
 <script src="mapa-colombia.js?v=3"></script>
 <script src="lector-xlsx.js?v=2"></script>
-<script src="datos-dep.js?v=6"></script>
-<script src="datos-proyectos.js?v=1"></script>
-<script src="tablero-motor.js?v=11"></script>
-<script src="tablero-proyectos.js?v=4"></script>
+<script src="datos-dep.js?v=7"></script>
+<script src="datos-proyectos.js?v=2"></script>
+<script src="tablero-motor.js?v=13"></script>
+<script src="tablero-proyectos.js?v=5"></script>
 </body>
 </html>

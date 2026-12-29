@@ -156,7 +156,8 @@ window.TableroDEP = (function () {
     var vb = M.vb || [0, 0, M.w, M.h];
     cont.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Mapa de Colombia">' + paths + "</svg>";
     var ley = esc5.map(function (c, i) {
-      var lo = Math.round(Math.pow(i / esc5.length, 1 / 0.55) * max);
+      var lo = Math.max(1, Math.round(Math.pow(i / esc5.length, 1 / 0.55) * max)), sig = Math.round(Math.pow((i + 1) / esc5.length, 1 / 0.55) * max);
+      if (i < esc5.length - 1 && sig <= lo) return "";      /* con pocas cantidades, no repetir rangos */
       return '<span><i style="background:' + c + '"></i>' + (opt.fmt ? opt.fmt(lo) : mil(lo)) + "+</span>";
     }).join("");
     var elLey = $(cont.id + "-ley");
@@ -362,6 +363,79 @@ window.TableroDEP = (function () {
     tips(cont);
   }
 
+  /* ===================== COLUMNAS CON SU PORCENTAJE ===================== */
+  /* Arriba la línea del indicador contra su meta; abajo las cantidades del mes.
+     o = {etiquetas, etiquetasLargas, barras:[{n,c,v:[]}], apiladas:bool,
+          linea:{n,c,v:[] en %}, meta:{v,t}} */
+  function combinada(cont, o) {
+    var W = Math.max(400, Math.min(1000, Math.round(cont.clientWidth || 560))), ml = 14, mr = 14, hp = 92, hb = 128, sep = 16, mt = 20, mb = 26;
+    var H = mt + hp + sep + hb + mb, n = o.etiquetas.length;
+    if (!n || !o.barras.some(function (b) { return b.v.some(function (x) { return x > 0; }); })) return vacio(cont);
+    var gw = (W - ml - mr) / n, nb = o.barras.length;
+    var max = Math.max.apply(null, o.etiquetas.map(function (e, i) {
+      var l = o.barras.map(function (b) { return b.v[i] || 0; });
+      return o.apiladas ? l.reduce(function (s, x) { return s + x; }, 0) : Math.max.apply(null, l);
+    })) || 1;
+    var y0 = mt + hp + sep + hb, yb = function (v) { return v / max * (hb - 16); }, yp = function (v) { return mt + hp * (1 - v / 100); };
+    var et = function (i) { return "<b>" + esc((o.etiquetasLargas || o.etiquetas)[i]) + "</b>"; }, g = "";
+    g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y0 + '" y2="' + y0 + '" class="cg" style="stroke:#C9D3E2"/>';
+    if (o.meta) g += '<line class="cm" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yp(o.meta.v) + '" y2="' + yp(o.meta.v) + '"/>';
+    var ancho = o.apiladas ? Math.min(34, gw * 0.62) : Math.min(24, gw * 0.76 / nb);
+    o.etiquetas.forEach(function (e, i) {
+      var base = y0, x0 = ml + gw * i + gw / 2 - (o.apiladas ? ancho / 2 : ancho * nb / 2);
+      o.barras.forEach(function (b, j) {
+        var v = b.v[i]; if (!v) return;
+        var h = yb(v), x = o.apiladas ? x0 : x0 + j * ancho, y = o.apiladas ? base - h : y0 - h;
+        g += '<rect class="cb" x="' + (x + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (ancho - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + b.c + '" data-tip="' + esc(et(i)) + esc(b.n) + ": " + mil(v) + '"/>';
+        if (o.apiladas) { if (h > 13) g += '<text class="cv" style="fill:#fff" x="' + (x + ancho / 2) + '" y="' + (y + h / 2 + 4) + '">' + mil(v) + "</text>"; base = y; }
+        else if (ancho > 13) g += '<text class="cv" x="' + (x + ancho / 2) + '" y="' + (y - 4) + '">' + mil(v) + "</text>";
+      });
+      g += '<text class="cx" x="' + (ml + gw * i + gw / 2) + '" y="' + (y0 + 17) + '">' + esc(e) + "</text>";
+    });
+    if (o.linea) {
+      var pts = [], tramo = "";
+      o.linea.v.forEach(function (v, i) { if (v != null) { var p = [ml + gw * i + gw / 2, yp(v), v, i]; pts.push(p); tramo += p[0] + "," + p[1] + " "; } });
+      if (pts.length > 1) g += '<polyline class="cl" points="' + tramo + '" stroke="' + o.linea.c + '"/>';
+      pts.forEach(function (p) {
+        g += '<circle class="cp" cx="' + p[0] + '" cy="' + p[1] + '" r="3.8" fill="#fff" stroke="' + o.linea.c + '" data-tip="' + esc(et(p[3])) + esc(o.linea.n) + ": " + pctTxt(p[2]) + '"/>' +
+          '<text class="cv" x="' + p[0] + '" y="' + (p[1] - 8) + '">' + Math.round(p[2]) + "%</text>";
+      });
+    }
+    var ley = o.barras.map(function (b) { return '<span><i style="background:' + b.c + '"></i>' + esc(b.n) + "</span>"; });
+    if (o.linea) ley.push('<span><i class="ln" style="border-color:' + o.linea.c + '"></i>' + esc(o.linea.n) + "</span>");
+    if (o.meta) ley.push('<span><i class="ln dash"></i>' + esc(o.meta.t) + "</span>");
+    cont.innerHTML = '<div class="cols"><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet">' + g + '</svg><div class="apl-ley">' + ley.join("") + "</div></div>";
+    tips(cont);
+  }
+
+  /* ===================== CRONOGRAMA ===================== */
+  /* o = {desde, hasta, izq:"título", der:["título",...], anchoDer:[px],
+          filas:[{id, t, s, barras:[{a,b,c,tip,t}], marcas:[{f,s,tip}], der:[html,...]}]} */
+  function cronograma(cont, o) {
+    if (!o.filas.length) return vacio(cont);
+    var a = new Date(o.desde.getFullYear(), o.desde.getMonth(), 1), z = new Date(o.hasta.getFullYear(), o.hasta.getMonth() + 1, 1);
+    var tot = z - a, px = function (f) { return Math.max(0, Math.min(100, (f - a) / tot * 100)); };
+    var meses = [], m = new Date(a);
+    while (m < z) { var s = new Date(m.getFullYear(), m.getMonth() + 1, 1); meses.push({ i: px(m), w: px(s) - px(m), m: m.getMonth(), y: m.getFullYear() }); m = s; }
+    var anios = {}; meses.forEach(function (x) { var y = anios[x.y] = anios[x.y] || { i: x.i, w: 0 }; y.w += x.w; });
+    var h = hoy(), hoyL = h >= a && h <= z ? '<span class="cr-hoy" style="left:' + px(h) + '%"></span>' : "";
+    var raya = meses.map(function (x) { return '<span class="cr-r" style="left:' + x.i + '%"></span>'; }).join("");
+    var col = "--crd:" + (o.anchoDer || (o.der || []).map(function () { return 90; })).map(function (w) { return w + "px"; }).join(" ") + ";--crn:" + (o.der || []).length;
+    cont.innerHTML = '<div class="cr-w"><div class="cr" style="' + col + '"><div class="cr-f cr-cab"><span class="cr-k">' + esc(o.izq || "") + '</span><span class="cr-t"><span class="cr-as">' +
+      Object.keys(anios).map(function (y) { return '<i style="left:' + anios[y].i + "%;width:" + anios[y].w + '%">' + y + "</i>"; }).join("") + '</span><span class="cr-ms">' +
+      meses.map(function (x) { return '<i style="left:' + x.i + "%;width:" + x.w + '%">' + (meses.length > 24 ? MESES[x.m].charAt(0) : MESES[x.m]) + "</i>"; }).join("") + "</span></span>" +
+      (o.der || []).map(function (t) { return '<span class="cr-d">' + esc(t) + "</span>"; }).join("") + "</div>" +
+      o.filas.map(function (f) {
+        return '<div class="cr-f"' + (f.id ? ' data-cod="' + esc(f.id) + '"' : "") + '><span class="cr-k" title="' + esc(f.t) + '">' + esc(f.t) + (f.s ? "<small>" + esc(f.s) + "</small>" : "") + '</span><span class="cr-t">' + raya +
+          (f.barras || []).filter(function (b) { return b.b > b.a; }).map(function (b) {
+            return '<i class="cr-b" style="left:' + px(b.a) + "%;width:" + Math.max(0.25, px(b.b) - px(b.a)) + "%;background:" + b.c + '"' + (b.tip ? ' data-tip="' + esc(b.tip) + '"' : "") + ">" + (b.t && px(b.b) - px(b.a) > 4 ? "<em>" + esc(b.t) + "</em>" : "") + "</i>";
+          }).join("") +
+          (f.marcas || []).filter(function (k) { return k.f && k.f >= a && k.f <= z; }).map(function (k) { return '<i class="cr-m" style="left:' + px(k.f) + '%" data-tip="' + esc(k.tip) + '">' + k.s + "</i>"; }).join("") +
+          hoyL + "</span>" + (f.der || []).map(function (x) { return '<span class="cr-d">' + x + "</span>"; }).join("") + "</div>";
+      }).join("") + "</div></div>";
+    tips(cont);
+  }
+
   /* ===================== TARJETAS DE SEMÁFORO ===================== */
   /* lista: [{t, v, r:{a,b}, meta, sub, ico}] */
   function semaforos(cont, lista) {
@@ -508,6 +582,8 @@ window.TableroDEP = (function () {
       defecto: function(datos) -> {campo: valor},
       pintar: {1: fn(f, ctx), ...},
       ppt: {1: fn(f, ctx) -> [diapositivas], ...}   (opcional)
+      vistas: [{k, t, d, tabs:[1,2]}]   (opcional) grupos de pestañas; una pestaña puede estar en varias
+      alVista: function(k, ctx)          (opcional) al cambiar de vista
       alcance: function(f, total, hayFiltro, F) -> texto,
       exportar: {cols:[{k,t}], archivo}
     }
@@ -568,6 +644,31 @@ window.TableroDEP = (function () {
       return p.length ? p.join(" · ") : "Sin filtros: toda la información";
     };
 
+    /* ---------- vistas: grupos de pestañas ---------- */
+    var VISTA = null, ULTIMA = {};
+    if (cfg.vistas) {
+      VISTA = cfg.vistas.filter(function (v) { return v.k === PARAMS.get("vista"); })[0] || cfg.vistas[0];
+      TAB = VISTA.tabs[0];
+    }
+    function irVista(k) {
+      var v = cfg.vistas.filter(function (x) { return x.k === k; })[0]; if (!v) return;
+      var previa = VISTA.k; VISTA = v;
+      irA(ULTIMA[k] || v.tabs[0]);
+      if (cfg.alVista && previa !== k) cfg.alVista(k, ctx);
+      try { var u = new URL(location.href); u.searchParams.set("vista", k); history.replaceState(null, "", u); } catch (e) {}
+    }
+    function pintarVista() {
+      if (!VISTA) return;
+      Array.prototype.forEach.call(document.querySelectorAll(".vista"), function (b) { var si = b.getAttribute("data-v") === VISTA.k; b.classList.toggle("on", si); b.setAttribute("aria-selected", si); });
+      Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
+        var i = VISTA.tabs.indexOf(+b.getAttribute("data-t")); b.classList.toggle("oculto", i < 0); b.style.order = i;
+      });
+      $("btn-pdf-vista").textContent = "PDF de esta pestaña"; $("btn-pdf-todo").textContent = "PDF de la " + VISTA.t.toLowerCase();
+      $("btn-ppt-vista").textContent = "PPTX de esta pestaña"; $("btn-ppt-todo").textContent = "PPTX de la " + VISTA.t.toLowerCase();
+    }
+    ctx.vista = function () { return VISTA ? VISTA.k : ""; };
+    ctx.irVista = irVista;
+
     function render() {
       var f = base();
       $("alcance").textContent = cfg.alcance(f, DATOS.length, hayFiltro(), FILTRO);
@@ -577,6 +678,10 @@ window.TableroDEP = (function () {
 
     function irA(n) {
       TAB = n;
+      if (VISTA) {
+        if (VISTA.tabs.indexOf(n) < 0) VISTA = cfg.vistas.filter(function (v) { return v.tabs.indexOf(n) >= 0; })[0] || VISTA;
+        ULTIMA[VISTA.k] = n; pintarVista();
+      }
       var tn = cfg.tonos[n - 1] || cfg.tonos[0];
       document.documentElement.style.setProperty("--tabc", tn.c);
       document.documentElement.style.setProperty("--tabt", tn.t);
@@ -698,15 +803,16 @@ window.TableroDEP = (function () {
 
     function imprimir(todo) {
       $("pr-cab").innerHTML = "<b>" + esc(cfg.nombre) + "</b>" +
-        "<span>" + (todo ? "Todas las pestañas" : esc(cfg.nombresPestanas[TAB - 1])) + "</span>" +
+        "<span>" + (todo ? (VISTA ? esc(VISTA.t) : "Todas las pestañas") : esc(cfg.nombresPestanas[TAB - 1])) + "</span>" +
         "<span>" + esc($("alcance").textContent || "") + "</span>" +
         "<span>" + (META ? "Datos al " + esc(META.fecha) : "") + "</span>";
       document.body.classList.add(todo ? "pr-todo" : "pr-vista");
       if (todo) {
         var t0 = TAB;
         Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) {
-          s.classList.remove("oculto");
-          var n = +s.getAttribute("data-t"); TAB = n;
+          var n = +s.getAttribute("data-t");
+          if (VISTA && VISTA.tabs.indexOf(n) < 0) return;
+          s.classList.remove("oculto"); TAB = n;
           try { cfg.pintar[n](base(), ctx); } catch (e) {}
         });
         TAB = t0;
@@ -740,7 +846,7 @@ window.TableroDEP = (function () {
       aviso("Armando la presentación…");
       try {
         await listoPpt();
-        var tabs = todo ? cfg.nombresPestanas.map(function (x, i) { return i + 1; }) : [TAB];
+        var tabs = todo ? (VISTA ? VISTA.tabs : cfg.nombresPestanas.map(function (x, i) { return i + 1; })) : [TAB];
         var secciones = tabs.filter(function (n) { return cfg.ppt[n]; }).map(function (n) {
           var p = cfg.pestanasPpt ? cfg.pestanasPpt[n - 1] : null;
           return { n: n, nombre: cfg.nombresPestanas[n - 1], titulo: p ? p.titulo : cfg.nombresPestanas[n - 1], sub: p ? p.sub : "",
@@ -749,7 +855,7 @@ window.TableroDEP = (function () {
         await window.PptDEP.tablero({
           tablero: nombreCorto(), filtros: ctx.filtrosTexto(), corte: META ? META.fecha : "",
           alcance: $("alcance").textContent, secciones: secciones, todo: todo,
-          archivo: cfg.clave + (todo ? "-completo" : "-" + TAB)
+          archivo: cfg.clave + (VISTA ? "-" + VISTA.k : "") + (todo ? "-completo" : "-" + TAB)
         });
         aviso("");
       } catch (e) { if (window.console) console.error(e); aviso("No se pudo armar la presentación. " + (e && e.message ? e.message : ""), true); }
@@ -772,6 +878,12 @@ window.TableroDEP = (function () {
       if (cfg.prototipo) {
         var h1 = document.querySelector(".tb-top h1");
         if (h1) h1.insertAdjacentHTML("afterend", '<span class="sello-proto">Prototipo · en construcción</span>');
+      }
+      if (cfg.vistas) {
+        var cv = document.createElement("div"); cv.className = "vistas"; cv.setAttribute("role", "tablist");
+        cv.innerHTML = cfg.vistas.map(function (v) { return '<button class="vista" role="tab" data-v="' + v.k + '">' + (ICO[v.ico] ? "<i>" + ICO[v.ico] + "</i>" : "") + "<span>" + esc(v.t) + "<small>" + esc(v.d) + "</small></span></button>"; }).join("");
+        var tt = document.querySelector(".tb-tabs"); tt.parentNode.insertBefore(cv, tt);
+        cv.addEventListener("click", function (e) { var b = e.target.closest(".vista"); if (b) irVista(b.getAttribute("data-v")); });
       }
       Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
         b.addEventListener("click", function () { irA(+b.getAttribute("data-t")); });
@@ -867,7 +979,7 @@ window.TableroDEP = (function () {
     MESES: MESES, MESES_L: MESES_L, fecha: fecha, fechaTxt: fechaTxt, hoy: hoy, dias: dias, depMapa: depMapa, depBonito: depBonito,
     PALETA: PALETA, SEM: SEM, semaforo: semaforo, ICO: ICO,
     kpis: kpis, mapa: mapa, barras: barras, agrupar: agrupar, dona: dona, medidor: medidor, puntos: puntos,
-    apiladas: apiladas, columnas: columnas, semaforos: semaforos, camino: camino, anillo: anillo, caras: caras,
+    apiladas: apiladas, columnas: columnas, combinada: combinada, cronograma: cronograma, semaforos: semaforos, camino: camino, anillo: anillo, caras: caras,
     ilustracion: ilustracion, tabla: tabla, tips: tips, montar: montar
   };
 })();

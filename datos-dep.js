@@ -264,10 +264,11 @@ window.DatosDEP = (function () {
     cfg = opciones;
     if (!soportaEnlace) return { estado: "sin-enlace" };
     var prop = await leer(clavePropia()), cen = await leer(CENTRAL);
-    var pref = lsGet(llaveOrigen());
-    if (pref === "propio" && prop) { handle = prop; origen = "propio"; }
-    else if (cen) { handle = cen; origen = "central"; }
-    else if (prop) { handle = prop; origen = "propio"; }
+    /* un único archivo alimenta todos los tableros: si este equipo recordaba uno
+       independiente de antes, se olvida para que no reemplace al central */
+    if (prop) { await borrar(clavePropia()); cfg.hojas.forEach(function (r) { lsSet(llaveHoja(r.id, "propio"), null); }); }
+    lsSet(llaveOrigen(), null);
+    if (cen) { handle = cen; origen = "central"; }
     if (!handle) return { estado: "sin-enlace" };
     try {
       var i = await leerDeHandle(handle, false);      /* sin molestar: solo si ya hay permiso */

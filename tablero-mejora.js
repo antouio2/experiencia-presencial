@@ -2,9 +2,10 @@
    TABLERO DE PLANES DE MEJORA
    Dirección de Experiencia Presencial · Nueva EPS
 
-   Lee la hoja "MATRIZ": una fila por hallazgo. Un plan es el
-   conjunto de hallazgos de una oficina en una vigencia, y se
-   da por cumplido cuando todos sus hallazgos están cerrados.
+   Lee la hoja «Tabla planes de mejora» del archivo central: una
+   fila por hallazgo. Un plan es la combinación de vigencia, oficina
+   y fecha del informe (igual que el Excel «Control de planes de
+   mejora»), y se cumple cuando todos sus hallazgos están cerrados.
 
    Un hallazgo está vencido cuando sigue abierto y su fecha de
    terminación ya pasó.
@@ -22,7 +23,7 @@
   /* ========================= CONFIG ========================= */
   var HOJAS = [
     { id: "matriz", etiqueta: "Matriz de planes de mejora", requerida: true,
-      nombres: ["Tabla planes de mejora", "MATRIZ"],
+      nombres: ["Tabla planes de mejora", "Planes_Mejora", "Planes de mejora"],
       columnas: ["Nombre de Oficina", "DESCRIPCIÓN DEL HALLAZGO"] }
   ];
 
@@ -35,9 +36,13 @@
     depto:     ["Departamento"],
     oficina:   ["Nombre de Oficina", "Oficina"],
     tipoOf:    ["Tipo de Oficina"],
-    estado:    ["Pendiente", "Estado", "Estado del hallazgo"],
+    estado:    ["Estado de Hallazgo", "Estado del hallazgo", "Estado", "Pendiente"],
     hallazgo:  ["DESCRIPCIÓN DEL HALLAZGO", "Descripción del hallazgo"],
     accion:    ["Acciones de mejoramiento"],
+    fInf:      ["Fecha que llego el informe", "Fecha que llegó el informe"],
+    fEnv:      ["Fecha se envío el plan de Mejora", "Fecha se envió el plan de Mejora"],
+    riesgo:    ["Riesgo de traslado a investigación"],
+    nota:      ["Seguimiento del plan"],
     fIni:      ["Fecha de Inicio"],
     fFin:      ["Fecha de Terminación", "Fecha de Terminacion"],
     criterio:  ["Criterio"],
@@ -53,10 +58,10 @@
   /* Estados del hallazgo, en el orden en que avanza. "busca" es
      una palabra que aparece en el texto del estado en el Excel. */
   var ETAPAS = [
-    { k: "aprob",  busca: "APROBACION", l: "Plan en aprobación",  d: "La Superintendencia revisa el plan propuesto", c: "#8E5BA6", ico: "sello" },
-    { k: "curso",  busca: null,         l: "Acción en curso",     d: "El área responsable ejecuta la mejora",        c: "#E07A3F", ico: "reloj" },
-    { k: "evid",   busca: "EVIDENCIA",  l: "Esperando evidencia", d: "La oficina debe enviar los soportes",          c: "#E0A030", ico: "doc" },
-    { k: "acept",  busca: "ACEPTACION", l: "En aceptación SNS",   d: "Soportes enviados; falta el visto bueno",      c: "#2F6FA8", ico: "lupa" },
+    { k: "aprob",  busca: "APROBACION", l: "Pendiente aprobación del plan por la SNS",  d: "La Superintendencia revisa el plan propuesto", c: "#8E5BA6", ico: "sello" },
+    { k: "curso",  busca: null,         l: "Pendiente",     d: "El área responsable ejecuta la mejora",        c: "#E07A3F", ico: "reloj" },
+    { k: "evid",   busca: "EVIDENCIA",  l: "Pendiente evidencia de la oficina", d: "La oficina debe enviar los soportes",          c: "#E0A030", ico: "doc" },
+    { k: "acept",  busca: "ACEPTACION", l: "Pendiente aceptación de la SNS",   d: "Soportes enviados; falta el visto bueno",      c: "#2F6FA8", ico: "lupa" },
     { k: "cerr",   busca: "CERRADO",    l: "Cerrado",             d: "Hallazgo subsanado y aceptado",                c: "#2E8B57", ico: "check" }
   ];
 
@@ -67,7 +72,7 @@
     "DOTACION": "Dotación operativa", "DOTACION OPERATIVA": "Dotación operativa",
     "CAPACIDAD INSTALADA": "Capacidad instalada para la atención", "CAPACIDAD INSTALADA PARA LA ATENCION": "Capacidad instalada para la atención",
     "SST": "Seguridad y Salud en el Trabajo", "ELEMENTOS DE SST": "Seguridad y Salud en el Trabajo",
-    "IDONEIDAD": "Formación e idoneidad", "CAPACITACION": "Formación e idoneidad", "FORMACION E IDONEIDAD": "Formación e idoneidad",
+    "IDONEIDAD": "Formación e idoneidad", "SISTEMA DE ADMINISTRACION DE TURNOS": "Sistema Administración de Turnos", "FORMACION E IDONEIDAD": "Formación e idoneidad",
     "SIN INFORME": "Sin clasificar"
   };
 
@@ -117,10 +122,10 @@
     var uOf = unificador(), uAn = unificador();
     filas.forEach(function (f) { uOf.ver(f[mapa.oficina]); uAn.ver(f[mapa.analista]); });
 
-    return filas.map(function (f) {
+    var out = filas.map(function (f) {
       var o = {};
       Object.keys(mapa).forEach(function (c) { o[c] = f[mapa[c]]; });
-      ["fAud", "fIni", "fFin", "fUltSeg", "fProxSeg"].forEach(function (c) { o[c] = T.fecha(o[c]); });
+      ["fAud", "fInf", "fEnv", "fIni", "fFin", "fUltSeg", "fProxSeg"].forEach(function (c) { o[c] = T.fecha(o[c]); });
       o.oficina = uOf.dar(o.oficina);
       var anio = parseInt(o.anio, 10) || (o.fAud ? o.fAud.getFullYear() : 0);
       o.anio = anio ? String(anio) : "Sin vigencia";
@@ -131,7 +136,9 @@
       o.etapa = et ? et.k : "";
       o.etapaTxt = et ? et.l : "Sin estado";
       o.cerrado = o.etapa === "cerr";
-      o.vencido = !o.cerrado && !!o.etapa && !!o.fFin && o.fFin < hoy;
+      /* una terminación anterior al inicio está por revisar: no cuenta como fecha */
+      o.fFinV = o.fFin && !(o.fIni && o.fFin < o.fIni) ? o.fFin : null;
+      o.vencido = !o.cerrado && !!o.etapa && !!o.fFinV && o.fFinV < hoy;
       o.diasVencido = o.vencido ? T.dias(o.fFin, hoy) : 0;
       o.regional = titulo(String(o.regional || "").replace(/^\s*regional\s+/i, "")) || "Sin regional";
       o.deptoTxt = T.depBonito(o.depto);
@@ -147,17 +154,54 @@
       o.hallazgo = T.sinMarca(o.hallazgo);
       o.accion = T.sinMarca(o.accion);
       o.seguim = T.num(o.seguim);
-      o.plan = o.anio + "|" + norm(o.oficina);
+      o.plan = o.anio + "|" + norm(o.oficina) + "|" + (o.fInf ? +o.fInf : "");
+      o.riesgo = norm(o.riesgo); o.nota = T.sinMarca(o.nota);
       o.id = T.limpio(o.id);
       return o;
     }).filter(function (o) { return o.oficina && o.etapa; });   /* fuera las filas vacías */
+    armarPlanes(out, hoy);
+    return out;
+  }
+
+  /* fechas y estado de cada plan, con todos sus hallazgos:
+     inicio más temprano, terminación más tardía, y los días hasta hoy */
+  var PLAN = {}, AVISO = 30;      /* AVISO: días para «Próximo a vencer» */
+  var EST_PLAN = [
+    { k: "Vencido", c: "#C0392B", p: "ma" }, { k: "Próximo a vencer", c: "#E0A030", p: "al" }, { k: "En plazo", c: "#2F6FA8", p: "gr" },
+    { k: "Sin fechas", c: "#9AA6B6", p: "gr" }, { k: "Revisar fechas", c: "#8E5BA6", p: "gr" }, { k: "Cerrado", c: "#2E8B57", p: "ok" }
+  ];
+  function armarPlanes(datos, hoy) {
+    PLAN = {};
+    function menor(a, b) { return !b ? a : (!a || b < a ? b : a); }
+    function mayor(a, b) { return !b ? a : (!a || b > a ? b : a); }
+    datos.forEach(function (d) {
+      var p = PLAN[d.plan] = PLAN[d.plan] || { id: d.plan, oficina: d.oficina, anio: d.anio, regional: d.regional, depto: d.deptoTxt, tipo: d.tipoOf, fInf: d.fInf, abi: 0, riesgo: "", nota: "" };
+      p.fAud = menor(p.fAud, d.fAud); p.fEnv = mayor(p.fEnv, d.fEnv); p.ini = menor(p.ini, d.fIni); p.fin = mayor(p.fin, d.fFin);
+      if (!d.cerrado) p.abi++;
+      p.riesgo = p.riesgo || d.riesgo; p.nota = p.nota || d.nota;
+    });
+    var rep = {};
+    Object.keys(PLAN).forEach(function (k) { var p = PLAN[k], q = p.anio + "|" + norm(p.oficina); rep[q] = (rep[q] || 0) + 1; });
+    Object.keys(PLAN).forEach(function (k) {
+      var p = PLAN[k], mal = p.ini && p.fin && p.fin < p.ini;
+      p.nombre = p.oficina + (rep[p.anio + "|" + norm(p.oficina)] > 1 ? " (inf. " + (p.fInf ? ("0" + p.fInf.getDate()).slice(-2) + "/" + ("0" + (p.fInf.getMonth() + 1)).slice(-2) : "sin fecha") + ")" : "");
+      p.dias = p.ini && p.fin && !mal ? T.dias(p.ini, p.fin) : null;
+      p.venc = p.fin && !mal && p.abi ? Math.max(0, T.dias(p.fin, hoy)) : 0;
+      p.estado = !p.abi ? "Cerrado" : !p.fin ? "Sin fechas" : mal ? "Revisar fechas" : p.venc > 0 ? "Vencido" : T.dias(hoy, p.fin) <= AVISO ? "Próximo a vencer" : "En plazo";
+    });
+    datos.forEach(function (d) { d.planEst = PLAN[d.plan].estado; });
+  }
+  /* primero los vencidos con más días, luego por fecha de terminación, los sin fechas y los cerrados */
+  function ordenPlan(p) {
+    var f = p.fin ? +p.fin / 864e5 : 0;
+    return p.estado === "Vencido" ? 1e5 - p.venc * 10 : p.estado === "Cerrado" ? 9e6 + f : p.estado === "Sin fechas" || p.estado === "Revisar fechas" ? 3e6 : 2e6 + f;
   }
 
   /* ========================= CÁLCULOS ========================= */
   function planes(f) {
     var m = {};
     f.forEach(function (d) {
-      var p = m[d.plan] = m[d.plan] || { oficina: d.oficina, anio: d.anio, depto: d.deptoTxt, tipo: d.tipoOf, tot: 0, cer: 0, ven: 0, an: {}, fAud: d.fAud };
+      var p = m[d.plan] = m[d.plan] || { oficina: PLAN[d.plan].nombre, pl: PLAN[d.plan], anio: d.anio, depto: d.deptoTxt, tipo: d.tipoOf, tot: 0, cer: 0, ven: 0, an: {}, fAud: PLAN[d.plan].fAud };
       p.tot++; if (d.cerrado) p.cer++; if (d.vencido) p.ven++;
       p.an[d.analista] = (p.an[d.analista] || 0) + 1;
     });
@@ -191,20 +235,81 @@
   function tab1(f, ctx) {
     var c = calc(f);
     T.kpis($("k1"), [
-      { n: mil(c.planes), t: "Planes de mejora", d: mil(c.planesOk) + " cumplidos por completo", ico: "doc" },
+      { n: mil(c.planes), t: "Planes de mejora", d: mil(c.planesOk) + " cerrados al 100%", ico: "doc" },
       { n: mil(c.tot), t: "Hallazgos", d: "en la selección actual", c: "c", ico: "lupa" },
-      { n: mil(c.cer), t: "Cerrados", d: Math.round(pct(c.cer, c.tot)) + "% de los hallazgos", c: "ok", ico: "check" },
-      { n: mil(c.abi), t: "Siguen abiertos", d: "en alguna etapa del camino", c: "b", ico: "reloj" },
-      { n: mil(c.ven), t: "Vencidos", d: "abiertos con la fecha de terminación vencida", c: c.ven ? "m" : "ok", ico: "alerta" }
+      { n: mil(c.cer), t: "Hallazgos cerrados", d: Math.round(pct(c.cer, c.tot)) + "% del total", c: "ok", ico: "check" },
+      { n: mil(c.abi), t: "Hallazgos pendientes", d: Math.round(pct(c.abi, c.tot)) + "% del total · " + mil(c.ven) + " vencidos", c: "b", ico: "reloj" },
+      { n: Math.round(pct(c.cer, c.tot)) + "%", t: "Cumplimiento", d: "cerrados sobre el total de hallazgos", c: "d", ico: "flecha" }
     ]);
     T.medidor($("g1a"), pct(c.planesOk, c.planes), "<b>" + mil(c.planesOk) + "</b> de " + mil(c.planes) + " planes cumplidos", "#6B8E23");
     T.medidor($("g1b"), pct(c.cer, c.tot), "<b>" + mil(c.cer) + "</b> de " + mil(c.tot) + " hallazgos cerrados", "#2E8B57");
-    var fv = ctx.base(["anio"]);
+    var fv = ctx.base(["anio"]), vg = grupos(fv, "anio").sort(function (a, b) { return a.k.localeCompare(b.k); });
+    $("t1v").innerHTML = "<tr><th>Estado del hallazgo</th>" + vg.map(function (g) { return '<th class="num">Vigencia ' + esc(g.k) + '</th><th class="num">%</th>'; }).join("") + "</tr>" +
+      ETAPAS.slice().reverse().map(function (e) {
+        return '<tr><td><i class="pt" style="background:' + e.c + '"></i>' + esc(e.l) + "</td>" + vg.map(function (g) { var n = porEtapa(g.f)[e.k] || 0; return '<td class="num">' + mil(n) + '</td><td class="num">' + Math.round(pct(n, g.f.length)) + "%</td>"; }).join("") + "</tr>";
+      }).join("") + "<tr class=\"tot\"><td>Total</td>" + vg.map(function (g) { return '<td class="num">' + mil(g.f.length) + '</td><td class="num">' + Math.round(pct(calc(g.f).cer, g.f.length)) + "% cerrado</td>"; }).join("") + "</tr>";
     T.apiladas($("a1"), grupos(fv, "anio").sort(function (a, b) { return a.k.localeCompare(b.k); }).map(function (g) {
       return { k: g.k, p: porEtapa(g.f) };
     }), PARTES_ETAPA, { porcentaje: true, clase: "corta", pie: function (x, tot) { return mil(tot) + "<small>hallazgos</small>"; } });
     var pe = porEtapa(f);
     T.camino($("cam1"), ETAPAS.map(function (e) { return { l: e.l, d: e.d, v: pe[e.k] || 0, c: e.c, ico: e.ico }; }), c.tot);
+  }
+
+  /* ===================== 7. ¿VAN A TIEMPO? ===================== */
+  var VER_PLANES = "todos";
+  function planesOrden(f) { return planes(f).sort(function (a, b) { return ordenPlan(a.pl) - ordenPlan(b.pl) || a.oficina.localeCompare(b.oficina); }); }
+  function pillEst(e) { var x = EST_PLAN.filter(function (y) { return y.k === e; })[0]; return '<span class="pill ' + x.p + '">' + esc(e) + "</span>"; }
+  function tab7(f, ctx) {
+    var pl = planesOrden(f), n = {}; pl.forEach(function (p) { n[p.pl.estado] = (n[p.pl.estado] || 0) + 1; });
+    var peor = pl.filter(function (p) { return p.pl.estado === "Vencido"; })[0];
+    T.kpis($("k7"), [
+      { n: mil(n["Vencido"] || 0), t: "Planes vencidos sin cerrar", d: peor ? "el más atrasado lleva " + mil(peor.pl.venc) + " días (" + esc(peor.oficina) + ")" : "ninguno", c: n["Vencido"] ? "m" : "ok", ico: "alerta" },
+      { n: mil(n["Próximo a vencer"] || 0), t: "Próximos a vencer", d: "terminan en " + AVISO + " días o menos", c: "b", ico: "reloj" },
+      { n: mil(n["En plazo"] || 0), t: "En plazo", d: "abiertos con tiempo por delante", c: "c", ico: "bandera" },
+      { n: mil((n["Sin fechas"] || 0) + (n["Revisar fechas"] || 0)), t: "Sin fechas o por revisar", d: "faltan o no cuadran en la matriz", c: "d", ico: "lupa" },
+      { n: mil(n["Cerrado"] || 0), t: "Cerrados", d: "todos sus hallazgos cerrados", c: "ok", ico: "check" }
+    ]);
+    $("c7").innerHTML = [["todos", "Todos"], ["pend", "Pendientes"], ["cerr", "Cerrados"]].map(function (x) { return '<button class="chip' + (x[0] === VER_PLANES ? " on" : "") + '" data-k="' + x[0] + '">' + x[1] + "</button>"; }).join("");
+    Array.prototype.forEach.call($("c7").querySelectorAll(".chip"), function (b) { b.onclick = function () { VER_PLANES = b.getAttribute("data-k"); tab7(ctx.base(), ctx); }; });
+    var ver = pl.filter(function (p) { return VER_PLANES === "todos" || (VER_PLANES === "cerr") === (p.pl.estado === "Cerrado"); });
+    if (!ver.length) { $("cr7").innerHTML = '<p class="sub">Sin planes para esta selección.</p>'; return; }
+    var hoy = T.hoy(), fs = [hoy]; ver.forEach(function (p) { ["fAud", "fInf", "fEnv", "ini", "fin"].forEach(function (k) { if (p.pl[k]) fs.push(p.pl[k]); }); });
+    var tope = new Date(hoy.getFullYear() + 1, 5, 30), piso = new Date(Math.min.apply(null, ver.map(function (p) { return parseInt(p.anio, 10) || hoy.getFullYear(); })), 0, 1);
+    var a = new Date(Math.max(+piso, Math.min.apply(null, fs.map(Number)))), z = new Date(Math.min(+tope, Math.max.apply(null, fs.map(Number))));
+    T.cronograma($("cr7"), {
+      desde: a, hasta: z, izq: "Plan de mejora", der: ["Cerrados / total", "Días del plan", "Días vencidos", "Estado"], anchoDer: [66, 56, 62, 126],
+      filas: ver.map(function (p) {
+        var x = p.pl, bs = [], ok = x.dias != null, t = "<b>" + esc(p.oficina) + " · " + esc(p.anio) + "</b>";
+        if (ok) {
+          var et = t + "Plan programado: " + T.fechaTxt(x.ini) + " a " + T.fechaTxt(x.fin) + " (" + mil(x.dias) + " días)";
+          if (x.estado === "Cerrado" || x.fin <= hoy) bs.push({ a: x.ini, b: x.fin, c: "#A9D8B4", tip: et, t: mil(x.dias) });
+          else { bs.push({ a: x.ini, b: x.ini < hoy ? hoy : x.ini, c: "#A9D8B4", tip: et, t: mil(x.dias) }, { a: x.ini > hoy ? x.ini : hoy, b: x.fin, c: "#C9DDF2", tip: et }); }
+          if (x.venc) bs.push({ a: x.fin, b: hoy, c: "#C0392B", tip: t + "Vencido sin cerrar: " + mil(x.venc) + " días" });
+        }
+        return { t: p.oficina, s: "Vigencia " + p.anio, barras: bs,
+          marcas: [{ f: x.fAud, s: "●", tip: t + "Auditoría: " + T.fechaTxt(x.fAud) }, { f: x.fInf, s: "◆", tip: t + "Llegó el informe: " + T.fechaTxt(x.fInf) }, { f: x.fEnv, s: "▲", tip: t + "Se envió el plan: " + T.fechaTxt(x.fEnv) }],
+          der: [mil(p.cer) + " / " + mil(p.tot), x.dias == null ? "—" : mil(x.dias), x.venc ? '<b style="color:#C0392B">' + mil(x.venc) + "</b>" : "—", pillEst(x.estado)] };
+      })
+    });
+  }
+
+  /* ===================== 8. ¿CUÁLES TIENEN RIESGO? ===================== */
+  function tab8(f) {
+    var pl = planesOrden(f), rg = function (r) { return pl.filter(function (p) { return p.pl.riesgo === r; }); };
+    var alto = rg("ALTO"), sin = pl.filter(function (p) { return !p.pl.riesgo; }), abiertos = pl.filter(function (p) { return p.pl.estado !== "Cerrado"; });
+    T.kpis($("k8"), [
+      { n: mil(alto.length), t: "Riesgo alto de traslado", d: alto.length ? esc(alto.map(function (p) { return p.oficina; }).join(", ")) : "ninguno", c: alto.length ? "m" : "ok", ico: "alerta" },
+      { n: mil(rg("MEDIO").length), t: "Riesgo medio", d: "planes registrados", c: "b" },
+      { n: mil(rg("BAJO").length), t: "Riesgo bajo", d: "planes registrados", c: "ok" },
+      { n: mil(sin.length), t: "Sin registro de riesgo", d: "falta en Parámetros y cálculos, tabla 6", c: sin.length ? "d" : "ok", ico: "lupa" },
+      { n: mil(abiertos.filter(function (p) { return p.pl.nota; }).length), t: "Abiertos con nota de seguimiento", d: "de " + mil(abiertos.length) + " planes abiertos", c: "c", ico: "doc" }
+    ]);
+    var PR = { ALTO: "ma", MEDIO: "al", BAJO: "ok" };
+    $("t8").innerHTML = "<tr><th>Oficina</th><th>Vigencia</th><th>Estado</th><th class=\"num\">Cerrados / total</th><th class=\"num\">Pendientes</th><th class=\"num\">Días vencidos</th><th>Riesgo de traslado</th><th>Seguimiento</th></tr>" +
+      pl.map(function (p) {
+        return "<tr><td><b>" + esc(p.oficina) + "</b><small>" + esc(p.depto) + " · Regional " + esc(p.pl.regional) + "</small></td><td>" + esc(p.anio) + "</td><td>" + pillEst(p.pl.estado) + '</td><td class="num">' + mil(p.cer) + " / " + mil(p.tot) + '</td><td class="num">' + mil(p.tot - p.cer) +
+          '</td><td class="num">' + (p.pl.venc ? mil(p.pl.venc) : "—") + '</td><td><span class="pill ' + (PR[p.pl.riesgo] || "gr") + '">' + (p.pl.riesgo ? titulo(p.pl.riesgo) : "Sin registro") + '</span></td><td class="nota">' + esc(p.pl.nota || "—") + "</td></tr>";
+      }).join("");
   }
 
   /* ===================== 2. ¿DÓNDE ESTÁN? ===================== */
@@ -230,6 +335,8 @@
       }
     });
     T.apiladas($("a2"), grupos(f, "regional").map(function (g) { return { k: g.k, p: partesEstado(g.f) }; }), PARTES_EST, { pie: pieCer });
+    $("t2").innerHTML = "<tr><th>Departamento</th><th class=\"num\">Hallazgos</th><th class=\"num\">Pendientes</th><th class=\"num\">Vencidos</th><th class=\"num\">% del total</th></tr>" + grupos(f, "deptoTxt").map(function (g) {
+      var k = calc(g.f); return "<tr><td>" + esc(g.k) + '</td><td class="num">' + mil(k.tot) + '</td><td class="num">' + mil(k.abi) + '</td><td class="num">' + mil(k.ven) + '</td><td class="num">' + Math.round(pct(k.tot, c.tot)) + "%</td></tr>"; }).join("");
     var pl = c.pl.slice().sort(function (a, b) { return (b.tot - b.cer) - (a.tot - a.cer) || b.tot - a.tot; });
     $("tj2").innerHTML = pl.slice(0, 24).map(function (p) {
       var v = pct(p.cer, p.tot);
@@ -274,7 +381,8 @@
     T.dona($("d3"), principales.concat(sinC ? [{ k: SC, v: sinC }] : []).map(function (x, i) {
       return { l: x.k, v: x.v, c: x.k === SC ? "#D5DCE6" : (x.k === "Otros" ? "#9AA6B6" : T.PALETA[i % T.PALETA.length]) };
     }), "hallazgos");
-    T.barras($("b3"), tip.slice(0, 12), "#C77D2E");
+    T.apiladas($("b3"), grupos(f.filter(function (d) { return d.tipif !== SC; }), "tipif").slice(0, 10).map(function (g) { return { k: g.k, p: partesEstado(g.f) }; }), PARTES_EST);
+    T.apiladas($("a3t"), grupos(f, "tipoOf").map(function (g) { return { k: g.k, p: partesEstado(g.f) }; }), PARTES_EST, { pie: pieCer });
     $("b3").insertAdjacentHTML("beforeend", sinT ? '<p class="pista" style="text-align:left">' + mil(sinT) + " hallazgos no tienen tipificación y no se muestran.</p>" : "");
     T.puntos($("l3"), sub.slice(0, 12), "#C77D2E");
     var grp = {};
@@ -301,6 +409,9 @@
       { n: mil(sinA), t: "Sin área asignada", d: sinA ? "hallazgos sin responsable en la matriz" : "todos tienen responsable", c: sinA ? "b" : "ok" }
     ]);
     T.apiladas($("a4"), g.map(function (x) { return { k: x.k, p: partesEstado(x.f) }; }), PARTES_EST, { pie: pieCer });
+    var ab = f.filter(function (d) { return !d.cerrado; }), entre = function (a, b) { return ab.filter(function (d) { return d.vencido && d.diasVencido >= a && d.diasVencido <= b; }).length; };
+    T.barras($("b4"), [["Sin fecha o por revisar", ab.filter(function (d) { return !d.fFinV; }).length, "#9AA6B6"], ["En plazo", ab.filter(function (d) { return d.fFinV && !d.vencido; }).length, "#2F6FA8"],
+      ["1 a 30 días vencidos", entre(1, 30), "#E0A030"], ["31 a 90 días vencidos", entre(31, 90), "#E07A3F"], ["91 a 180 días vencidos", entre(91, 180), "#C0392B"], ["Más de 180 días vencidos", entre(181, 1e6), "#7A1F16"]].map(function (x) { return { k: x[0], v: x[1], c: x[2] }; }), "#2F6FA8");
     var ven = f.filter(function (d) { return d.vencido; }).sort(function (a, b) { return b.diasVencido - a.diasVencido; });
     $("ab4").innerHTML = ven.length ? ven.slice(0, 12).map(function (d) {
       return '<div class="ab rojo"><div class="ab-h"><span class="ab-c">' + esc(d.oficina) + " · " + esc(d.anio) + "</span>" +
@@ -330,16 +441,16 @@
     }));
     T.apiladas($("a5"), an.map(function (x) { return { k: x.k, p: porEtapa(x.f) }; }), PARTES_ETAPA, { pie: function (x, tot) { return mil(tot) + "<small>hallazgos</small>"; } });
 
-    /* hallazgos por mes de auditoría, una serie por año */
+    /* hallazgos según el mes en que llegó el informe, una serie por año */
     var fm = ctx.base(["anio"]), anios = {};
-    fm.forEach(function (d) { if (d.mesAud && d.anioAud) anios[d.anioAud] = 1; });
+    fm.forEach(function (d) { if (d.fInf) anios[d.fInf.getFullYear()] = 1; });
     var la = Object.keys(anios).sort().slice(-2);
     var tonos = ["#9AB8D8", "#2F6FA8"];
     T.columnas($("col5"), {
       etiquetas: T.MESES, etiquetasLargas: T.MESES_L, leyenda: true, valores: false,
       barras: la.map(function (a, i) {
         return { n: a, c: tonos[(i + (la.length === 1 ? 1 : 0)) % 2], v: T.MESES.map(function (m, j) {
-          var n = fm.filter(function (d) { return String(d.anioAud) === a && d.mesAud === j + 1; }).length; return n || null;
+          var n = fm.filter(function (d) { return d.fInf && String(d.fInf.getFullYear()) === a && d.fInf.getMonth() === j; }).length; return n || null;
         }) };
       })
     });
@@ -375,20 +486,21 @@
   var CTX = T.montar({
     clave: "mejora", hojas: HOJAS,
     nombre: "Tablero de planes de mejora",
-    nombresPestanas: ["¿Cómo vamos?", "¿Dónde están?", "¿Qué se encontró?", "¿Quién debe actuar?", "¿Quién hace seguimiento?", "Uno por uno"],
+    nombresPestanas: ["¿Cómo vamos?", "¿Dónde están?", "¿Qué se encontró?", "¿Quién debe actuar?", "¿Quién hace seguimiento?", "Uno por uno", "¿Van a tiempo?", "¿Cuáles tienen riesgo?"],
     tonos: [{ c: "#6B8E23", t: "#F4F7EC" }, { c: "#2E8B8B", t: "#EDF7F7" }, { c: "#C77D2E", t: "#FCF4EA" }, { c: "#8E5BA6", t: "#F7F1FA" },
-            { c: "#2F6FA8", t: "#EFF5FB" }, { c: "#B04A6E", t: "#FBF0F4" }],
+            { c: "#2F6FA8", t: "#EFF5FB" }, { c: "#B04A6E", t: "#FBF0F4" }, { c: "#0B2E6F", t: "#EEF2FA" }, { c: "#C0392B", t: "#FBEFEE" }],
     mapear: mapear,
     filtros: [
-      { campo: "anio", todos: "Todas las vigencias", orden: function (a, b) { return b.localeCompare(a); } },
-      { campo: "regional", todos: "Todas las regionales" },
-      { campo: "deptoTxt", todos: "Todos los departamentos" },
-      { campo: "tipoOf", todos: "Todos los tipos" },
-      { campo: "etapaTxt", todos: "Todos los estados", orden: function (a, b) {
+      { campo: "anio", todos: "Todas", orden: function (a, b) { return b.localeCompare(a); } },
+      { campo: "regional", todos: "Todas", cascada: true },
+      { campo: "deptoTxt", todos: "Todos", cascada: true },
+      { campo: "oficina", todos: "Todas", cascada: true },
+      { campo: "tipoOf", todos: "Todos" },
+      { campo: "etapaTxt", todos: "Todos", orden: function (a, b) {
           var o = ETAPAS.map(function (e) { return e.l; }); return o.indexOf(a) - o.indexOf(b); } },
-      { campo: "analista", todos: "Todo el equipo" }
+      { campo: "analista", todos: "Todos" }
     ],
-    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6 },
+    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6, 7: tab7, 8: tab8 },
     alcance: function (f, total, hay, F) {
       var pl = {}; f.forEach(function (d) { pl[d.plan] = 1; });
       return "Viendo " + mil(f.length) + " de " + mil(total) + " hallazgos · " + mil(Object.keys(pl).length) + " planes" + (F.anio ? " · vigencia " + F.anio : "");
@@ -403,5 +515,5 @@
     }
   });
   /* para la presentación (tablero-mejora-ppt.js) */
-  window.PM_DEP = { ctx: CTX, calc: calc, planes: planes, porEtapa: porEtapa, grupos: grupos, partesEstado: partesEstado, ETAPAS: ETAPAS };
+  window.PM_DEP = { ctx: CTX, calc: calc, planes: planes, porEtapa: porEtapa, grupos: grupos, partesEstado: partesEstado, planesOrden: planesOrden, ETAPAS: ETAPAS };
 })();

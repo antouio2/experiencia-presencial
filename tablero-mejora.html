@@ -8,8 +8,12 @@
 <link rel="stylesheet" href="estilos.css?v=5">
 <link rel="stylesheet" href="tablero.css?v=15">
 <link rel="stylesheet" href="unificado.css?v=4">
-<link rel="stylesheet" href="tablero-graficos.css?v=7">
-<style>.tb-filtros{grid-template-columns:repeat(6,minmax(0,1fr)) auto}</style>
+<link rel="stylesheet" href="tablero-graficos.css?v=8">
+<style>.tb-filtros{grid-template-columns:repeat(7,minmax(0,1fr)) auto}
+@media(max-width:1250px){.tb-filtros{grid-template-columns:repeat(4,minmax(0,1fr)) auto}}
+@media(max-width:760px){.tb-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-limpiar{grid-column:1/-1}}
+.pt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}tr.tot td{font-weight:700;color:var(--deep);background:var(--bg2)}
+.dt td.nota{white-space:normal;min-width:270px;line-height:1.35}#t8 td,#t8 th{padding-left:9px;padding-right:9px}#t8 td small{display:block;color:var(--soft);font-size:11px}#t8 th.num{white-space:normal}</style>
 </head>
 <body>
 <div id="bar"></div>
@@ -90,8 +94,10 @@
   <!-- tablero -->
   <div id="cuerpo" class="oculto">
 
-    <div class="tb-tabs">
+    <div class="tb-tabs dos">
       <button class="tb-tab on" data-t="1" style="--ct:#F4F7EC;--c:#6B8E23">¿Cómo vamos?<small>avance de los planes</small></button>
+      <button class="tb-tab" data-t="7" style="--ct:#EEF2FA;--c:#0B2E6F">¿Van a tiempo?<small>de la auditoría al cierre</small></button>
+      <button class="tb-tab" data-t="8" style="--ct:#FBEFEE;--c:#C0392B">¿Cuáles tienen riesgo?<small>traslado a investigación</small></button>
       <button class="tb-tab" data-t="2" style="--ct:#EDF7F7;--c:#2E8B8B">¿Dónde están?<small>oficinas y territorio</small></button>
       <button class="tb-tab" data-t="3" style="--ct:#FCF4EA;--c:#C77D2E">¿Qué se encontró?<small>criterios y temas</small></button>
       <button class="tb-tab" data-t="4" style="--ct:#F7F1FA;--c:#8E5BA6">¿Quién debe actuar?<small>áreas responsables</small></button>
@@ -103,6 +109,7 @@
       <div class="tb-f"><label>Vigencia</label><select id="f-anio"></select></div>
       <div class="tb-f"><label>Regional</label><select id="f-regional"></select></div>
       <div class="tb-f"><label>Departamento</label><select id="f-deptoTxt"></select></div>
+      <div class="tb-f"><label>Oficina</label><select id="f-oficina"></select></div>
       <div class="tb-f"><label>Tipo de oficina</label><select id="f-tipoOf"></select></div>
       <div class="tb-f"><label>Estado</label><select id="f-etapaTxt"></select></div>
       <div class="tb-f"><label>Analista DEP</label><select id="f-analista"></select></div>
@@ -120,7 +127,26 @@
         <div class="panelx"><h3>Hallazgos cerrados</h3><p class="sub">Hallazgos cerrados sobre el total.</p><div class="medidor" id="g1b"></div></div>
         <div class="panelx"><h3>Avance por vigencia</h3><p class="sub">En qué estado están los hallazgos de cada año.</p><div id="a1"></div></div>
       </div>
+      <div class="tb-tabla mb16"><div class="cab"><h3>Avance por vigencia en cifras</h3></div><div class="tb-scroll"><table class="dt" id="t1v"></table></div></div>
       <div class="panelx"><h3>El camino de un hallazgo</h3><p class="sub">Dónde está detenido cada hallazgo, desde que la Superintendencia revisa el plan hasta que lo da por cerrado.</p><div id="cam1"></div></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="hoja oculto" data-t="7">
+      <div class="hoja-h con-ilu"><div><h2>¿Los planes van a tiempo?</h2>
+        <p>La línea de tiempo de cada plan, desde la auditoría hasta el cierre. Primero los vencidos con más días.</p></div><span class="ilu-slot" data-ilu="calendario"></span></div>
+      <div class="tb-kpis" id="k7"></div>
+      <div class="panelx"><h3>Línea de tiempo de los planes</h3>
+        <div class="apl-ley" style="margin-top:8px"><span>● Auditoría</span><span>◆ Llegó el informe</span><span>▲ Se envió el plan</span><span><i style="background:#A9D8B4"></i>Plan programado (días)</span><span><i style="background:#C9DDF2"></i>Por transcurrir</span><span><i style="background:#C0392B"></i>Vencido sin cerrar</span><span><i class="ln" style="border-color:#AB1036"></i>Hoy</span></div>
+        <div class="chips" id="c7"></div><div id="cr7"></div></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="hoja oculto" data-t="8">
+      <div class="hoja-h con-ilu"><div><h2>¿Qué planes podrían pasar a investigación?</h2>
+        <p>El estado de cada plan, su riesgo de traslado y la última nota de seguimiento, en el mismo orden de la línea de tiempo.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
+      <div class="tb-kpis" id="k8"></div>
+      <div class="tb-tabla"><div class="cab"><h3>Seguimiento por plan</h3></div><div class="tb-scroll" style="max-height:720px"><table class="dt" id="t8"></table></div></div>
     </section>
 
     <!-- 2 -->
@@ -132,7 +158,8 @@
         <div class="panelx"><h3>Hallazgos abiertos por departamento</h3><p class="sub">Entre más oscuro, más hallazgos sin cerrar en ese departamento.</p>
           <div class="mapa" id="m2"></div><div class="ley" id="m2-ley"></div>
           <p class="pista">Pulse un departamento para verlo solo a él. Vuelva a pulsarlo para salir.</p></div>
-        <div class="panelx"><h3>Por regional</h3><p class="sub">Hallazgos cerrados, abiertos y vencidos.</p><div id="a2"></div></div>
+        <div class="panelx"><h3>Por regional</h3><p class="sub">Hallazgos cerrados, abiertos y vencidos.</p><div id="a2"></div>
+          <h3 style="margin-top:22px">Por departamento</h3><div class="tb-scroll" style="max-height:380px"><table class="dt" id="t2"></table></div></div>
       </div>
       <div class="panelx"><h3>El avance de cada plan</h3><p class="sub">Una tarjeta por oficina auditada. El anillo muestra qué parte de sus hallazgos ya está cerrada; primero los que tienen más pendientes.</p>
         <div class="tarjetas" id="tj2"></div><p class="tarjetas-mas" id="tj2-mas"></p></div>
@@ -145,12 +172,13 @@
       <div class="tb-kpis" id="k3"></div>
       <div class="tb-grid">
         <div class="panelx"><h3>Por criterio</h3><p class="sub">El gran tema de cada hallazgo.</p><div id="d3"></div></div>
-        <div class="panelx"><h3>Por tipificación</h3><p class="sub">Qué tipo de asunto es.</p><div class="barras" id="b3"></div></div>
+        <div class="panelx"><h3>Motivos más frecuentes</h3><p class="sub">Las 10 tipificaciones con más hallazgos.</p><div id="b3"></div></div>
       </div>
       <div class="tb-g2">
         <div class="panelx"><h3>El detalle más frecuente</h3><p class="sub">Subtipificaciones con más hallazgos.</p><div id="l3"></div></div>
         <div class="panelx"><h3>Lo que más cuesta cerrar</h3><p class="sub">Hallazgos de cada criterio según su estado.</p><div id="a3"></div></div>
       </div>
+      <div class="panelx"><h3>Por tipo de oficina</h3><p class="sub">Dónde se concentran los hallazgos.</p><div id="a3t"></div></div>
     </section>
 
     <!-- 4 -->
@@ -159,6 +187,7 @@
         <p>Las áreas responsables de cada acción de mejora: cuántos hallazgos tienen, cuántos ya cerraron y cuáles se pasaron de la fecha de terminación.</p></div><span class="ilu-slot" data-ilu="responsable"></span></div>
       <div class="tb-kpis" id="k4"></div>
       <div class="panelx mb16"><h3>Hallazgos por área responsable</h3><p class="sub">Cerrados, abiertos dentro del plazo y vencidos.</p><div id="a4"></div></div>
+      <div class="panelx mb16"><h3>¿Cuánto llevan vencidos los pendientes?</h3><p class="sub">Hallazgos sin cerrar, según los días desde su fecha de terminación.</p><div class="barras largas" id="b4"></div></div>
       <div class="panelx"><h3>Los que ya se vencieron</h3><p class="sub">Hallazgos abiertos cuya fecha de terminación ya pasó, del más atrasado al más reciente.</p>
         <div class="abiertos" id="ab4"></div><p class="tarjetas-mas" id="ab4-mas"></p></div>
     </section>
@@ -171,7 +200,7 @@
       <div class="panelx mb16"><h3>El equipo que hace seguimiento</h3><p class="sub">Una carita por analista. El tamaño indica cuántos hallazgos acompaña; debajo, cuántos ya cerraron.</p><div class="caras" id="caras5"></div></div>
       <div class="tb-g2">
         <div class="panelx"><h3>Estado de los hallazgos de cada analista</h3><p class="sub">Dónde está cada uno de los hallazgos que acompaña.</p><div id="a5"></div></div>
-        <div class="panelx"><h3>Hallazgos por mes de auditoría</h3><p class="sub">Cuándo se hicieron las auditorías que originaron los hallazgos.</p><div id="col5"></div></div>
+        <div class="panelx"><h3>¿En qué mes llegan más hallazgos?</h3><p class="sub">Según la fecha en que llegó el informe.</p><div id="col5"></div></div>
       </div>
       <div class="tb-tabla"><div class="cab"><h3>Resumen por analista</h3></div><div class="tb-scroll"><table class="dt" id="t5"></table></div></div>
     </section>
@@ -222,9 +251,9 @@ window.addEventListener('scroll',function(){var h=document.documentElement;docum
 <script>window.PINTAR_PESTANAS_TABLEROS("mejora");</script>
 <script src="mapa-colombia.js?v=3"></script>
 <script src="lector-xlsx.js?v=2"></script>
-<script src="datos-dep.js?v=6"></script>
-<script src="tablero-motor.js?v=10"></script>
-<script src="tablero-mejora.js?v=7"></script>
-<script src="tablero-mejora-ppt.js?v=4"></script>
+<script src="datos-dep.js?v=7"></script>
+<script src="tablero-motor.js?v=13"></script>
+<script src="tablero-mejora.js?v=8"></script>
+<script src="tablero-mejora-ppt.js?v=5"></script>
 </body>
 </html>

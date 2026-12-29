@@ -73,7 +73,7 @@
     var series = [{ n: String(anio), v: act }]; if (prev) series.push({ n: String(anio - 1), v: prev });
     var rangos = [["El mismo día", 0, 0], ["1 a 2 días", 1, 2], ["3 a 5 días", 3, 5], ["6 a 10 días", 6, 10], ["11 a 15 días", 11, 15], ["Más de 15 días", 16, 1e9]];
     var sem = T.agrupar(f.filter(function (d) { return d.semana; }), "semana").sort(function (a, b) { return a.k.localeCompare(b.k, "es", { numeric: true }); });
-    var okC = f.filter(function (d) { return d.cerrado && d.conInd && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && d.conInd && !d.opDep; }).length;
+    var okC = f.filter(function (d) { return d.cerrado && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && d.inopDep; }).length;
     var tot = act.reduce(function (s, v) { return s + v; }, 0);
     return [
       { titulo: "¿Cuánto nos llega?", sub: "Requerimientos que ingresan cada mes",
@@ -198,10 +198,30 @@
     ];
   };
 
+  /* vista por analista: las mismas láminas de indicadores, con el analista elegido */
+  PPT[8] = function (f, ctx) {
+    var l = PPT[1](f, ctx).slice(0, 4), quien = ctx.filtro.analista;
+    l[0].titulo = quien ? "¿Cómo va " + quien + "?" : "¿Cómo va el equipo?"; l[0].sub = "Desempeño frente a la meta";
+    return l;
+  };
+  PPT[9] = function (f) {
+    var pe = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.diasVenDep || 0) - (a.diasVenDep || 0) || (a.fPromDep || 0) - (b.fPromDep || 0); });
+    var an = K.porAnalista(pe), ven = pe.filter(function (d) { return d.vencido; }).length;
+    return [
+      { titulo: "¿Qué está pendiente?", sub: "Requerimientos sin cerrar de cada analista", kpis: [{ n: mil(pe.length), t: "Pendientes", c: "b" }, { n: mil(ven), t: "Vencidos", c: ven ? "m" : "ok" }],
+        izq: { tipo: "apilada", titulo: "Vencidos y a tiempo", cats: an.map(function (x) { return x.k; }), colores: ["C0392B", OK],
+          series: [{ n: "Vencidos", v: an.map(function (x) { return x.f.filter(function (d) { return d.vencido; }).length; }) }, { n: "A tiempo", v: an.map(function (x) { return x.f.filter(function (d) { return !d.vencido; }).length; }) }] } },
+      { titulo: "Pendientes más atrasados", sub: "Según los días hábiles de atraso",
+        izq: { tipo: "tabla", cols: ["Código", "Analista", "Días de atraso", "Municipio", "Ente", "Plazo DEP", "Oportunidad"], anchos: [0.1, 0.18, 0.12, 0.16, 0.2, 0.12, 0.12],
+          filas: pe.slice(0, 12).map(function (d) { return [d.codigo, d.analista, d.diasVenDep ? mil(d.diasVenDep) : "—", d.muni, d.ente, d.fPromDep ? T.fechaTxt(d.fPromDep) : "—", d.indTxt]; }) } }
+    ];
+  };
+
   K.ctx.cfg.ppt = PPT;
   K.ctx.cfg.pestanasPpt = [
     { titulo: "¿Cómo vamos?", sub: "Indicadores del proceso y metas" }, { titulo: "¿Cuánto llega?", sub: "Volumen mes a mes" },
     { titulo: "¿De dónde llegan?", sub: "Territorio" }, { titulo: "¿Quién los pide?", sub: "Entes y áreas" },
-    { titulo: "¿Qué piden?", sub: "Criterios y temas" }, { titulo: "¿Quién responde?", sub: "Analistas" }, { titulo: "Uno por uno", sub: "Detalle" }
+    { titulo: "¿Qué piden?", sub: "Criterios y temas" }, { titulo: "¿Cómo se comparan?", sub: "Todo el equipo" }, { titulo: "Uno por uno", sub: "Detalle" },
+    { titulo: "¿Cómo va cada analista?", sub: "Desempeño individual" }, { titulo: "¿Qué está pendiente?", sub: "Plazos y atrasos" }
   ];
 })();

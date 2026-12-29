@@ -40,6 +40,8 @@
     fIngreso:  ["FECHA INGRESO DEP", "FECHA INGRESO CGS"],
     fDoc:      ["FECHA DOCUMENTO"],
     mes:       ["Mes", "Mes2"],
+    anioRef:   ["AÑO REF"],
+    mesRef:    ["MES REF"],
     criterio:  ["CRITERIO"],
     tipif:     ["TIPIFICACIÓN", "TIPIFICACION"],
     subtipif:  ["SUBTIPIFICACIÓN", "SUBTIPIFICACION"],
@@ -56,7 +58,7 @@
     fPromNeps: ["FECHA PROMESA RESPUESTA NEPS"],
     fCierre:   ["FECHA CIERRE SOLICITUD ENTE"],
     estado:    ["CERRADO/PENDIENTE"],
-    indDep:    ["INDICADOR DEP"],
+    indDep:    ["INDICADOR DEP", "ESTADO AL CIERRE"],
     llegada:   ["LLEGADA DEP"],
     diasVenLl: ["DIAS VENC LLEGADA"],
     diasVenDep:["DIAS VENC DEP"],
@@ -107,7 +109,13 @@
     var h = tablas.historico;
     if (h && h.length) {
       var ya = {}; out.forEach(function (o) { ya[o.anio] = 1; });
-      out = out.concat(leerHoja(h).filter(function (o) { return !ya[o.anio]; }));
+      out = out.concat(leerHoja(h).map(function (o) {
+        /* igual que el Excel: el año y el mes son los de la fecha de ingreso (AÑO REF y MES REF).
+           Sin fecha, o con una del año en curso, se conserva el registro en su AÑO pero sin mes */
+        var a = parseInt(o.anioRef, 10), m = parseInt(o.mesRef, 10);
+        if (a && m && !ya[a]) { o.anio = String(a); o.mes = String(m); o.mesN = m; } else { o.mes = ""; o.mesN = 0; }
+        return o;
+      }).filter(function (o) { return !ya[o.anio]; }));
     }
     ANTERIOR = {};
     out.forEach(function (o) {
@@ -167,7 +175,7 @@
       o.reitTxt = o.reiterado ? "Sí" : norm(o.reit) === "NO" ? "No" : "—";
       o.indTxt = o.opDep ? "A tiempo" : (o.inopDep ? "Fuera de tiempo" : "—");
       return o;
-    }).filter(function (o) { return o.anio && (o.estado || o.indDep); });   /* fuera las filas de plantilla vacías */
+    }).filter(function (o) { return o.anio && (o.estado || o.indDep || o.anioRef); });   /* fuera las filas de plantilla vacías */
   }
   var ANTERIOR = {};
 
@@ -179,8 +187,8 @@
     var tInd = 0, tNeps = 0, cCal = 0;
     f.forEach(function (d) {
       if (d.cerrado) { cer++; if (d.conCal) { cCal++; if (d.satisf) sat++; } }
-      if (d.conInd) { tInd++; if (d.opDep) op++; }
-      if (d.conNeps) { tNeps++; if (d.opNeps) opN++; }
+      if (d.indDep) { tInd++; if (d.opDep) op++; }
+      if (d.indNeps) { tNeps++; if (d.opNeps) opN++; }
       if (d.conReit) { tReit++; if (d.reiterado) reit++; }
       if (d.diasDep != null) { dias += d.diasDep; nd++; }
       if (d.vencido) ven++;
@@ -243,64 +251,99 @@
   }
   function pieOp(f, tot) { return mil(tot) + "<small>" + Math.round(pct(f.p.ok, tot)) + "% a tiempo</small>"; }
 
-  /* ===================== 1. ¿CÓMO VAMOS? ===================== */
-  var IND_SEL = "opDep";
-  function tab1(f, ctx) {
-    var c = calc(f);
-    T.kpis($("k1"), [
-      { n: mil(c.tot), t: "Requerimientos recibidos", d: "en la selección actual", ico: "sobre" },
-      { n: mil(c.cer), t: "Cerrados", d: Math.round(pct(c.cer, c.tot)) + "% del total", c: "c", ico: "check" },
-      { n: mil(c.pen), t: "Siguen abiertos", d: c.ven ? "<b>" + mil(c.ven) + "</b> ya pasaron la fecha prometida" : "ninguno vencido", c: c.pen ? "b" : "c", ico: "alerta" },
-      { n: c.diasProm ? c.diasProm.toFixed(1).replace(".", ",") : "—", t: "Días para responder", d: c.diasProm ? "promedio de la Dirección" : "sin datos para esta selección", c: "d", ico: "reloj" }
-    ]);
-    T.semaforos($("s1"), INDICADORES.map(function (ind) {
-      var x = c[ind.k];
-      return { t: ind.t, v: x.v, r: ind.r, meta: ind.meta, sub: x.d ? ind.sub(x) : "El archivo no trae este dato para la selección.", ico: ind.ico, sinDato: !x.d };
+  /* ============ PIEZAS COMUNES DE LAS DOS VISTAS ============ */
+  /* el año (o la selección sin mes) y el mes elegido; si no hay, el último mes con datos */
+  function periodos(ctx) {
+    var fm = ctx.base(["mes", "semana"]), meses = mesesDe(fm), m = +ctx.filtro.mes || meses[meses.length - 1] || 0;
+    return { fm: fm, meses: meses, m: m, fMes: fm.filter(function (d) { return d.mesN === m; }), anioTxt: ctx.filtro.anio ? "Año " + ctx.filtro.anio : "Todos los años", mesTxt: m ? T.MESES_L[m - 1] : "" };
+  }
+  function resumen(cont, P, analista) {
+    function q(n, d) { return Math.round(pct(n, d)) + "%"; }
+    function c1(c, t, n, d) { return '<div class="rs-c" style="--cc:' + c + '"><small>' + t + "</small><b>" + n + "</b><i>" + d + "</i></div>"; }
+    function c3(t, x) { return !x.d ? c1("#0B2E6F", t, "—", "sin datos para la selección") : '<div class="rs-c tres" style="--cc:#0B2E6F"><small>' + t + '</small><div class="rs-3"><span><b>' + mil(x.d) + '</b><i>evaluados</i></span><span><b style="color:#1D7A46">' + mil(x.n) + "</b><i>" + q(x.n, x.d) + ' cumple</i></span><span><b style="color:#C0392B">' + mil(x.d - x.n) + "</b><i>" + q(x.d - x.n, x.d) + " no cumple</i></span></div></div>"; }
+    cont.innerHTML = [[P.anioTxt, P.fm], [P.mesTxt, P.fMes]].filter(function (x) { return x[1].length; }).map(function (x) {
+      var c = calc(x[1]);
+      return '<div class="rs-f"><div class="rs-k">' + esc(x[0]) + "</div>" + c1("#0B2E6F", analista ? "Asignados" : "Recibidos", mil(c.tot), "requerimientos") + c1("#1D7A46", "Cerrados", mil(c.cer), q(c.cer, c.tot) + " de cierre") +
+        c1("#2F6FA8", "Pendientes", mil(c.pen), q(c.pen, c.tot) + " pendiente") + c1("#C0392B", "Vencidos", mil(c.ven), "pendientes fuera de plazo") + (analista ? "" : c3("Oportunidad Nueva EPS", c.opNeps)) + c3("Oportunidad de la Dirección", c.opDep) +
+        (analista ? c1("#683065", "Calidad", c.cal.d ? q(c.cal.n, c.cal.d) : "—", mil(c.cal.n) + " de " + mil(c.cal.d) + " cerrados") + c1("#C77D2E", "Reiteraciones", c.reit.d ? mil(c.reit.n) : "—", c.reit.d ? q(c.reit.n, c.reit.d) + " del total" : "sin datos") : "") + "</div>";
+    }).join("") || '<p class="sub">Sin requerimientos en la selección.</p>';
+  }
+  function tarjetasInd(cont, P) {
+    var a = calc(P.fm), m = calc(P.fMes);
+    T.semaforos(cont, INDICADORES.map(function (ind) {
+      var x = a[ind.k], y = m[ind.k];
+      return { t: ind.t, v: x.v, r: ind.r, meta: ind.meta, ico: ind.ico, sinDato: !x.d,
+        sub: x.d ? ind.sub(x) + (y.d ? "<br><b>" + esc(P.mesTxt) + ": " + pctTxt(y.v) + "</b>" : "") : "El archivo no trae este dato para la selección." };
     }));
+  }
+  /* mes a mes: cantidades abajo, porcentaje contra la meta arriba */
+  function mensual(id, P, k) {
+    var g = P.meses.map(function (m) { return calc(P.fm.filter(function (d) { return d.mesN === m; })); });
+    var ind = INDICADORES.filter(function (x) { return x.k === k; })[0], M = {
+      opDep: [[{ n: "A tiempo", c: C_OK, f: function (x) { return x.n; } }, { n: "Fuera de tiempo", c: C_NO, f: function (x) { return x.d - x.n; } }], true, "% a tiempo"],
+      cal: [[{ n: "Cerrados", c: "#B9C4D4", f: function (x) { return x.d; } }, { n: "Satisfactorios", c: "#683065", f: function (x) { return x.n; } }], false, "% de calidad"],
+      reit: [[{ n: "Reiterados", c: "#E0A030", f: function (x) { return x.n; } }], false, "% reiterado"] };
+    M.opNeps = M.opDep; var o = M[k];
+    if (!g.some(function (c) { return c[k].d; })) { $(id).innerHTML = '<p class="sub">El archivo no trae este dato para la selección.</p>'; return; }
+    T.combinada($(id), { etiquetas: P.meses.map(function (m) { return T.MESES[m - 1]; }), etiquetasLargas: P.meses.map(function (m) { return T.MESES_L[m - 1]; }), apiladas: o[1],
+      barras: o[0].map(function (b) { return { n: b.n, c: b.c, v: g.map(function (c) { return b.f(c[k]); }) }; }),
+      linea: { n: o[2], c: "#0B2E6F", v: g.map(function (c) { return c[k].d ? c[k].v : null; }) }, meta: { v: ind.r.a, t: ind.r.inv ? "Tope 10%" : "Meta " + ind.meta } });
+  }
 
-    pintarTraza(traza(f));
+  /* ===================== 1. ¿CÓMO VAMOS? ===================== */
+  function tab1(f, ctx) {
+    var P = periodos(ctx);
+    resumen($("rs1"), P);
+    tarjetasInd($("s1"), P);
+    pintarTraza(traza(f), "tz1");
+    mensual("cm1", P, "opDep"); mensual("cm2", P, "opNeps"); mensual("cm3", P, "cal"); mensual("cm4", P, "reit");
+  }
 
-    /* gráfica mes a mes del indicador elegido, sin filtro de mes ni semana */
-    $("c1").innerHTML = INDICADORES.map(function (ind) {
-      return '<button class="chip' + (ind.k === IND_SEL ? " on" : "") + '" data-k="' + ind.k + '">' + esc(ind.t.replace(" de respuesta", "").replace(" (menos es mejor)", "")) + "</button>";
-    }).join("");
-    Array.prototype.forEach.call($("c1").querySelectorAll(".chip"), function (b) {
-      b.onclick = function () { IND_SEL = b.getAttribute("data-k"); tab1(ctx.base(), ctx); };
+  /* ===================== 8. ¿CÓMO VA CADA ANALISTA? ===================== */
+  function tab8(f, ctx) {
+    /* los nombres salen de los datos del periodo, sin el filtro de analista */
+    var an = porAnalista(ctx.base(["analista"])).filter(function (x) { return x.k !== "Sin analista"; }), sel = ctx.filtro.analista || "";
+    $("c8").innerHTML = '<button class="chip' + (sel ? "" : " on") + '" data-a="">Todo el equipo</button>' + an.map(function (x) { return '<button class="chip' + (x.k === sel ? " on" : "") + '" data-a="' + esc(x.k) + '">' + esc(x.k) + " · " + mil(x.f.length) + "</button>"; }).join("");
+    Array.prototype.forEach.call($("c8").querySelectorAll(".chip"), function (b) {
+      b.onclick = function () { var v = b.getAttribute("data-a"); if (v !== sel) ctx.ponerFiltro("analista", v || sel); };
     });
-    var fm = ctx.base(["mes", "semana"]), meses = mesesDe(fm), ind = INDICADORES.filter(function (x) { return x.k === IND_SEL; })[0];
-    var vals = meses.map(function (m) {
-      var g = fm.filter(function (d) { return d.mesN === m; });
-      var x = calc(g)[IND_SEL];
-      return x.d ? x.v : null;
-    });
-    T.columnas($("col1"), {
-      etiquetas: meses.map(function (m) { return T.MESES[m - 1]; }),
-      etiquetasLargas: meses.map(function (m) { return T.MESES_L[m - 1]; }),
-      barras: [{ n: ind.t, v: vals, c: function (v) { return semColor(v, ind.r); } }],
-      meta: { v: ind.r.a, t: ind.r.inv ? "Tope 10%" : "Meta " + ind.meta }, pct: true
-    });
+    $("h8").textContent = sel ? "¿Cómo va " + sel + "?" : "¿Cómo va el equipo?";
+    var P = periodos(ctx);
+    resumen($("rs8"), P, true);
+    tarjetasInd($("s8"), P);
+    pintarTraza(traza(f), "tz8");
+    T.columnas($("cm8a"), { etiquetas: P.meses.map(function (m) { return T.MESES[m - 1]; }), etiquetasLargas: P.meses.map(function (m) { return T.MESES_L[m - 1]; }),
+      barras: [{ n: "Requerimientos", c: "#2F6FA8", v: P.meses.map(function (m) { return P.fm.filter(function (d) { return d.mesN === m; }).length; }) }] });
+    mensual("cm8b", P, "opDep"); mensual("cm8c", P, "cal"); mensual("cm8d", P, "reit");
+    T.apiladas($("a8"), apiladoOportuno(grupos(f, "ente").slice(0, 10)), PARTES_OP, { pie: pieOp });
+    T.apiladas($("a8b"), apiladoOportuno(grupos(f, "tipif").slice(0, 10)), PARTES_OP, { pie: pieOp });
+  }
 
-    /* año frente al último mes con datos, como en el tablero de Excel */
-    var ult = meses[meses.length - 1], cA = calc(fm), cM = calc(fm.filter(function (d) { return d.mesN === ult; }));
-    $("t1").innerHTML = ult ? "<tr><th>Indicador</th><th class=\"num\">" + esc(ctx.filtro.anio || "Todos los años") + "</th><th class=\"num\">" + T.MESES_L[ult - 1] + "</th><th class=\"num\">Meta</th></tr>" +
-      INDICADORES.map(function (x) { return "<tr><td>" + esc(x.t) + '</td><td class="num">' + celInd(cA[x.k], x.r) + '</td><td class="num">' + celInd(cM[x.k], x.r) + '</td><td class="num">' + esc(x.meta) + "</td></tr>"; }).join("") : "";
-
-    /* abiertos */
-    var ab = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.abiertoDias || 0) - (a.abiertoDias || 0); });
-    $("ab1").innerHTML = ab.length ? ab.slice(0, 12).map(function (d) {
-      return '<div class="ab' + (d.vencido ? " rojo" : "") + '"><div class="ab-h"><span class="ab-c">' + esc(d.codigo || "Sin código") + "</span>" +
-        '<span class="ab-d">' + (d.abiertoDias != null ? mil(d.abiertoDias) + " días abierto" : "") + "</span></div>" +
-        '<div class="ab-m">' + esc(d.muni || d.deptoTxt) + " · " + esc(d.ente) + "</div>" +
-        '<div class="ab-t" title="' + esc(d.asunto) + '">' + esc(d.asunto || d.tipif) + "</div>" +
-        '<div class="ab-p">' + esc(d.analista) + (d.fPromDep ? " · prometido para el " + T.fechaTxt(d.fPromDep) : "") + "</div></div>";
-    }).join("") : '<p class="sub">No hay requerimientos abiertos en esta selección.</p>';
-    $("ab1-mas").textContent = ab.length > 12 ? "Y " + mil(ab.length - 12) + " más. Véalos todos en la pestaña «Uno por uno»." : "";
+  /* ===================== 9. ¿QUÉ ESTÁ PENDIENTE? ===================== */
+  function tab9(f, ctx) {
+    var pe = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.diasVenDep || 0) - (a.diasVenDep || 0) || (a.fPromDep || 0) - (b.fPromDep || 0); });
+    var hoy = T.hoy(), ven = pe.filter(function (d) { return d.vencido; }), prox = pe.filter(function (d) { return !d.vencido && d.fPromDep && d.fPromDep >= hoy && T.dias(hoy, d.fPromDep) <= 5; });
+    var viejo = pe.slice().sort(function (a, b) { return (b.abiertoDias || 0) - (a.abiertoDias || 0); })[0], peor = ven[0];
+    T.kpis($("k9"), [
+      { n: mil(pe.length), t: "Pendientes", d: "de " + mil(f.length) + " en la selección", c: pe.length ? "b" : "ok", ico: "reloj" },
+      { n: mil(ven.length), t: "Vencidos", d: "la Dirección los tiene fuera de plazo", c: ven.length ? "m" : "ok", ico: "alerta" },
+      { n: mil(prox.length), t: "Vencen en 5 días o menos", d: "todavía están a tiempo", c: "c", ico: "bandera" },
+      { n: peor && peor.diasVenDep ? mil(peor.diasVenDep) : "—", t: "Días hábiles del más atrasado", d: peor ? esc(peor.codigo + " · " + peor.analista) : "ninguno vencido", c: peor ? "m" : "ok" },
+      { n: viejo ? mil(viejo.abiertoDias || 0) : "—", t: "Días del más antiguo", d: viejo ? esc(viejo.codigo + " · " + viejo.muni) : "", c: "d" }
+    ]);
+    var g = {}; pe.forEach(function (d) { var x = g[d.analista] = g[d.analista] || { v: 0, p: 0 }; if (d.vencido) x.v++; else x.p++; });
+    T.apiladas($("a9"), Object.keys(g).map(function (k) { return { k: k, p: g[k] }; }).sort(function (a, b) { return b.p.v + b.p.p - a.p.v - a.p.p; }), [{ k: "v", l: "Vencidos", c: "#C0392B" }, { k: "p", l: "A tiempo", c: C_OK }]);
+    $("t9").innerHTML = pe.length ? "<tr><th>Código</th><th>Analista</th><th class=\"num\">Días hábiles de atraso</th><th>Municipio</th><th>Ente</th><th>Tipificación</th><th>Ingreso DEP</th><th>Plazo DEP</th><th>Oportunidad DEP</th></tr>" +
+      pe.map(function (d) {
+        return "<tr><td>" + esc(d.codigo) + "</td><td>" + esc(d.analista) + '</td><td class="num">' + (d.diasVenDep ? '<b style="color:#C0392B">' + mil(d.diasVenDep) + "</b>" : "—") + "</td><td>" + esc(d.muni) + "</td><td>" + esc(d.ente) + "</td><td>" + esc(d.tipif) + "</td><td>" + (d.fIngreso ? T.fechaTxt(d.fIngreso) : "—") +
+          "</td><td>" + (d.fPromDep ? T.fechaTxt(d.fPromDep) : "—") + "</td><td>" + (d.indDep ? '<span class="pill ' + (d.opDep ? "ok" : "ma") + '">' + d.indTxt + "</span>" : "—") + "</td></tr>";
+      }).join("") : "<tr><td>No hay requerimientos pendientes en esta selección.</td></tr>";
   }
 
   function celInd(o, r) { return o.d ? '<span class="pill ' + T.semaforo(o.v, r).k + '">' + pctTxt(o.v) + "</span>" : "—"; }
 
-  function pintarTraza(z) {
-    if (!z.tot) { $("tz1").innerHTML = '<p class="sub">El archivo no trae este dato para la selección.</p>'; $("tz1-n").innerHTML = ""; return; }
+  function pintarTraza(z, id) {
+    if (!z.tot) { $(id).innerHTML = '<p class="sub">El archivo no trae este dato para la selección.</p>'; $(id + "-n").innerHTML = ""; return; }
     function q(n, d) { return Math.round(pct(n, d)) + "%"; }
     function fila(c, t, n, d) { return '<div class="tz-l" style="--cc:' + c + '"><span>' + t + "</span><b>" + mil(n) + "<small>" + q(n, d) + "</small></b></div>"; }
     function rama(t, r, c) {
@@ -308,10 +351,10 @@
         '<div class="tz-g">' + fila(C_OK, "Respondidos a tiempo", r.ok, r.tot) + fila("#C0392B", "Respondidos fuera de plazo", r.no, r.tot) + fila("#7E8CA0", "Continúan pendientes", r.pen, r.tot) +
         (r.sd ? fila("#B9C4D4", "Sin estado registrado", r.sd, r.tot) : "") + "</div></div>";
     }
-    $("tz1").innerHTML = '<div class="tz"><div class="tz-c tz-i" style="--cc:#1B3A5C"><small>Trasladados a la Dirección</small><b>' + mil(z.tot) + "</b><i>respuesta final al ente</i>" +
+    $(id).innerHTML = '<div class="tz"><div class="tz-c tz-i" style="--cc:#1B3A5C"><small>Trasladados a la Dirección</small><b>' + mil(z.tot) + "</b><i>respuesta final al ente</i>" +
       fila(C_OK, "Dentro del plazo", z.neps.ok, z.tot) + fila("#C0392B", "Fuera del plazo", z.neps.no, z.tot) + '</div><span class="tz-f"></span><div class="tz-rr">' +
       rama("Llegaron a tiempo", z.vig, "#2E8B8B") + rama("Llegaron ya vencidos", z.ven, "#E07A3F") + "</div></div>";
-    $("tz1-n").innerHTML = "<b>¿Dónde se pierde la oportunidad?</b> " + mil(z.ven.tot) + " (" + q(z.ven.tot, z.tot) + ") ya venían vencidos al llegar a la Dirección. " +
+    $(id + "-n").innerHTML = "<b>¿Dónde se pierde la oportunidad?</b> " + mil(z.ven.tot) + " (" + q(z.ven.tot, z.tot) + ") ya venían vencidos al llegar a la Dirección. " +
       mil(z.vig.no + z.ven.no) + " (" + q(z.vig.no + z.ven.no, z.tot) + ") se respondieron fuera de plazo durante su gestión; " + mil(z.vig.no) + " de ellos habían llegado a tiempo." +
       (z.sin ? " Sin fecha válida para clasificar la llegada: " + mil(z.sin) + "." : "");
   }
@@ -348,8 +391,8 @@
       meta: prom ? { v: prom, t: "Promedio " + mil(prom) } : null, leyenda: true
     });
 
-    var okC = f.filter(function (d) { return d.cerrado && d.conInd && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && d.conInd && !d.opDep; }).length;
-    var sdC = f.filter(function (d) { return d.cerrado && !d.conInd; }).length;
+    var okC = f.filter(function (d) { return d.cerrado && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && d.inopDep; }).length;
+    var sdC = f.filter(function (d) { return d.cerrado && !d.opDep && !d.inopDep; }).length;
     T.dona($("d2"), [
       { l: "Cerrados a tiempo", v: okC, c: C_OK },
       { l: "Cerrados fuera de tiempo", v: noC, c: C_NO },
@@ -390,6 +433,8 @@
       }
     });
     T.apiladas($("a3"), apiladoOportuno(regs), PARTES_OP, { pie: pieOp });
+    T.apiladas($("a3d"), apiladoOportuno(grupos(f, "deptoTxt").slice(0, 10)), PARTES_OP, { pie: pieOp });
+    T.apiladas($("a3m"), apiladoOportuno(grupos(f, "modelo")), PARTES_OP, { pie: pieOp });
     T.puntos($("l3"), regs.filter(function (g) { return calc(g.f).opDep.d; }).map(function (g) {
       var v = calc(g.f).opDep.v;
       return { k: g.k, v: v, c: semColor(v, INDICADORES[0].r), tip: pctTxt(v) + " a tiempo de " + mil(g.f.length) };
@@ -428,19 +473,12 @@
       { n: sub[0] ? esc(sub[0].k) : "—", t: "El detalle que más se repite", d: sub[0] ? mil(sub[0].v) + " requerimientos" : "", c: "d" },
       { n: sub.filter(function (x) { return x.k !== "Sin dato"; }).length ? mil(barreras) : "—", t: "Por barreras de acceso", d: sub.filter(function (x) { return x.k !== "Sin dato"; }).length ? Math.round(pct(barreras, f.length)) + "% del total" : "sin datos para esta selección", c: "b" }
     ]);
-    T.dona($("d5"), crit.map(function (x, i) { return { l: x.k, v: x.v, c: T.PALETA[i % T.PALETA.length] }; }), "requerimientos");
-    T.barras($("b5"), tip.slice(0, 12), "#C77D2E");
+    T.apiladas($("d5"), apiladoOportuno(grupos(f, "criterio")), PARTES_OP, { pie: pieOp });
+    T.apiladas($("b5"), apiladoOportuno(grupos(f, "tipif").slice(0, 12)), PARTES_OP, { pie: pieOp });
     T.puntos($("l5"), sub.slice(0, 12), "#C77D2E");
     var rep = reiterados(f);
     if (rep.length) T.barras($("b5r"), rep.slice(0, 12), "#C0392B", function (v) { return mil(v) + " veces"; });
     else $("b5r").innerHTML = '<p class="sub">' + (f.some(function (d) { return d.conReit; }) ? "No hay casos repetidos en la selección." : "El archivo no trae este dato para la selección.") + "</p>";
-    var critTop = crit.slice(0, 5).map(function (x) { return x.k; });
-    var partes = critTop.map(function (k, i) { return { k: k, l: k, c: T.PALETA[i % T.PALETA.length] }; });
-    if (crit.length > 5) partes.push({ k: "_otro", l: "Otros", c: "#B9C4D4" });
-    T.apiladas($("a5"), grupos(f, "modelo").map(function (g) {
-      var p = {}; g.f.forEach(function (d) { var k = critTop.indexOf(d.criterio) >= 0 ? d.criterio : "_otro"; p[k] = (p[k] || 0) + 1; });
-      return { k: g.k, p: p };
-    }), partes);
   }
 
   /* ===================== 6. EL EQUIPO ===================== */
@@ -475,14 +513,6 @@
           '</td><td class="num">' + mil(k.ven) + '</td><td class="num">' + celInd(k.opDep, INDICADORES[0].r) + '</td><td class="num">' + celInd(k.opNeps, INDICADORES[1].r) +
           '</td><td class="num">' + celInd(k.cal, INDICADORES[2].r) + '</td><td class="num">' + celInd(k.reit, INDICADORES[3].r) + '</td><td class="num">' + k.diasProm.toFixed(1).replace(".", ",") + "</td></tr>";
       }).join("");
-    /* pendientes del analista elegido (o de todo el equipo), del más atrasado al menos */
-    var pe = f.filter(function (d) { return !d.cerrado; }).sort(function (a, b) { return (b.diasVenDep || 0) - (a.diasVenDep || 0) || (a.fPromDep || 0) - (b.fPromDep || 0); });
-    $("t6p-t").textContent = "Pendientes · " + mil(pe.length);
-    $("t6p").innerHTML = pe.length ? "<tr><th>Código</th><th>Analista</th><th class=\"num\" title=\"Días hábiles de atraso\">Días hábiles de atraso</th><th>Municipio</th><th>Ente</th><th>Tipificación</th><th>Ingreso DEP</th><th>Plazo DEP</th><th>Oportunidad DEP</th></tr>" +
-      pe.map(function (d) {
-        return "<tr><td>" + esc(d.codigo) + "</td><td>" + esc(d.analista) + '</td><td class="num">' + (d.diasVenDep == null ? "—" : mil(d.diasVenDep)) + "</td><td>" + esc(d.muni) + "</td><td>" + esc(d.ente) + "</td><td>" + esc(d.tipif) + "</td><td>" + (d.fIngreso ? T.fechaTxt(d.fIngreso) : "—") +
-          "</td><td>" + (d.fPromDep ? T.fechaTxt(d.fPromDep) : "—") + "</td><td>" + (d.indDep ? '<span class="pill ' + (d.opDep ? "ok" : "ma") + '">' + d.indTxt + "</span>" : "—") + "</td></tr>";
-      }).join("") : "<tr><td>No hay requerimientos pendientes en esta selección.</td></tr>";
   }
 
   /* ===================== 7. DETALLE ===================== */
@@ -509,9 +539,15 @@
   var CTX = T.montar({
     clave: "requerimientos", hojas: HOJAS,
     nombre: "Tablero de requerimientos",
-    nombresPestanas: ["¿Cómo vamos?", "¿Cuánto llega?", "¿De dónde llegan?", "¿Quién los pide?", "¿Qué piden?", "¿Quién responde?", "Uno por uno"],
+    nombresPestanas: ["¿Cómo vamos?", "¿Cuánto llega?", "¿De dónde llegan?", "¿Quién los pide?", "¿Qué piden?", "¿Cómo se comparan?", "Uno por uno", "¿Cómo va cada analista?", "¿Qué está pendiente?"],
     tonos: [{ c: "#2E8B8B", t: "#EDF7F7" }, { c: "#3B4C9E", t: "#F1F3FC" }, { c: "#6B8E23", t: "#F4F7EC" }, { c: "#8E5BA6", t: "#F7F1FA" },
-            { c: "#C77D2E", t: "#FCF4EA" }, { c: "#2F6FA8", t: "#EFF5FB" }, { c: "#B04A6E", t: "#FBF0F4" }],
+            { c: "#C77D2E", t: "#FCF4EA" }, { c: "#2F6FA8", t: "#EFF5FB" }, { c: "#B04A6E", t: "#FBF0F4" }, { c: "#0B2E6F", t: "#EEF2FA" }, { c: "#C0392B", t: "#FBEFEE" }],
+    vistas: [
+      { k: "estrategica", t: "Vista estratégica", d: "estado general, oportunidad y resultados", ico: "bandera", tabs: [1, 2, 3, 4, 5, 9, 7] },
+      { k: "analista", t: "Vista por analista", d: "desempeño individual y pendientes", ico: "gente", tabs: [8, 9, 6, 7] }
+    ],
+    /* el analista elegido no se arrastra a la vista estratégica: allí se ve toda la Dirección */
+    alVista: function (k, ctx) { if (k === "estrategica" && ctx.filtro.analista) ctx.ponerFiltro("analista", ctx.filtro.analista); },
     mapear: mapear,
     filtros: [
       { campo: "anio", todos: "Todos los años", orden: function (a, b) { return b - a; } },
@@ -525,7 +561,7 @@
       var a = 0; datos.forEach(function (d) { if (+d.anio > a) a = +d.anio; });
       return { anio: a ? String(a) : "" };
     },
-    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6, 7: tab7 },
+    pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6, 7: tab7, 8: tab8, 9: tab9 },
     alcance: function (f, total, hay, F) {
       var p = [];
       if (F.anio) p.push(F.anio);
