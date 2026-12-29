@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="robots" content="noindex">
+<title>Un día en la red presencial · Experiencia Presencial</title>
+<link rel="stylesheet" href="mundo/mundo.css?v=1">
+</head>
+<body class="sin-datos cargando">
+<canvas id="lienzo" aria-label="Recorrido en 3D"></canvas>
+<div id="letreros" aria-hidden="true"></div>
+
+<header>
+  <a class="marca" href="tableros.html" title="Ir a los tableros"><svg viewBox="0 0 24 28" fill="#fff" aria-hidden="true"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg></a>
+  <div class="reloj con"><svg viewBox="0 0 220 66" aria-hidden="true"><path d="M14 58A96 46 0 0 1 206 58" fill="none"/><g id="astro"><circle r="13" class="hal"/><circle r="7" class="cue"/></g></svg><span id="hora"></span></div>
+  <button id="b-son" class="son" aria-pressed="false" aria-label="Sonido" title="Poner el sonido"><i></i><i></i><i></i><i></i></button>
+</header>
+<nav id="puntos" class="con" aria-label="Paradas"></nav>
+
+<main>
+  <section class="parada on" id="p-0"><div class="pega ini">
+    <h1>Un día en la red presencial</h1>
+    <p class="con">Siete paradas armadas con los datos de la Dirección. Baje para viajar: amanece con los afiliados y anochece con la música del año.</p>
+    <div class="fila con"><button class="bt" id="b-con">Entrar con sonido</button><button class="bt sec" id="b-sin">Entrar en silencio</button></div>
+    <p class="sin">Un recorrido en 3D por los datos de la Dirección. Enlace el archivo de datos centralizado para armarlo. Se lee en este equipo y no se envía a ninguna parte.</p>
+    <div class="fila sin"><button class="bt" id="b-enl">Enlazar archivo de datos</button></div>
+    <p id="err" role="status"></p>
+    <p id="aviso-3d" hidden>Este navegador no puede mostrar gráficos 3D. <a href="tableros.html">Ver los tableros</a></p>
+  </div></section>
+  <section class="parada con" id="p-1"><div class="pega"><div class="tar" id="c-1"></div></div></section>
+  <section class="parada con" id="p-2"><div class="pega"><div class="tar" id="c-2"></div></div></section>
+  <section class="parada con" id="p-3"><div class="pega"><div class="tar" id="c-3"></div></div></section>
+  <section class="parada con" id="p-4"><div class="pega"><div class="tar" id="c-4"></div></div></section>
+  <section class="parada con" id="p-5"><div class="pega"><div class="tar" id="c-5"></div></div></section>
+  <section class="parada con" id="p-6"><div class="pega"><div class="tar" id="c-6"></div></div></section>
+  <section class="parada con" id="p-7"><div class="pega"><div class="tar" id="c-7"></div></div></section>
+  <section class="parada con" id="p-8"><div class="pega"><div class="tar" id="c-8"></div></div></section>
+</main>
+
+<aside id="ficha" aria-live="polite"></aside>
+<div id="cuenta" aria-hidden="true"></div>
+<div id="lib" role="status"><span id="lib-t"></span><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="lib-x" class="bt">Salir</button></div>
+<div id="tip"></div><datalist id="l-of"></datalist>
+<div class="lee"><i></i><i></i><i></i><span>Armando el recorrido</span></div>
+
+<div hidden><div id="aviso-dep"></div><input type="hidden" id="buscar6"></div>
+<script src="tableros-lista.js?v=9"></script>
+<script src="mapa-colombia.js?v=3"></script>
+<script src="lector-xlsx.js?v=2"></script>
+<script src="datos-dep.js?v=7"></script>
+<script src="datos-proyectos.js?v=2"></script>
+<script src="tablero-motor.js?v=14"></script>
+<script src="mundo/datos.js?v=1"></script>
+<script src="tablero-portafolio.js?v=19"></script>
+<script src="tablero-capacidad.js?v=11"></script>
+<script src="tablero-requerimientos.js?v=7"></script>
+<script src="tablero-proyectos.js?v=5"></script>
+<script src="tablero-quejas.js?v=1"></script>
+<script src="tablero-mejora.js?v=8"></script>
+<script src="mundo/tres.min.js?v=1"></script>
+<script src="mundo/sonido.js?v=1"></script>
+<script src="mundo/escenas.js?v=1"></script>
+<script src="mundo/mundo.js?v=1"></script>
+</body>
+</html>
