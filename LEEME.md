@@ -21,11 +21,12 @@ volverlos a subir.
 |---|---|---|
 | `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
 | `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
-| `tableros.html` | Tableros de control | `#subprocesos` `#requerimientos` `#mejora` `#proyectos` `#filas` |
-| `tablero-portafolio.html` | Tablero de portafolio (con la misma barra de pestañas) | |
+| `tableros.html` | Inicio de los tableros: mapa, avisos y cifras de cada uno. Con `#clave` lleva directo a ese tablero | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
+| `tablero-portafolio.html` | Tablero de portafolio | |
 | `tablero-requerimientos.html` | Tablero de requerimientos | |
 | `tablero-mejora.html` | Tablero de planes de mejora | |
 | `tablero-capacidad.html` | Tablero de capacidad operativa y novedades | |
+| `tablero-proyectos.html`, `tablero-filas.html`, `tablero-pac.html`, `tablero-quejas.html` | Tableros de proyectos, gestión de filas, PAC y quejas | |
 | `app-presentaciones.html` | Entrada del generador de presentaciones | |
 | `guia-edicion.html` | Guía de mantenimiento | |
 | `index.html`, `404.html` | Redirigen la raíz y los enlaces antiguos a su pestaña nueva | |
@@ -36,7 +37,7 @@ volverlos a subir.
 |---|---|
 | `contenido.js` | Textos y colores de los 4 subprocesos |
 | `contenido-modelos.js` | Textos y colores de los 6 modelos, y el bloque `ENFOQUE_DIFERENCIAL` que se muestra en todos |
-| `tableros-lista.js` | Nombre, orden, color y destino de los 6 tableros |
+| `tableros-lista.js` | Nombre, orden, color y destino de los 8 tableros |
 
 ### Motor (normalmente no se toca)
 
@@ -45,7 +46,8 @@ volverlos a subir.
 | `estilos.css`, `unificado.css` | Diseño general y barra de pestañas |
 | `pagina-conocimiento.js` | Arma `conocimiento.html` |
 | `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
-| `pagina-tableros.js` | Arma `tableros.html` |
+| `tablero-inicio.js`, `tablero-inicio.css` | Arman `tableros.html` con las mismas cuentas de cada tablero |
+| `diseno.css`, `diseno.js`, `outfit.woff2` | Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador y modo presentación |
 | `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
 | `tablero-motor.js`, `tablero-graficos.css` | Piezas comunes de los tableros de requerimientos y planes de mejora |
 | `tablero-requerimientos.js`, `tablero-mejora.js`, `tablero-capacidad.js` | Lectura del Excel, indicadores y gráficos de cada tablero (bloque CONFIG al inicio) |

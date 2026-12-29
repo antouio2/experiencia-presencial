@@ -84,7 +84,7 @@
     <tr><th>Página</th><th>Qué contiene</th><th>Enlaces directos</th></tr>
     <tr><td><code>conocimiento.html</code></td><td>Los 4 subprocesos y los 6 modelos de atención. Dentro de los subprocesos solo se navega entre subprocesos, y dentro de los modelos solo entre modelos.</td><td><code>#arquitectura</code> <code>#control</code> <code>#operativa</code> <code>#informacion</code><br><code>#oaa</code> <code>#paf</code> <code>#paa</code> <code>#pod</code> <code>#ait</code> <code>#abt</code></td></tr>
     <tr><td><code>simulador.html</code></td><td>Los 6 simuladores en una sola vista, con selector de modelo.</td><td><code>#oaa</code> … <code>#abt</code></td></tr>
-    <tr><td><code>tableros.html</code></td><td>Los tableros de control. El de portafolio vive en su propia página (<code>tablero-portafolio.html</code>) con la misma barra de pestañas.</td><td><code>#proyectos</code> <code>#filas</code> <code>#pac</code> <code>#quejas</code> <code>#requerimientos</code> <code>#mejora</code></td></tr>
+    <tr><td><code>tableros.html</code></td><td>El inicio de los tableros, con el mapa, los avisos y las cifras de cada uno. Cada tablero vive en su propia página (<code>tablero-…html</code>) y con <code>#clave</code> se entra directo a él.</td><td><code>#portafolio</code> <code>#capacidad</code> <code>#proyectos</code> <code>#filas</code> <code>#pac</code> <code>#quejas</code> <code>#requerimientos</code> <code>#mejora</code></td></tr>
   </table>
   <p>Cada tarjeta de SharePoint apunta a la página con su <code>#clave</code> al final, y así abre directamente en la pestaña que corresponde.</p>
 </div></section>
@@ -99,7 +99,8 @@
     <tr><td><code>unificado.css</code></td><td>Barra de pestañas y bloques propios de las páginas unificadas (enfoque diferencial, por ejemplo).</td></tr>
     <tr><td><code>pagina-conocimiento.js</code></td><td>Arma <code>conocimiento.html</code>: subprocesos a partir de <code>contenido.js</code> y modelos a partir de <code>contenido-modelos.js</code>.</td></tr>
     <tr><td><code>pagina-simuladores.js</code></td><td>Arma <code>simulador.html</code>: pestañas, título e introducción de cada simulador.</td></tr>
-    <tr><td><code>pagina-tableros.js</code></td><td>Arma <code>tableros.html</code>.</td></tr>
+    <tr><td><code>tablero-inicio.js</code>, <code>tablero-inicio.css</code></td><td>Arman <code>tableros.html</code> con las mismas cuentas de cada tablero.</td></tr>
+    <tr><td><code>diseno.css</code>, <code>diseno.js</code>, <code>outfit.woff2</code></td><td>Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador y modo presentación.</td></tr>
     <tr><td><code>tablero-portafolio.js</code>, <code>tablero.css</code>, <code>mapa-colombia.js</code>, <code>lector-xlsx.js</code>, <code>datos-dep.js</code></td><td>Tablero de portafolio: gráficos, diseño, mapa y lectura del Excel.</td></tr>
     <tr><td><code>tablero-motor.js</code>, <code>tablero-graficos.css</code></td><td>Piezas comunes de los tableros de requerimientos y planes de mejora: gráficos, semáforos, dibujos, filtros, menú, PDF y exportación.</td></tr>
     <tr><td><code>tablero-requerimientos.js</code></td><td>Tablero de requerimientos. Al inicio está el bloque CONFIG: nombres de columnas del Excel y metas del semáforo (oportunidad 95–97%, calidad 98–99%, reiteración máx. 10%).</td></tr>
