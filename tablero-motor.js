@@ -307,7 +307,7 @@ window.TableroDEP = (function () {
   }
 
   /* ===================== COLUMNAS POR MES ===================== */
-  /* o = {etiquetas:[], barras:[{n,v:[],c}], linea:{n,v:[],c}, meta:{v,t}, pct:bool, promedio:bool} */
+  /* o = {etiquetas:[], barras:[{n,v:[],c}], linea:{n,v:[],c}, meta:{v,t}, pct:bool, promedio:bool, fmt:fn (opcional)} */
   function columnas(cont, o) {
     var W = Math.max(420, Math.min(1100, Math.round(cont.clientWidth || 640))), H = W < 700 ? 250 : 270, ml = 40, mr = o.meta ? 84 : 12, mt = 18, mb = 32;
     var n = o.etiquetas.length, gw = (W - ml - mr) / n;
@@ -323,7 +323,7 @@ window.TableroDEP = (function () {
       max = paso * 4;
     }
     var y = function (v) { return mt + (H - mt - mb) * (1 - v / max); };
-    var fmt = function (v) { return o.pct ? Math.round(v) + "%" : mil(v); };
+    var fmt = o.fmt || function (v) { return o.pct ? Math.round(v) + "%" : mil(v); };
     var g = "";
     for (var i = 0; i <= 4; i++) {
       var vv = max * i / 4;
@@ -584,6 +584,8 @@ window.TableroDEP = (function () {
       ppt: {1: fn(f, ctx) -> [diapositivas], ...}   (opcional)
       vistas: [{k, t, d, tabs:[1,2]}]   (opcional) grupos de pestañas; una pestaña puede estar en varias
       alVista: function(k, ctx)          (opcional) al cambiar de vista
+      deVista: function(fila, vista)     (opcional) cuando cada vista trabaja con filas distintas
+      filtros[].vistas: ["k", ...]       (opcional) vistas en las que aparece y se aplica ese filtro
       alcance: function(f, total, hayFiltro, F) -> texto,
       exportar: {cols:[{k,t}], archivo}
     }
@@ -604,8 +606,10 @@ window.TableroDEP = (function () {
     };
 
     /* ¿la fila cumple el filtro x? Los de selección múltiple guardan los valores unidos con "|" */
+    function activo(x) { return !x.vistas || !VISTA || x.vistas.indexOf(VISTA.k) >= 0; }
+    function enVista(d) { return !cfg.deVista || !VISTA || cfg.deVista(d, VISTA.k); }
     function coincide(d, x) {
-      var v = FILTRO[x.campo]; if (!v) return true;
+      var v = FILTRO[x.campo]; if (!v || !activo(x)) return true;
       if (x.multiple) return v.split("|").indexOf(String(d[x.campo])) >= 0;
       return String(d[x.campo]) === v;
     }
@@ -613,6 +617,7 @@ window.TableroDEP = (function () {
     function base(excluir) {
       excluir = excluir || [];
       return DATOS.filter(function (d) {
+        if (!enVista(d)) return false;
         for (var i = 0; i < cfg.filtros.length; i++) {
           if (excluir.indexOf(cfg.filtros[i].campo) >= 0) continue;
           if (!coincide(d, cfg.filtros[i])) return false;
@@ -625,6 +630,7 @@ window.TableroDEP = (function () {
     function listaOpc(x) {
       var s = {};
       DATOS.forEach(function (d) {
+        if (!enVista(d)) return;
         if (x.cascada) for (var i = 0; i < cfg.filtros.length; i++) {
           var y = cfg.filtros[i]; if (y !== x && y.cascada && !coincide(d, y)) return;
         }
@@ -632,11 +638,11 @@ window.TableroDEP = (function () {
       });
       return Object.keys(s).sort(x.orden || function (a, b) { return a.localeCompare(b, "es"); });
     }
-    function hayFiltro() { return cfg.filtros.some(function (x) { return FILTRO[x.campo]; }); }
+    function hayFiltro() { return cfg.filtros.some(function (x) { return activo(x) && FILTRO[x.campo]; }); }
     ctx.base = base;
     /* texto de los filtros elegidos, para el PDF y las presentaciones */
     ctx.filtrosTexto = function () {
-      var p = cfg.filtros.filter(function (x) { return FILTRO[x.campo]; }).map(function (x) {
+      var p = cfg.filtros.filter(function (x) { return activo(x) && FILTRO[x.campo]; }).map(function (x) {
         var et = ($("f-" + x.campo) && $("f-" + x.campo).closest(".tb-f")) ? $("f-" + x.campo).closest(".tb-f").querySelector("label").textContent : x.campo;
         var vs = x.multiple ? FILTRO[x.campo].split("|") : [FILTRO[x.campo]];
         return et + ": " + vs.map(function (v) { return x.bonito ? x.bonito(v) : v; }).join(", ");
@@ -653,6 +659,7 @@ window.TableroDEP = (function () {
     function irVista(k) {
       var v = cfg.vistas.filter(function (x) { return x.k === k; })[0]; if (!v) return;
       var previa = VISTA.k; VISTA = v;
+      if (cfg.deVista) opciones();
       irA(ULTIMA[k] || v.tabs[0]);
       if (cfg.alVista && previa !== k) cfg.alVista(k, ctx);
       try { var u = new URL(location.href); u.searchParams.set("vista", k); history.replaceState(null, "", u); } catch (e) {}
@@ -663,6 +670,7 @@ window.TableroDEP = (function () {
       Array.prototype.forEach.call(document.querySelectorAll(".tb-tab"), function (b) {
         var i = VISTA.tabs.indexOf(+b.getAttribute("data-t")); b.classList.toggle("oculto", i < 0); b.style.order = i;
       });
+      cfg.filtros.forEach(function (x) { if (x.vistas && $("f-" + x.campo)) $("f-" + x.campo).closest(".tb-f").classList.toggle("oculto", !activo(x)); });
       $("btn-pdf-vista").textContent = "PDF de esta pestaña"; $("btn-pdf-todo").textContent = "PDF de la " + VISTA.t.toLowerCase();
       $("btn-ppt-vista").textContent = "PPTX de esta pestaña"; $("btn-ppt-todo").textContent = "PPTX de la " + VISTA.t.toLowerCase();
     }
@@ -671,7 +679,7 @@ window.TableroDEP = (function () {
 
     function render() {
       var f = base();
-      $("alcance").textContent = cfg.alcance(f, DATOS.length, hayFiltro(), FILTRO);
+      $("alcance").textContent = cfg.alcance(f, cfg.deVista ? DATOS.filter(enVista).length : DATOS.length, hayFiltro(), FILTRO, VISTA && VISTA.k);
       try { cfg.pintar[TAB](f, ctx); }
       catch (e) { if (window.console) console.error(e); }
     }
@@ -679,7 +687,7 @@ window.TableroDEP = (function () {
     function irA(n) {
       TAB = n;
       if (VISTA) {
-        if (VISTA.tabs.indexOf(n) < 0) VISTA = cfg.vistas.filter(function (v) { return v.tabs.indexOf(n) >= 0; })[0] || VISTA;
+        if (VISTA.tabs.indexOf(n) < 0) { VISTA = cfg.vistas.filter(function (v) { return v.tabs.indexOf(n) >= 0; })[0] || VISTA; if (cfg.deVista) opciones(); }
         ULTIMA[VISTA.k] = n; pintarVista();
       }
       var tn = cfg.tonos[n - 1] || cfg.tonos[0];
@@ -725,7 +733,7 @@ window.TableroDEP = (function () {
       for (var pasada = 0; pasada < 4; pasada++) {
         var cambio = false;
         cfg.filtros.forEach(function (x) {
-          var cur = FILTRO[x.campo] || ""; if (!cur) return;
+          var cur = FILTRO[x.campo] || ""; if (!cur || !activo(x)) return;
           var lista = listaOpc(x);
           if (x.multiple) {
             var ok = cur.split("|").filter(function (v) { return lista.indexOf(v) >= 0; }).join("|");
@@ -734,7 +742,7 @@ window.TableroDEP = (function () {
         });
         if (!cambio) break;
       }
-      cfg.filtros.forEach(pintarOpciones);
+      cfg.filtros.filter(activo).forEach(pintarOpciones);
     }
 
     var primeraVez = true;
@@ -789,7 +797,8 @@ window.TableroDEP = (function () {
 
     /* ---------- exportar ---------- */
     function exportar() {
-      var f = base(), cols = cfg.exportar.cols;
+      var ex = cfg.exportar.cols ? cfg.exportar : cfg.exportar[VISTA.k], f = base(), cols = ex.cols;
+      if (ex.filtrar) f = f.filter(ex.filtrar);
       var csv = [cols.map(function (c) { return c.t; }).join(";")].concat(f.map(function (d) {
         return cols.map(function (c) {
           var v = d[c.k]; if (v instanceof Date) v = v.toLocaleDateString("es-CO");
@@ -798,7 +807,7 @@ window.TableroDEP = (function () {
       })).join("\r\n");
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-      a.download = cfg.exportar.archivo; a.click();
+      a.download = ex.archivo; a.click();
     }
 
     function imprimir(todo) {
@@ -897,7 +906,7 @@ window.TableroDEP = (function () {
         });
       });
       $("f-limpiar").addEventListener("click", function () {
-        cfg.filtros.forEach(function (x) { FILTRO[x.campo] = ""; });
+        cfg.filtros.filter(activo).forEach(function (x) { FILTRO[x.campo] = ""; });
         opciones(); render();
       });
 
