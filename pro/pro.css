@@ -117,6 +117,9 @@ body.px .hoja-h .chip.on,body.px .hoja-h .chip:hover{background:#fff;color:var(-
 
 /* ==================== TARJETAS DE CIFRAS ==================== */
 body.px .tb-kpis{grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:14px;margin-bottom:18px;perspective:1300px}
+body.px .tb-kpis:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}body.px .tb-kpis:has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1500px){body.px .tb-kpis:has(>:nth-child(6):last-child) .kpi{padding:17px 15px}body.px .tb-kpis:has(>:nth-child(6):last-child) .kpi .n{font-size:1.75rem}body.px .tb-kpis:has(>:nth-child(6):last-child) .kpi-ico{width:30px;height:30px;right:11px;top:11px}}
+@media(max-width:1240px){body.px .tb-kpis:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 body.px .kpi{--k1:#0B2E6F;--k2:#1C62DB;--k3:#25C4E8;isolation:isolate;border:0;border-radius:22px;padding:19px 20px 18px;min-height:142px;color:#fff;overflow:hidden;
   background:radial-gradient(75% 95% at 100% 0%,color-mix(in oklab,var(--k2) 60%,var(--k3)) 0%,transparent 72%),linear-gradient(140deg,var(--k1),var(--k2));
   box-shadow:0 20px 34px -24px var(--k1);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--suave),box-shadow .4s;will-change:transform}
@@ -381,6 +384,7 @@ body.px .tb-top .wrap{flex-wrap:nowrap}body.px .tb-top .wrap>*{flex:none}body.px
 @media(max-width:1400px){.px-b:not(.pri) .tx{display:none}}
 @media(max-width:1250px){body.px .bar,body.px .lp,body.px .apl-f{grid-template-columns:minmax(84px,30%) minmax(40px,1fr) 84px;gap:8px}}
 @media(max-width:1180px){body.px .tb-top h1{font-size:1.3rem!important}.px-b .tx{display:none}.px-b kbd{display:none}}
+@media(max-height:780px) and (min-width:821px){.riel{padding:10px 10px 8px;gap:1px}.riel-m{height:46px;margin-bottom:4px}.riel-m span{width:40px;height:40px}.riel a.rl{padding:6px 4px 5px;gap:3px;font-size:10.8px;border-radius:13px}.riel a.rl svg{width:20px;height:20px}}
 @media(max-width:820px){
   body.px .tb-top .wrap{flex-wrap:wrap;gap:8px}body.px .tb-top h1{flex:1 1 100%!important}body.px .tb-top .tb-sp{display:none}body.px .tb-top .tb-corte{flex:1 1 auto;order:9;font-size:12px}
   body.px{padding-left:0;padding-bottom:78px}
@@ -389,7 +393,7 @@ body.px .tb-top .wrap{flex-wrap:nowrap}body.px .tb-top .wrap>*{flex:none}body.px
   body.px .wrap{padding:0 16px}
   body.px .vistas{display:grid;grid-auto-flow:row;grid-auto-columns:auto}
   body.px .hoja-h{padding:22px 20px;border-radius:22px}body.px .ilu{display:none}
-  body.px .tb-kpis{grid-template-columns:1fr 1fr;gap:10px}body.px .kpi{padding:15px;min-height:128px}body.px .kpi .n{font-size:1.72rem}body.px .kpi.largo .n{font-size:1.25rem}
+  body.px .tb-kpis,body.px .tb-kpis:has(>:nth-child(5)){grid-template-columns:1fr 1fr!important;gap:10px}body.px .kpi{padding:15px;min-height:128px}body.px .kpi .n{font-size:1.72rem}body.px .kpi.largo .n{font-size:1.25rem}
   body.px .kpi.txt .n{font-size:1.05rem;padding-right:30px}body.px .kpi-ico{width:28px;height:28px;right:10px;top:10px}
   body.px .panelx{padding:18px 16px}body.px .bar,body.px .lp,body.px .apl-f,body.px .largas .bar{grid-template-columns:minmax(96px,34%) 1fr 78px}
   body.px .tb-tabla .cab{flex-wrap:wrap}body.px .tb-tabla .cab input{min-width:0;width:100%}

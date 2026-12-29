@@ -168,7 +168,7 @@ window.PX = (function () {
   function pulir() {
     var h = hojaActiva(); if (!h) return;
     var tc = parseInt(getComputedStyle(D.documentElement).getPropertyValue("--tabc").trim().slice(1), 16) || 0; D.documentElement.classList.toggle("calido", (tc >> 16) > (tc & 255) + 40);
-    var tp = +PEDIDA; if (tp) { PEDIDA = 0; if (D.querySelector('.tb-tab[data-t="' + tp + '"]')) { CTX.irA(tp); return pulir(); } }
+    var tp = +PEDIDA; if (tp && CTX.datos().length) { PEDIDA = 0; if (D.querySelector('.tb-tab[data-t="' + tp + '"]')) { CTX.irA(tp); return pulir(); } }
     indexar();
     todos(".kpi", h).forEach(function (k, i) {
       if (k._px) return; k._px = 1; var n = k.querySelector(".n"); if (!n) return;
