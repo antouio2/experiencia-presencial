@@ -83,7 +83,7 @@
     var SOB = null, por = {};
     D.muni.forEach(function (d) { var x = por[d.dm] = por[d.dm] || { n: d.dt, k: d.d, a: 0, m: 0, c: 0, s: 0 }; x.a += d.a; x.m++; if (d.hay) x.c++; else x.s += d.a; });
     return {
-      g: g, cam: { r: 126, yaw: .32, pitch: .82, y: -2 }, radio: 62, figuras: P.length,
+      g: g, cam: { r: 142, yaw: .32, pitch: .82, y: -5 }, radio: 62, figuras: P.length,
       entra: function () { if (T0 < 0) T0 = AT; },
       modo: function (k) { MOD = k; pinta(); S.toque(k === "sin" ? 60 : 72, .2); },
       tic: function (dt, t) {
@@ -412,7 +412,7 @@
           pos = e / COM; var j = Math.floor(pos); if (j !== yo.j && j >= 0 && j < N) { yo.j = j; api.aviso("musica-mes", j); } if (pos >= N) { yo.para(); S.aplauso(1.6); }
         } else pos = -1;
         agu.visible = SUE; agu.rotation.y = -(-Math.PI / 2 + Math.max(0, pos) / N * AB);
-        BA.forEach(function (b, i) { var v = pos >= 0 ? pos - (b.j + b.s / SUB) : -1, on = v >= 0 && v < .5 ? 1 - v * 2 : 0; b.b += (on - b.b) * Math.min(1, dt * 14); var res = CALMA ? 0 : .06 * Math.sin(t * 1.4 + b.a * 3 + b.k); O.position.set(Math.cos(b.a) * b.r, 0, Math.sin(b.a) * b.r); O.rotation.set(0, -b.a, 0); O.scale.set(1.9, b.h * (1 + res + b.b * .28), b.r * AB / N / SUB * .56); O.updateMatrix(); M.setMatrixAt(i, O.matrix); K.copy(b.c).multiplyScalar(SUE ? .45 + (v >= .5 ? .3 : 0) + b.b * 2.4 : .95); M.setColorAt(i, K); });
+        BA.forEach(function (b, i) { var v = pos >= 0 ? pos - (b.j + b.s / SUB) : -1, on = v >= 0 && v < .5 ? 1 - v * 2 : 0; b.b += (on - b.b) * Math.min(1, dt * 14); var res = CALMA ? 0 : .06 * Math.sin(t * 1.4 + b.a * 3 + b.k); O.position.set(Math.cos(b.a) * b.r, 0, Math.sin(b.a) * b.r); O.rotation.set(0, -b.a, 0); O.scale.set(1.9, b.h * (1 + res + b.b * .28), b.r * AB / N / SUB * .56); O.updateMatrix(); M.setMatrixAt(i, O.matrix); K.copy(b.c).multiplyScalar(SUE ? .6 + (v >= .5 ? .5 : 0) + b.b * 2.6 : 1.7); M.setColorAt(i, K); });
         M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = true;
         for (var i = 0; i < 60; i++) { var a = i / 60 * 6.283 + t * .05, r = 6.6 + (i % 2) * 1.2 - (i % 3) * 1.6; O.position.set(Math.cos(a) * r, SUE && !CALMA ? Math.abs(Math.sin((t - T0) / COM * Math.PI * 4 / 2 + i % 2 * 1.57)) * 1.1 : 0, Math.sin(a) * r); O.rotation.set(0, -a + Math.PI / 2, SUE ? Math.sin(t * 6 + i) * .15 : 0); O.scale.setScalar(1.1); O.updateMatrix(); FI.setMatrixAt(i, O.matrix); } FI.instanceMatrix.needsUpdate = true;
       },
