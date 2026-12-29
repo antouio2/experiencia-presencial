@@ -777,5 +777,6 @@
              { k: "estT", t: "Estado del tiempo" }, { k: "estOf", t: "Estado de la oficina" }, { k: "fUlt", t: "Último seguimiento" }, { k: "ultTxt", t: "Qué se registró" }]
     }
   });
-  window.PRY_DEP = { ctx: CTX, fases: function () { return FASES; }, hitos: function () { return HITOS; }, bitacora: function () { return BIT; } };
+  window.PRY_DEP = { ctx: CTX, fases: function () { return FASES; }, hitos: function () { return HITOS; }, bitacora: function () { return BIT; },
+    grupos: grupos, prom: prom, cuenta: cuenta, detenidos: detenidos, porTiempo: porTiempo, bitDe: bitDe, bonito: bonitoTxt, herr: herr, MODELOS: MODELOS, LUGARES: LUGARES, TIEMPOS: TIEMPOS, TONO_FASE: TONO_FASE, tablaCrono: function (f) { return f.filter(function (d) { return d.fIni; }).sort(function (a, b) { return b.avance - a.avance; }); } };
 })();

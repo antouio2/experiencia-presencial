@@ -390,33 +390,35 @@
   }
 
   /* ===================== 5. INCIDENTES: ¿CÓMO VAMOS? ===================== */
+  /* igual que en el Excel: un caso justificado no cuenta en el ANS */
+  function cuentaAns(d) { return d.justTxt !== "Justificado"; }
   function calcI(f) {
-    var n = f.filter(function (d) { return d.min != null; }), ok = cont(f, function (d) { return d.cumple; }), inc = cont(f, function (d) { return d.esInc; });
-    return { tot: f.length, inc: inc, req: f.length - inc, ok: ok, no: cont(f, function (d) { return d.ansTxt === "No cumple"; }), ab: cont(f, function (d) { return d.abierto; }), min: n.length ? suma(n, function (d) { return d.min; }) / n.length : null };
+    var n = f.filter(function (d) { return d.min != null; }), ev = cont(f, cuentaAns), ok = cont(f, function (d) { return d.cumple && cuentaAns(d); }), inc = cont(f, function (d) { return d.esInc; });
+    return { tot: f.length, inc: inc, req: f.length - inc, ev: ev, ju: f.length - ev, ok: ok, no: cont(f, function (d) { return d.ansTxt === "No cumple" && cuentaAns(d); }), ab: cont(f, function (d) { return d.abierto; }), min: n.length ? suma(n, function (d) { return d.min; }) / n.length : null };
   }
   function mesesI(f) { var s = {}; f.forEach(function (d) { if (d.mesI) s[d.mesI] = 1; }); return Object.keys(s).sort(); }
-  function apilaAns(gr) { return gr.map(function (g) { return { k: g.k, p: { ok: cont(g.f, function (d) { return d.cumple; }), no: cont(g.f, function (d) { return d.ansTxt === "No cumple"; }) } }; }); }
-  var P_ANS = [{ k: "ok", l: "Dentro del plazo", c: C_OK }, { k: "no", l: "Fuera del plazo", c: C_NO }];
-  function pieAns(q, t) { return mil(t) + "<small>" + p0(q.p.ok, t) + " cumple</small>"; }
+  function apilaAns(gr) { return gr.map(function (g) { return { k: g.k, p: { ok: cont(g.f, function (d) { return d.cumple && cuentaAns(d); }), no: cont(g.f, function (d) { return d.ansTxt === "No cumple" && cuentaAns(d); }), ju: cont(g.f, function (d) { return !cuentaAns(d); }) } }; }); }
+  var P_ANS = [{ k: "ok", l: "Dentro del plazo", c: C_OK }, { k: "no", l: "Fuera del plazo", c: C_NO }, { k: "ju", l: "Justificado, no cuenta", c: "#B9C4D4" }];
+  function pieAns(q, t) { return mil(t) + "<small>" + (q.p.ok + q.p.no ? p0(q.p.ok, q.p.ok + q.p.no) + " cumple" : "no cuentan") + "</small>"; }
   var C_EST = { "Cerrado": "#2E8B57", "Solucionado": "#2E8B8B", "Pendiente": "#C0392B", "Reactivado": "#E07A3F", "Anulado": "#B9C4D4" };
   function tab5(f, ctx) {
     var c = calcI(f), fm = ctx.base(["mesI"]), ms = mesesI(fm).slice(-13), todos = ctx.base(["justTxt"]), ju = todos.filter(function (d) { return d.justTxt === "Justificado"; });
     T.kpis($("k5"), [
-      { n: mil(c.tot), t: "Casos registrados", d: ctx.filtro.justTxt === "No justificado" ? "sin " + mil(ju.length) + " justificados" : "en la selección", ico: "sobre" },
+      { n: mil(c.tot), t: "Casos registrados", d: c.ju ? mil(c.ju) + " con justificación" : "en la selección", ico: "sobre" },
       { n: mil(c.inc), t: "Incidentes", d: p0(c.inc, c.tot) + " de los casos", c: "m", ico: "alerta" },
       { n: mil(c.req), t: "Requerimientos de servicio", d: c.req ? "por cada uno, " + (c.inc / c.req).toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " incidentes" : "", c: "c", ico: "doc" },
-      { n: p0(c.ok, c.tot), t: "Cumplen el ANS", d: mil(c.ok) + " de " + mil(c.tot) + " casos, primer nivel", c: "ok", ico: "check" },
+      { n: c.ev ? p0(c.ok, c.ev) : "—", t: "Cumplen el ANS", d: mil(c.ok) + " de " + mil(c.ev) + " que cuentan, primer nivel", c: "ok", ico: "check" },
       { n: horasTxt(c.min), t: "Tiempo promedio de atención", d: "por caso", c: "d", ico: "reloj" },
       { n: mil(c.ab), t: "Siguen abiertos", d: "pendientes o reactivados", c: c.ab ? "b" : "ok", ico: "bandera" }
     ]);
     var g = ms.map(function (m) { return calcI(fm.filter(function (d) { return d.mesI === m; })); });
     T.combinada($("cm5"), { etiquetas: ms.map(function (m) { return T.MESES[+m.slice(5) - 1]; }), etiquetasLargas: ms.map(mesLargo), apiladas: true,
       barras: [{ n: "Incidentes", c: "#0B2E6F", v: g.map(function (x) { return x.inc; }) }, { n: "Requerimientos de servicio", c: "#00A6A5", v: g.map(function (x) { return x.req; }) }],
-      linea: { n: "% que cumple el ANS", c: "#AB1036", v: g.map(function (x) { return x.tot ? pct(x.ok, x.tot) : null; }) } });
+      linea: { n: "% que cumple el ANS", c: "#AB1036", v: g.map(function (x) { return x.ev ? pct(x.ok, x.ev) : null; }) } });
     T.dona($("d5"), grupos(f, "estadoI").map(function (x) { return { l: x.k, v: x.f.length, c: C_EST[x.k] || "#8E5BA6" }; }), "casos");
     T.apiladas($("a5"), apilaAns(grupos(f, "tipoCaso")), P_ANS, { pie: pieAns });
     T.apiladas($("a5b"), apilaAns([["Hasta 1 hora", 0, 60], ["1 a 4 horas", 60, 240], ["4 a 24 horas", 240, 1440], ["1 a 3 días", 1440, 4320], ["Más de 3 días", 4320, 1e12]].map(function (r, i) { return { k: r[0], f: f.filter(function (d) { return d.min != null && (i ? d.min > r[1] : d.min >= 0) && d.min <= r[2]; }) }; })), P_ANS, { pie: pieAns });
-    $("t5j").textContent = mil(ju.length) + " de " + mil(todos.length) + " casos tienen una causa que justifica el tiempo y no cuentan en el ANS, igual que en el Excel. Con el filtro «Justificación» se pueden incluir.";
+    $("t5j").textContent = mil(ju.length) + " de " + mil(todos.length) + " casos tienen una causa que justifica el tiempo y no cuentan en el ANS, igual que en el Excel. Con el filtro «Justificación» se ven solo unos u otros.";
     T.barras($("b5"), T.agrupar(ju, "causa"), "#683065");
   }
 
@@ -446,7 +448,7 @@
     ]);
     T.apiladas($("a7"), apilaAns(gr.slice(0, 20)), P_ANS, { pie: pieAns });
     $("t7").innerHTML = '<tr><th>Oficina</th><th class="num">Casos</th><th class="num">Incidentes</th><th class="num">Cumplen ANS</th><th class="num">Tiempo promedio</th><th>Motivo más frecuente</th></tr>' + gr.slice(0, 20).map(function (g) {
-      var c = calcI(g.f), k = T.agrupar(g.f, "categoria")[0]; return "<tr><td><b>" + esc(g.k) + '</b></td><td class="num">' + mil(c.tot) + '</td><td class="num">' + mil(c.inc) + '</td><td class="num">' + p0(c.ok, c.tot) + '</td><td class="num">' + horasTxt(c.min) + "</td><td>" + esc(k.k) + "</td></tr>"; }).join("");
+      var c = calcI(g.f), k = T.agrupar(g.f, "categoria")[0]; return "<tr><td><b>" + esc(g.k) + '</b></td><td class="num">' + mil(c.tot) + '</td><td class="num">' + mil(c.inc) + '</td><td class="num">' + (c.ev ? p0(c.ok, c.ev) : "—") + '</td><td class="num">' + horasTxt(c.min) + "</td><td>" + esc(k.k) + "</td></tr>"; }).join("");
   }
 
   /* ===================== 8. UNO POR UNO (INCIDENTES) ===================== */
@@ -577,8 +579,6 @@
       { campo: "solTxt", todos: "Todos", vistas: ["mantenimientos"] },
       { campo: "faseTxt", todos: "Todos", vistas: ["mantenimientos"] }
     ],
-    /* igual que el Excel: los casos justificados no cuentan, salvo que se pidan */
-    defecto: function () { return { justTxt: "No justificado" }; },
     pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6, 7: tab7, 8: tab8, 9: tab9, 10: tab10, 11: tab11, 12: tab12 },
     alcance: function (f, total, hay, F, vista) {
       if (vista === "contrato") { var n = f.filter(function (d) { return !d.eje; }), t = {}; n.forEach(function (d) { t[d.num] = 1; }); return "Viendo " + (F.mes ? mesLargo(F.mes).toLowerCase() : "todo el contrato, con ejecución hasta " + mesLargo(B.ultimo).toLowerCase()) + " · " + mil(Object.keys(t).length) + " facturas"; }
@@ -590,6 +590,6 @@
       mantenimientos: { archivo: "mantenimientos-filas.csv", cols: [{ k: "caso", t: "Caso" }, { k: "oficina", t: "Oficina" }, { k: "regionalM", t: "Regional" }, { k: "deptoM", t: "Departamento" }, { k: "fCaso", t: "Fecha del caso" }, { k: "parte", t: "Parte" }, { k: "tipoM", t: "Tipo" }, { k: "elementoM", t: "Elemento" }, { k: "categoriaM", t: "Categoría" }, { k: "faseTxt", t: "Fase 1" }, { k: "escalTxt", t: "Escalado a" }, { k: "progTxt", t: "Programado" }, { k: "fVis", t: "Visita del proveedor" }, { k: "dProv", t: "Días hábiles del proveedor" }, { k: "fVisN", t: "Visita de Nueva EPS" }, { k: "dNeps", t: "Días hábiles de Nueva EPS" }, { k: "ansTxtM", t: "ANS" }, { k: "solTxt", t: "Solucionado" }, { k: "falta", t: "Qué falta" }, { k: "vVis", t: "Valor visita" }, { k: "vElem", t: "Valor elemento" }, { k: "falla", t: "Falla" }] }
     }
   });
-  window.FIL_DEP = { ctx: CTX, base: function () { return B; }, contrato: contrato, facturas: facturas, alertas: alertas, calcI: calcI, calcM: calcM, mesesI: mesesI, grupos: grupos, agrupaOf: agrupaOf, unicas: unicas, incidentesBase: incidentesBase,
+  window.FIL_DEP = { ctx: CTX, base: function () { return B; }, contrato: contrato, facturas: facturas, alertas: alertas, calcI: calcI, cuentaAns: cuentaAns, calcM: calcM, mesesI: mesesI, grupos: grupos, agrupaOf: agrupaOf, unicas: unicas, incidentesBase: incidentesBase,
     RUTA: RUTA, SEG: SEG, C_EST: C_EST, C_ESC: C_ESC, mm: mm, pesos: pesos, p1: p1, p0: p0, dec1: dec1, horasTxt: horasTxt, mesTxt: mesTxt, mesLargo: mesLargo, suma: suma, parte: parte, COLR: COLR };
 })();

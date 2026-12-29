@@ -12,8 +12,8 @@
   function k(l) { return l.map(function (x) { return x.k; }); }
   function v(l) { return l.map(function (x) { return x.v; }); }
   function n(l, f) { return l.filter(f).length; }
-  function nota(d) { return d === "No justificado" ? "Sin los casos justificados, igual que en el Excel." : "Incluye los casos según el filtro de justificación."; }
-  function ans(gr) { return [{ n: "Dentro del plazo", v: gr.map(function (g) { return n(g.f, function (d) { return d.cumple; }); }) }, { n: "Fuera del plazo", v: gr.map(function (g) { return n(g.f, function (d) { return d.ansTxt === "No cumple"; }); }) }]; }
+  function nota(d) { return d === "No justificado" ? "Sin los casos justificados, igual que en el Excel." : "Los casos justificados no cuentan en el ANS, igual que en el Excel."; }
+  function ans(gr) { return [{ n: "Dentro del plazo", v: gr.map(function (g) { return n(g.f, function (d) { return d.cumple && K.cuentaAns(d); }); }) }, { n: "Fuera del plazo", v: gr.map(function (g) { return n(g.f, function (d) { return d.ansTxt === "No cumple" && K.cuentaAns(d); }); }) }]; }
   var PPT = {};
 
   PPT[1] = function (f, ctx) {
@@ -62,9 +62,9 @@
   PPT[5] = function (f, ctx) {
     var c = K.calcI(f), fm = ctx.base(["mesI"]), ms = K.mesesI(fm).slice(-13), g = ms.map(function (m) { return K.calcI(fm.filter(function (d) { return d.mesI === m; })); }), cats = ms.map(K.mesTxt), es = K.grupos(f, "estadoI"), ti = K.grupos(f, "tipoCaso");
     return [
-      { titulo: "¿Cómo vamos con los casos?", sub: nota(ctx.filtro.justTxt), kpis: [{ n: mil(c.tot), t: "Casos" }, { n: mil(c.inc), t: "Incidentes", c: "m" }, { n: mil(c.req), t: "Requerimientos de servicio", c: "c" }, { n: K.p0(c.ok, c.tot), t: "Cumplen el ANS", c: "ok" }, { n: K.horasTxt(c.min), t: "Tiempo promedio", c: "d" }],
+      { titulo: "¿Cómo vamos con los casos?", sub: nota(ctx.filtro.justTxt), kpis: [{ n: mil(c.tot), t: "Casos" }, { n: mil(c.inc), t: "Incidentes", c: "m" }, { n: mil(c.req), t: "Requerimientos de servicio", c: "c" }, { n: c.ev ? K.p0(c.ok, c.ev) : "—", t: "Cumplen el ANS", c: "ok" }, { n: K.horasTxt(c.min), t: "Tiempo promedio", c: "d" }],
         izq: { tipo: "col", titulo: "Casos por mes", cats: cats, colores: [AZ, TE], series: [{ n: "Incidentes", v: g.map(function (x) { return x.inc; }) }, { n: "Requerimientos de servicio", v: g.map(function (x) { return x.req; }) }] } },
-      { titulo: "Cumplimiento del ANS", sub: "Porcentaje atendido dentro del plazo", izq: { tipo: "col", titulo: "Casos dentro del plazo (%)", cats: cats, pct: true, max: 100, colores: [OK], series: [{ n: "Dentro del plazo", v: g.map(function (x) { return x.tot ? Math.round(x.ok / x.tot * 1000) / 10 : null; }) }] } },
+      { titulo: "Cumplimiento del ANS", sub: "Porcentaje atendido dentro del plazo", izq: { tipo: "col", titulo: "Casos dentro del plazo (%)", cats: cats, pct: true, max: 100, colores: [OK], series: [{ n: "Dentro del plazo", v: g.map(function (x) { return x.ev ? Math.round(x.ok / x.ev * 1000) / 10 : null; }) }] } },
       { titulo: "Estado y tipo de caso", sub: "En la selección actual", izq: { tipo: "dona", titulo: "En qué estado están", cats: k(es), series: [{ n: "Casos", v: es.map(function (x) { return x.f.length; }) }], centro: { n: mil(c.tot), t: "casos" } },
         der: { tipo: "apilada", titulo: "ANS por tipo de caso", cats: k(ti), series: ans(ti), colores: [OK, NO] } }
     ];

@@ -289,5 +289,5 @@
              { k: "esp", t: "Espera (segundos)" }, { k: "ate", t: "Atención (segundos)" }]
     }
   });
-  window.PAC_DEP = { ctx: CTX, calc: calc };
+  window.PAC_DEP = { ctx: CTX, calc: calc, prom: prom, mediana: mediana, mmss: mmss, minTxt: minTxt, periodo: periodo, porMes: porMes, grupos: grupos, rangoEdad: rangoEdad, ordenGr: ordenGr, EDADES: EDADES, DIAS: DIAS };
 })();

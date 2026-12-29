@@ -253,15 +253,20 @@
 
   /* ============ PIEZAS COMUNES DE LAS DOS VISTAS ============ */
   /* el año (o la selección sin mes) y el mes elegido; si no hay, el último mes con datos */
+  /* las gráficas por mes son siempre de un solo año: el elegido o, sin filtro, el más reciente */
+  function delAnio(ctx) {
+    var fm = ctx.base(["mes", "semana"]), a = ctx.filtro.anio || fm.reduce(function (s, d) { return d.anio > s ? d.anio : s; }, "");
+    return { anio: +a || 0, f: ctx.filtro.anio ? fm : fm.filter(function (d) { return d.anio === a; }), de: ctx.filtro.anio || !a ? "" : " de " + a };
+  }
   function periodos(ctx) {
-    var fm = ctx.base(["mes", "semana"]), meses = mesesDe(fm), m = +ctx.filtro.mes || meses[meses.length - 1] || 0;
-    return { fm: fm, meses: meses, m: m, fMes: fm.filter(function (d) { return d.mesN === m; }), anioTxt: ctx.filtro.anio ? "Año " + ctx.filtro.anio : "Todos los años", mesTxt: m ? T.MESES_L[m - 1] : "" };
+    var fm = ctx.base(["mes", "semana"]), A = delAnio(ctx), meses = mesesDe(A.f), m = +ctx.filtro.mes || meses[meses.length - 1] || 0;
+    return { fm: fm, fa: A.f, de: A.de, meses: meses, m: m, fMes: A.f.filter(function (d) { return d.mesN === m; }), anioTxt: ctx.filtro.anio ? "Año " + ctx.filtro.anio : "Todos los años", mesTxt: m ? T.MESES_L[m - 1] + A.de : "" };
   }
   function resumen(cont, P, analista) {
     function q(n, d) { return Math.round(pct(n, d)) + "%"; }
     function c1(c, t, n, d) { return '<div class="rs-c" style="--cc:' + c + '"><small>' + t + "</small><b>" + n + "</b><i>" + d + "</i></div>"; }
     function c3(t, x) { return !x.d ? c1("#0B2E6F", t, "—", "sin datos para la selección") : '<div class="rs-c tres" style="--cc:#0B2E6F"><small>' + t + '</small><div class="rs-3"><span><b>' + mil(x.d) + '</b><i>evaluados</i></span><span><b style="color:#1D7A46">' + mil(x.n) + "</b><i>" + q(x.n, x.d) + ' cumple</i></span><span><b style="color:#C0392B">' + mil(x.d - x.n) + "</b><i>" + q(x.d - x.n, x.d) + " no cumple</i></span></div></div>"; }
-    cont.innerHTML = [[P.anioTxt, P.fm], [P.mesTxt, P.fMes]].filter(function (x) { return x[1].length; }).map(function (x) {
+    cont.innerHTML = [[P.anioTxt, P.fm], [P.de ? "Año" + P.de.slice(3) : "", P.de && P.fa.length < P.fm.length ? P.fa : []], [P.mesTxt, P.fMes]].filter(function (x) { return x[1].length; }).map(function (x) {
       var c = calc(x[1]);
       return '<div class="rs-f"><div class="rs-k">' + esc(x[0]) + "</div>" + c1("#0B2E6F", analista ? "Asignados" : "Recibidos", mil(c.tot), "requerimientos") + c1("#1D7A46", "Cerrados", mil(c.cer), q(c.cer, c.tot) + " de cierre") +
         c1("#2F6FA8", "Pendientes", mil(c.pen), q(c.pen, c.tot) + " pendiente") + c1("#C0392B", "Vencidos", mil(c.ven), "pendientes fuera de plazo") + (analista ? "" : c3("Oportunidad Nueva EPS", c.opNeps)) + c3("Oportunidad de la Dirección", c.opDep) +
@@ -278,14 +283,14 @@
   }
   /* mes a mes: cantidades abajo, porcentaje contra la meta arriba */
   function mensual(id, P, k) {
-    var g = P.meses.map(function (m) { return calc(P.fm.filter(function (d) { return d.mesN === m; })); });
+    var g = P.meses.map(function (m) { return calc(P.fa.filter(function (d) { return d.mesN === m; })); });
     var ind = INDICADORES.filter(function (x) { return x.k === k; })[0], M = {
       opDep: [[{ n: "A tiempo", c: C_OK, f: function (x) { return x.n; } }, { n: "Fuera de tiempo", c: C_NO, f: function (x) { return x.d - x.n; } }], true, "% a tiempo"],
       cal: [[{ n: "Cerrados", c: "#B9C4D4", f: function (x) { return x.d; } }, { n: "Satisfactorios", c: "#683065", f: function (x) { return x.n; } }], false, "% de calidad"],
       reit: [[{ n: "Reiterados", c: "#E0A030", f: function (x) { return x.n; } }], false, "% reiterado"] };
     M.opNeps = M.opDep; var o = M[k];
     if (!g.some(function (c) { return c[k].d; })) { $(id).innerHTML = '<p class="sub">El archivo no trae este dato para la selección.</p>'; return; }
-    T.combinada($(id), { etiquetas: P.meses.map(function (m) { return T.MESES[m - 1]; }), etiquetasLargas: P.meses.map(function (m) { return T.MESES_L[m - 1]; }), apiladas: o[1],
+    T.combinada($(id), { etiquetas: P.meses.map(function (m) { return T.MESES[m - 1]; }), etiquetasLargas: P.meses.map(function (m) { return T.MESES_L[m - 1] + P.de; }), apiladas: o[1],
       barras: o[0].map(function (b) { return { n: b.n, c: b.c, v: g.map(function (c) { return b.f(c[k]); }) }; }),
       linea: { n: o[2], c: "#0B2E6F", v: g.map(function (c) { return c[k].d ? c[k].v : null; }) }, meta: { v: ind.r.a, t: ind.r.inv ? "Tope 10%" : "Meta " + ind.meta } });
   }
@@ -312,8 +317,8 @@
     resumen($("rs8"), P, true);
     tarjetasInd($("s8"), P);
     pintarTraza(traza(f), "tz8");
-    T.columnas($("cm8a"), { etiquetas: P.meses.map(function (m) { return T.MESES[m - 1]; }), etiquetasLargas: P.meses.map(function (m) { return T.MESES_L[m - 1]; }),
-      barras: [{ n: "Requerimientos", c: "#2F6FA8", v: P.meses.map(function (m) { return P.fm.filter(function (d) { return d.mesN === m; }).length; }) }] });
+    T.columnas($("cm8a"), { etiquetas: P.meses.map(function (m) { return T.MESES[m - 1]; }), etiquetasLargas: P.meses.map(function (m) { return T.MESES_L[m - 1] + P.de; }),
+      barras: [{ n: "Requerimientos", c: "#2F6FA8", v: P.meses.map(function (m) { return P.fa.filter(function (d) { return d.mesN === m; }).length; }) }] });
     mensual("cm8b", P, "opDep"); mensual("cm8c", P, "cal"); mensual("cm8d", P, "reit");
     T.apiladas($("a8"), apiladoOportuno(grupos(f, "ente").slice(0, 10)), PARTES_OP, { pie: pieOp });
     T.apiladas($("a8b"), apiladoOportuno(grupos(f, "tipif").slice(0, 10)), PARTES_OP, { pie: pieOp });
@@ -362,8 +367,7 @@
   /* ===================== 2. ¿CUÁNTO LLEGA? ===================== */
   function tab2(f, ctx) {
     var c = calc(f);
-    var fm = ctx.base(["mes", "semana"]), meses = mesesDe(fm);
-    var anio = +(ctx.filtro.anio || (fm[0] && fm[0].anio) || 0);
+    var A = delAnio(ctx), fm = A.f, meses = mesesDe(fm), anio = A.anio;
     var porMes = meses.map(function (m) { return fm.filter(function (d) { return d.mesN === m; }).length; });
     var conFiltro = ctx.filtro.regional || ctx.filtro.analista || ctx.filtro.ente;
     var ant = ANTERIOR[anio - 1];
@@ -375,14 +379,14 @@
 
     T.kpis($("k2"), [
       { n: mil(c.tot), t: "Recibidos", d: "en la selección actual", ico: "sobre" },
-      { n: mil(prom), t: "Promedio por mes", d: meses.length ? "de " + T.MESES_L[meses[0] - 1].toLowerCase() + " a " + T.MESES_L[meses[meses.length - 1] - 1].toLowerCase() : "", c: "c" },
-      { n: iMax >= 0 && meses.length ? T.MESES_L[meses[iMax] - 1] : "—", t: "El mes con más", d: iMax >= 0 && meses.length ? mil(porMes[iMax]) + " requerimientos" : "", c: "d" },
+      { n: mil(prom), t: "Promedio por mes", d: meses.length ? "de " + T.MESES_L[meses[0] - 1].toLowerCase() + " a " + T.MESES_L[meses[meses.length - 1] - 1].toLowerCase() + A.de : "", c: "c" },
+      { n: iMax >= 0 && meses.length ? T.MESES_L[meses[iMax] - 1] : "—", t: "El mes con más", d: iMax >= 0 && meses.length ? mil(porMes[iMax]) + " requerimientos" + (A.de ? " en " + anio : "") : "", c: "d" },
       { n: varia == null ? "—" : (varia > 0 ? "+" : "") + Math.round(varia) + "<small>%</small>", t: "Frente al año anterior",
         d: varia == null ? (conFiltro ? "solo se compara sin filtros de regional, analista o ente" : "no hay datos del año anterior") : "mismos meses de " + (anio - 1) + ": " + mil(totAnt), c: varia > 0 ? "b" : "c" }
     ]);
     $("col2-t").textContent = antMes
       ? "Barras: " + anio + ". Puntos: mismo mes de " + (anio - 1) + ". Pase el cursor para ver el número exacto."
-      : "Cantidad recibida en cada mes." + (conFiltro ? " La comparación con el año anterior solo aparece sin filtros de regional, analista o ente." : "");
+      : "Cantidad recibida en cada mes" + A.de + "." + (conFiltro ? " La comparación con el año anterior solo aparece sin filtros de regional, analista o ente." : "");
     T.columnas($("col2"), {
       etiquetas: meses.map(function (m) { return T.MESES[m - 1]; }),
       etiquetasLargas: meses.map(function (m) { return T.MESES_L[m - 1]; }),
@@ -557,17 +561,13 @@
       { campo: "analista", todos: "Todo el equipo" },
       { campo: "ente", todos: "Todos los entes" }
     ],
-    defecto: function (datos) {
-      var a = 0; datos.forEach(function (d) { if (+d.anio > a) a = +d.anio; });
-      return { anio: a ? String(a) : "" };
-    },
     pintar: { 1: tab1, 2: tab2, 3: tab3, 4: tab4, 5: tab5, 6: tab6, 7: tab7, 8: tab8, 9: tab9 },
     alcance: function (f, total, hay, F) {
       var p = [];
       if (F.anio) p.push(F.anio);
       if (F.mes) p.push(T.MESES_L[+F.mes - 1].toLowerCase());
       if (F.semana) p.push(F.semana.toLowerCase());
-      return "Viendo " + mil(f.length) + " de " + mil(total) + " requerimientos" + (p.length ? " · " + p.join(", ") : "");
+      return "Viendo " + mil(f.length) + " de " + mil(total) + " requerimientos" + (p.length ? " · " + p.join(", ") : "") + (F.anio ? "" : delAnio(CTX || { base: function () { return f; }, filtro: F }).de.replace(" de ", " · las gráficas por mes son de "));
     },
     exportar: {
       archivo: "requerimientos-dep.csv",
@@ -579,6 +579,6 @@
     }
   });
   /* para la presentación (tablero-requerimientos-ppt.js) */
-  window.REQ_DEP = { ctx: CTX, calc: calc, traza: traza, reiterados: reiterados, porAnalista: porAnalista, grupos: grupos, mesesDe: mesesDe, INDICADORES: INDICADORES,
+  window.REQ_DEP = { ctx: CTX, calc: calc, traza: traza, reiterados: reiterados, porAnalista: porAnalista, grupos: grupos, mesesDe: mesesDe, delAnio: delAnio, INDICADORES: INDICADORES,
     anterior: function () { return ANTERIOR; } };
 })();

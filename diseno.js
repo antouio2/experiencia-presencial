@@ -18,7 +18,6 @@ window.PX = (function () {
 
   /* ==================== TABLEROS DEL DISEÑO NUEVO ==================== */
   var TRAZO = {
-    inicio: '<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
     portafolio: '<path d="M12 21s7-6.2 7-11.4A7 7 0 0 0 5 9.6C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.6" r="2.6"/>',
     capacidad: '<path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="m12 15 4.2-5.2"/><circle cx="12" cy="15.6" r="1.6"/>',
     requerimientos: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.8 7 8.2 6.2L20.2 7"/>',
@@ -29,15 +28,15 @@ window.PX = (function () {
     mejora: '<path d="M4 20h4v-5h4v-5h4V5h4"/><path d="m16.500 2.500 3.500 2.500-3.500 2.500"/>',
     volver: '<path d="M14 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/><path d="M13 11 20 4M15 4h5v5"/>'
   };
-  var COLOR = { inicio: "#0B2E6F", portafolio: "#0B2E6F", capacidad: "#3F45B8", requerimientos: "#00848A", proyectos: "#D24A00", filas: "#1550B8", pac: "#178456", quejas: "#B9143F", mejora: "#683065" };
+  var COLOR = { portafolio: "#0B2E6F", capacidad: "#3F45B8", requerimientos: "#00848A", proyectos: "#D24A00", filas: "#1550B8", pac: "#178456", quejas: "#B9143F", mejora: "#683065" };
   var MARCA = '<svg viewBox="0 0 24 28" fill="#fff"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg>';
   function trazo(k) { return '<svg viewBox="0 0 24 24">' + (TRAZO[k] || "") + "</svg>"; }
 
   function riel(activo) {
     var n = nodo("nav", "riel"); n.setAttribute("aria-label", "Tableros");
     var CORTO = { capacidad: "Capacidad", filas: "Gestión de filas", quejas: "Quejas", mejora: "Planes de mejora" };
-    n.innerHTML = '<a class="riel-m" href="tableros.html" title="Inicio" aria-label="Inicio"><span>' + MARCA + "</span></a>" +
-      [{ clave: "inicio", corto: "Inicio", url: "tableros.html" }].concat(window.TABLEROS || []).map(function (t) {
+    n.innerHTML = '<a class="riel-m" href="' + (window.TABLEROS_VOLVER || "#") + '" title="Tableros de control en SharePoint" aria-label="Tableros de control en SharePoint"><span>' + MARCA + "</span></a>" +
+      (window.TABLEROS || []).map(function (t) {
         return '<a class="rl' + (t.clave === activo ? " on" : "") + '" href="' + t.url + '" style="--rc:' + (COLOR[t.clave] || "#0B2E6F") + '"' + (t.clave === activo ? ' aria-current="page"' : "") + ">" + trazo(t.clave) + "<span>" + esc(CORTO[t.clave] || t.corto) + "</span></a>";
       }).join("") + '<span class="riel-sp"></span><a class="rl" href="' + (window.TABLEROS_VOLVER || "#") + '" style="--rc:#7486A3">' + trazo("volver") + "<span>SharePoint</span></a>";
     D.body.insertBefore(n, D.body.firstChild);
@@ -286,7 +285,7 @@ window.PX = (function () {
     if (enPapel()) return columnas0(cont, o);
     var tt = []; (o.barras || []).forEach(function (b) { b.v.forEach(function (x) { if (x != null) tt.push(x); }); }); if (o.linea) o.linea.v.forEach(function (x) { if (x != null) tt.push(x); });
     if (!tt.some(function (x) { return x > 0; })) return columnas0(cont, o);
-    var nc = deNoche(cont), amp = !!cont.closest(".ampliado"), W = Math.max(330, Math.min(1700, Math.round(cont.clientWidth || 640))), H = amp ? Math.min(620, Math.round(W * .46)) : W < 560 ? 250 : 300, mt = 26, mb = 34, mr = o.meta ? 86 : 8, ml = 50;
+    var nc = deNoche(cont), amp = !!cont.closest(".ampliado"), W = Math.max(330, Math.min(1700, Math.round(cont.clientWidth || 640))), H = amp ? Math.max(260, Math.min(620, Math.round(W * .46), ALTO_AMP())) : W < 560 ? 250 : 300, mt = 26, mb = 34, mr = o.meta ? 86 : 8, ml = 50;
     if (o.meta) tt.push(o.meta.v);
     var max = o.pct ? 100 : tope(Math.max.apply(null, tt)), fmt = o.fmt || function (v) { return o.pct ? Math.round(v) + "%" : mil(v); }, n = o.etiquetas.length, gw = (W - ml - mr) / n, y0 = H - mb;
     var ejeTxt = fmt(max); ml = Math.max(34, ejeTxt.length * 7 + 14); gw = (W - ml - mr) / n;
@@ -325,7 +324,7 @@ window.PX = (function () {
     if (enPapel()) return combinada0(cont, o);
     var n = o.etiquetas.length;
     if (!n || !o.barras.some(function (b) { return b.v.some(function (x) { return x > 0; }); })) return combinada0(cont, o);
-    var nc = deNoche(cont), amp = !!cont.closest(".ampliado"), W = Math.max(320, Math.min(1700, Math.round(cont.clientWidth || 560))), ml = 10, mr = 10, hp = amp ? 170 : 104, hb = amp ? 260 : 146, sep = 22, mt = 26, mb = 32, H = mt + hp + sep + hb + mb, gw = (W - ml - mr) / n, nb = o.barras.length;
+    var nc = deNoche(cont), amp = !!cont.closest(".ampliado"), W = Math.max(320, Math.min(1700, Math.round(cont.clientWidth || 560))), ml = 10, mr = 10, lib = amp ? Math.max(230, Math.min(430, ALTO_AMP() - 90)) : 0, hp = amp ? Math.round(lib * .38) : 104, hb = amp ? Math.round(lib * .62) : 146, sep = 22, mt = 26, mb = 32, H = mt + hp + sep + hb + mb, gw = (W - ml - mr) / n, nb = o.barras.length;
     var max = Math.max.apply(null, o.etiquetas.map(function (e, i) { var l = o.barras.map(function (b) { return b.v[i] || 0; }); return o.apiladas ? l.reduce(function (s, x) { return s + x; }, 0) : Math.max.apply(null, l); })) || 1;
     var y0 = mt + hp + sep + hb, yb = function (v) { return v / max * (hb - 16); }, yp = function (v) { return mt + hp * (1 - v / 100); }, uid = "px" + (++NID), D1 = defs(uid), an = o.apiladas ? Math.min(46, gw * .6) : Math.min(28, gw * .76 / nb), lar = o.etiquetasLargas || o.etiquetas;
     var cats = o.etiquetas.map(function (e, i) {
@@ -355,14 +354,31 @@ window.PX = (function () {
 
   /* ==================== AMPLIAR UN PANEL ==================== */
   var AMP = null, VELO = null;
+  /* alto libre para una gráfica dentro de la tarjeta ampliada */
+  function ALTO_AMP() { return Math.round(innerHeight * .92 - 172); }
+  /* lo que quedaría pequeño crece hasta llenar la tarjeta, centrado y sin cortarse */
+  function llenar() {
+    if (!AMP || AMP.classList.contains("tb-tabla")) return; var cs = getComputedStyle(AMP);
+    var hs = [].filter.call(AMP.children, function (e) { return !e.matches("h3,.sub,.px-amp,.ley,.apl-ley,.chips,[class*=ley]") && !(e.querySelector("h3")) && e.offsetHeight; }); if (!hs.length) return;
+    hs.forEach(function (e) { e.style.zoom = ""; e.style.marginTop = ""; e.style.marginBottom = ""; });
+    if (hs.some(function (e) { return e.querySelector(".tb-scroll,.dt,.crono,.cr,.blk-map") || e.matches(".tb-scroll,.dt"); })) return;
+    var tope = hs[0].getBoundingClientRect().top, fondo = AMP.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom), libre = fondo - tope;
+    function alto() { return hs[hs.length - 1].getBoundingClientRect().bottom - hs[0].getBoundingClientRect().top; }
+    function cabe() { return alto() <= libre && hs.every(function (e) { return e.scrollWidth <= e.clientWidth + 10; }) && AMP.scrollWidth <= AMP.clientWidth + 2; }
+    var k = Math.min(2.4, libre * .94 / Math.max(1, alto())); if (k < 1.12) return;
+    for (var i = 0; i < 7 && k > 1.05; i++) { hs.forEach(function (e) { e.style.zoom = k; }); if (cabe()) break; k = 1 + (k - 1) * .74; }
+    if (!cabe()) hs.forEach(function (e) { e.style.zoom = ""; });
+    hs[0].style.marginTop = "auto"; hs[hs.length - 1].style.marginBottom = "auto";
+  }
+  function encoger(p) { [].forEach.call(p.children, function (e) { e.style.zoom = ""; if (!e.matches("h3,.sub")) { e.style.marginTop = ""; e.style.marginBottom = ""; } }); }
   function conTransicion(fn) { if (CALMA || !D.startViewTransition) return fn(); var t = D.startViewTransition(fn); if (t.finished) t.finished.catch(function () {}); if (t.ready) t.ready.catch(function () {}); return t; }
   function ampliar(p) {
     conTransicion(function () {
-      if (AMP) { AMP.classList.remove("ampliado"); VELO.remove(); }
+      if (AMP) { AMP.classList.remove("ampliado"); encoger(AMP); VELO.remove(); }
       AMP = AMP === p || !p ? null : p; D.body.classList.toggle("px-quieto", !!AMP);
       if (AMP) { AMP.classList.add("ampliado"); VELO = nodo("div", "px-velo"); VELO.onclick = function () { ampliar(null); }; D.body.appendChild(VELO); }
       todos(".px-amp").forEach(function (b) { b.title = b.parentNode === AMP ? "Cerrar" : "Ampliar"; b.innerHTML = b.parentNode === AMP ? '<svg viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></svg>' : ICO_AMP; });
-      if (CTX) CTX.render(); pulir();
+      if (CTX) CTX.render(); pulir(); llenar();
     });
   }
   var ICO_AMP = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
@@ -401,7 +417,7 @@ window.PX = (function () {
   var OPC = [], SEL = 0;
   function abrirBus() {
     var b = $("px-bus"); OPC = [];
-    [{ clave: "inicio", nombre: "Inicio", url: "tableros.html" }].concat(window.TABLEROS || []).forEach(function (t) { OPC.push({ t: t.nombre, k: "tablero", c: COLOR[t.clave], f: function () { location.href = new URL(t.url, D.baseURI).href; } }); });
+    (window.TABLEROS || []).forEach(function (t) { OPC.push({ t: t.nombre, k: "tablero", c: COLOR[t.clave], f: function () { location.href = new URL(t.url, D.baseURI).href; } }); });
     if (CTX && CTX.datos().length) {
       CFG.nombresPestanas.forEach(function (n, i) { if (n && D.querySelector('.tb-tab[data-t="' + (i + 1) + '"]')) OPC.unshift({ t: n, k: "pestaña", c: CFG.tonos[i] && CFG.tonos[i].c, f: function () { ir(i + 1); } }); });
       [["Modo presentación", presentar], ["Actualizar datos", function () { $("btn-actualizar").click(); }], ["PDF de esta pestaña", function () { $("btn-pdf-vista").click(); }], ["Presentación en PowerPoint de esta pestaña", function () { $("btn-ppt-vista").click(); }], ["Descargar los datos en Excel", function () { $("btn-exportar").click(); }]].forEach(function (x) { OPC.push({ t: x[0], k: "acción", c: "#0B2E6F", f: x[1] }); });
@@ -422,7 +438,6 @@ window.PX = (function () {
   /* ==================== ENGANCHE CON EL TABLERO ==================== */
   var montar0 = T.montar;
   T.montar = function (cfg) {
-    if (window.PX_SOLO_DATOS) return window.PX_SOLO_DATOS(cfg);
     CFG = cfg; CTX = montar0(cfg);
     var F = window.DatosDEP, cuerpo = D.body;
     ["iniciar", "actualizar", "cargarCompleto"].forEach(function (k) {
@@ -438,22 +453,7 @@ window.PX = (function () {
 
   var BUS = '<div class="px-bus" id="px-bus" role="dialog" aria-label="Buscar"><div><input type="search" placeholder="Busque un tablero, una pestaña o un filtro" aria-label="Buscar"><ul></ul></div></div>';
   var LEE = '<div class="px-lee" aria-live="polite"><div><canvas></canvas><b>Leyendo los datos</b><span>Se abren desde el archivo central, en este equipo.</span></div></div>';
-  /* el inicio no es un tablero: solo lleva el buscador y el aviso de lectura */
-  function soloInicio() {
-    var top = D.querySelector(".tb-top .wrap"); if (!top) return;
-    var bus = nodo("button", "px-b", '<svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span class="tx">Buscar</span><kbd>Ctrl K</kbd>'); bus.title = "Buscar un tablero"; bus.onclick = abrirBus;
-    top.insertBefore(bus, $("btn-actualizar"));
-    D.body.insertAdjacentHTML("beforeend", LEE + BUS); gente(D.querySelector(".px-lee canvas"), { filas: 5, tono: "11,46,111", alfa: .12, alfa2: .4, vel: 3 });
-    var ib = $("px-bus").querySelector("input"); ib.oninput = function () { listar(ib.value); }; $("px-bus").onclick = function (e) { if (e.target.id === "px-bus") cerrarBus(); };
-    D.addEventListener("keydown", function (e) {
-      var ab = $("px-bus").classList.contains("on"), l = todos("#px-bus li");
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return ab ? cerrarBus() : abrirBus(); }
-      if (!ab) return; if (e.key === "Escape") cerrarBus(); if (e.key === "Enter" && l[SEL] && l[SEL].onclick) l[SEL].onclick();
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (l[SEL]) l[SEL].classList.remove("on"); SEL = (SEL + (e.key === "ArrowDown" ? 1 : -1) + l.length) % l.length; l[SEL].classList.add("on"); }
-    });
-  }
   D.addEventListener("DOMContentLoaded", function () {
-    if (window.PX_SOLO_DATOS) return soloInicio();
     if (!CTX) return;
     var B = D.body;
     /* las del portafolio no traen dibujo */

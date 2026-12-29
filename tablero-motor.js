@@ -763,7 +763,7 @@ window.TableroDEP = (function () {
       irA(TAB);
       if (primeraVez && PARAMS.get("descargar")) {
         var q = PARAMS.get("descargar");
-        setTimeout(function () { presentacion(q === "tablero"); }, 400);
+        setTimeout(function () { presentacion(q === "tablero" ? (VISTA ? "completo" : true) : false); }, 400);
       }
       primeraVez = false;
     }
@@ -812,19 +812,22 @@ window.TableroDEP = (function () {
 
     function imprimir(todo) {
       $("pr-cab").innerHTML = "<b>" + esc(cfg.nombre) + "</b>" +
-        "<span>" + (todo ? (VISTA ? esc(VISTA.t) : "Todas las pestañas") : esc(cfg.nombresPestanas[TAB - 1])) + "</span>" +
+        "<span>" + (todo ? (VISTA && todo !== "completo" ? esc(VISTA.t) : "Todas las pestañas") : esc(cfg.nombresPestanas[TAB - 1])) + "</span>" +
         "<span>" + esc($("alcance").textContent || "") + "</span>" +
         "<span>" + (META ? "Datos al " + esc(META.fecha) : "") + "</span>";
       document.body.classList.add(todo ? "pr-todo" : "pr-vista");
       if (todo) {
-        var t0 = TAB;
-        Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) {
-          var n = +s.getAttribute("data-t");
-          if (VISTA && VISTA.tabs.indexOf(n) < 0) return;
-          s.classList.remove("oculto"); TAB = n;
-          try { cfg.pintar[n](base(), ctx); } catch (e) {}
+        var t0 = TAB, v0 = VISTA, ya = {};
+        (todo === "completo" && VISTA ? cfg.vistas : [VISTA]).forEach(function (v) {
+          VISTA = v;
+          Array.prototype.forEach.call(document.querySelectorAll(".hoja"), function (s) {
+            var n = +s.getAttribute("data-t");
+            if (ya[n] || (VISTA && VISTA.tabs.indexOf(n) < 0)) return;
+            ya[n] = 1; s.classList.remove("oculto"); TAB = n;
+            try { cfg.pintar[n](base(), ctx); } catch (e) {}
+          });
         });
-        TAB = t0;
+        TAB = t0; VISTA = v0;
       }
       setTimeout(function () { window.print(); }, 60);
     }
@@ -842,7 +845,7 @@ window.TableroDEP = (function () {
     }
     async function listoPpt() {
       if (!window.PptxGenJS) await cargarScript("pptxgen.bundle.js?v=1");
-      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=3");
+      if (!window.PptDEP) await cargarScript("tablero-ppt.js?v=4");
     }
     /* el nombre que se ve en la pestaña del tablero (sin la palabra "Tablero") */
     function nombreCorto() {
@@ -855,16 +858,21 @@ window.TableroDEP = (function () {
       aviso("Armando la presentación…");
       try {
         await listoPpt();
-        var tabs = todo ? (VISTA ? VISTA.tabs : cfg.nombresPestanas.map(function (x, i) { return i + 1; })) : [TAB];
-        var secciones = tabs.filter(function (n) { return cfg.ppt[n]; }).map(function (n) {
+        var t0 = TAB, v0 = VISTA, todos = todo === "completo" && VISTA, secciones = [], ya = {};
+        try { (todos ? cfg.vistas : [VISTA]).forEach(function (v) {
+        VISTA = v;
+        var tabs = todo ? (VISTA ? VISTA.tabs : cfg.nombresPestanas.map(function (x, i) { return i + 1; })) : [t0];
+        secciones = secciones.concat(tabs.filter(function (n) { return cfg.ppt[n] && !ya[n]; }).map(function (n) {
+          ya[n] = 1; TAB = n;
           var p = cfg.pestanasPpt ? cfg.pestanasPpt[n - 1] : null;
           return { n: n, nombre: cfg.nombresPestanas[n - 1], titulo: p ? p.titulo : cfg.nombresPestanas[n - 1], sub: p ? p.sub : "",
                    diapositivas: cfg.ppt[n](base(), ctx) };
-        });
+        }));
+        }); } finally { TAB = t0; VISTA = v0; }
         await window.PptDEP.tablero({
           tablero: nombreCorto(), filtros: ctx.filtrosTexto(), corte: META ? META.fecha : "",
           alcance: $("alcance").textContent, secciones: secciones, todo: todo,
-          archivo: cfg.clave + (VISTA ? "-" + VISTA.k : "") + (todo ? "-completo" : "-" + TAB)
+          archivo: cfg.clave + (VISTA && !todos ? "-" + VISTA.k : "") + (todo ? "-completo" : "-" + TAB)
         });
         aviso("");
       } catch (e) { if (window.console) console.error(e); aviso("No se pudo armar la presentación. " + (e && e.message ? e.message : ""), true); }
@@ -918,6 +926,11 @@ window.TableroDEP = (function () {
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") { menu.open = false; $("ayuda").close && $("ayuda").open && $("ayuda").close(); } });
       Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { menu.open = false; }); });
       $("btn-exportar").addEventListener("click", exportar);
+      /* con varias vistas también se puede bajar el tablero entero */
+      if (cfg.vistas) [["pdf", "PDF", imprimir], ["ppt", "PPTX", presentacion]].forEach(function (x) {
+        var b = document.createElement("button"); b.id = "btn-" + x[0] + "-completo"; b.textContent = x[1] + " del tablero completo";
+        b.addEventListener("click", function () { x[2]("completo"); }); $("btn-" + x[0] + "-todo").insertAdjacentElement("afterend", b);
+      });
       $("btn-pdf-vista").addEventListener("click", function () { imprimir(false); });
       $("btn-pdf-todo").addEventListener("click", function () { imprimir(true); });
       $("btn-ppt-vista").addEventListener("click", function () { presentacion(false); });

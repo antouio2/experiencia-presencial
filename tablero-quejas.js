@@ -217,5 +217,5 @@
              { k: "estado", t: "Estado" }, { k: "area", t: "Área" }]
     }
   });
-  window.QJ_DEP = { ctx: CTX, calc: calc, grupos: grupos };
+  window.QJ_DEP = { ctx: CTX, calc: calc, grupos: grupos, partes: partes, porMes: porMes, topN: topN };
 })();

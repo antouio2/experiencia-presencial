@@ -21,7 +21,7 @@ volverlos a subir.
 |---|---|---|
 | `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
 | `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
-| `tableros.html` | Inicio de los tableros: mapa, avisos y cifras de cada uno. Con `#clave` lleva directo a ese tablero | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
+| `tableros.html` | Solo redirige: con `#clave` lleva a ese tablero; sin ella, a la página de SharePoint donde se eligen | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
 | `tablero-portafolio.html` | Tablero de portafolio | |
 | `tablero-requerimientos.html` | Tablero de requerimientos | |
 | `tablero-mejora.html` | Tablero de planes de mejora | |
@@ -46,14 +46,14 @@ volverlos a subir.
 | `estilos.css`, `unificado.css` | Diseño general y barra de pestañas |
 | `pagina-conocimiento.js` | Arma `conocimiento.html` |
 | `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
-| `tablero-inicio.js`, `tablero-inicio.css` | Arman `tableros.html` con las mismas cuentas de cada tablero |
+| `tablero-escena.js`, `tablero-escena.css`, `tablero-medidas.js`, `tres.min.js` | Escena 3D de cada tablero, la pantalla mitad y mitad y el botón Descargar. Qué muestra cada pestaña está en `tablero-medidas.js` |
 | `diseno.css`, `diseno.js`, `outfit.woff2` | Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador y modo presentación |
 | `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
 | `tablero-motor.js`, `tablero-graficos.css` | Piezas comunes de los tableros de requerimientos y planes de mejora |
 | `tablero-requerimientos.js`, `tablero-mejora.js`, `tablero-capacidad.js` | Lectura del Excel, indicadores y gráficos de cada tablero (bloque CONFIG al inicio) |
 | `datos-dep.js`, `lector-xlsx.js` | Carga del archivo completo o de uno solo para el tablero; rechaza hojas y archivos con contraseña |
 | `tablero-ppt.js`, `pptxgen.bundle.js`, carpeta `ppt/` | Presentaciones en PowerPoint con la plantilla corporativa 2026 |
-| `tablero-*-ppt.js` | Diapositivas de cada tablero |
+| `tablero-*-ppt.js` | Diapositivas de cada tablero (los 8 tienen) |
 
 ### Imágenes
 

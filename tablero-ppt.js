@@ -344,7 +344,7 @@ window.PptDEP = (function () {
     var pie = (o.corte ? "Corte: " + o.corte + "  ·  " : "") + o.filtros;
     o.secciones.forEach(function (sec) {
       separador(p, sec.n, sec.titulo, sec.sub || o.alcance);
-      (sec.diapositivas || []).slice(0, 4).forEach(function (d) { diapositiva(p, d, pie); });
+      (sec.diapositivas || []).slice(0, 6).forEach(function (d) { diapositiva(p, d, pie); });
     });
     gracias(p);
     await guardar(p, o.archivo + "-" + fecha.replace(/\s+/g, "-"));

@@ -15,7 +15,7 @@
   function pctS(a, b) { return Math.round(pct(a, b)) + "%"; }
   function estado(x, r) { return x.d ? T.semaforo(x.v, r) : { t: "Sin datos", c: "#B9C4D4" }; }
   function mensual(ctx, k) {
-    var fm = ctx.base(["mes", "semana"]), meses = K.mesesDe(fm);
+    var A = K.delAnio(ctx), fm = A.f, meses = K.mesesDe(fm);
     return { cats: meses.map(function (m) { return MES[m - 1]; }), v: meses.map(function (m) { var x = K.calc(fm.filter(function (d) { return d.mesN === m; }))[k]; return x.d ? Math.round(x.v * 10) / 10 : null; }) };
   }
   function aTiempo(lista) {
@@ -43,12 +43,12 @@
         lectura: ["Verde: excelente. Amarillo: aceptable. Rojo: deficiente.",
           "Oportunidad: deficiente bajo 95%, excelente sobre 97%.", "Calidad: deficiente bajo 98%, excelente sobre 99%.", "Reiteración: deficiente sobre 10%, excelente bajo 5%."],
         tituloLectura: "Cómo leer el semáforo" },
-      { titulo: "Oportunidad de respuesta DEP", sub: "Mes a mes frente a la meta de 95%",
+      { titulo: "Oportunidad de respuesta DEP", sub: "Mes a mes" + K.delAnio(ctx).de + " frente a la meta de 95%",
         izq: { tipo: "col", titulo: "Respondidos a tiempo por la Dirección (%)", cats: od.cats, series: [{ n: "Oportunidad DEP", v: od.v }], pct: true, max: 100,
           meta: 95, metaTxt: "Meta 95%", colores: ["2E8B8B"] },
         lectura: [IND[0].t + ": " + (c.opDep.d ? T.pctTxt(c.opDep.v) : "sin datos") + ".",
           od.v.filter(function (v) { return v != null && v >= 95; }).length + " de " + od.v.filter(function (v) { return v != null; }).length + " meses cumplen la meta."] },
-      { titulo: "Calidad y reiteración", sub: "Mes a mes: calidad mínima de 98%, reiteración máxima de 10%",
+      { titulo: "Calidad y reiteración", sub: "Mes a mes" + K.delAnio(ctx).de + ": calidad mínima de 98%, reiteración máxima de 10%",
         izq: { tipo: "col", titulo: "Calidad de la respuesta (%)", cats: ca.cats, series: [{ n: "Calidad", v: ca.v }], pct: true, max: 100, meta: 98, metaTxt: "Meta 98%", colores: ["1B3A5C"] },
         der: { tipo: "col", titulo: "Reiteración de requerimientos (%)", cats: re.cats, series: [{ n: "Reiteración", v: re.v }], pct: true, max: 100, meta: 10, metaTxt: "Tope 10%", colores: ["96002E"] } },
       { titulo: "El recorrido de la oportunidad", sub: "Cómo llegaron a la Dirección y cómo se respondieron",
@@ -65,8 +65,8 @@
   };
 
   PPT[2] = function (f, ctx) {
-    var c = K.calc(f), fm = ctx.base(["mes", "semana"]), meses = K.mesesDe(fm);
-    var anio = +(ctx.filtro.anio || (fm[0] && fm[0].anio) || 0), ant = K.anterior()[anio - 1];
+    var A = K.delAnio(ctx), c = K.calc(f), fm = A.f, meses = K.mesesDe(fm);
+    var anio = A.anio, ant = K.anterior()[anio - 1];
     var conF = ctx.filtro.regional || ctx.filtro.analista || ctx.filtro.ente;
     var act = meses.map(function (m) { return fm.filter(function (d) { return d.mesN === m; }).length; });
     var prev = ant && !conF ? meses.map(function (m) { return ant[m] || 0; }) : null;
@@ -76,7 +76,7 @@
     var okC = f.filter(function (d) { return d.cerrado && d.opDep; }).length, noC = f.filter(function (d) { return d.cerrado && d.inopDep; }).length;
     var tot = act.reduce(function (s, v) { return s + v; }, 0);
     return [
-      { titulo: "¿Cuánto nos llega?", sub: "Requerimientos que ingresan cada mes",
+      { titulo: "¿Cuánto nos llega?", sub: "Requerimientos que ingresan cada mes" + A.de,
         kpis: [{ n: mil(c.tot), t: "Recibidos" }, { n: mil(tot / Math.max(1, meses.length)), t: "Promedio por mes", c: "c" },
           { n: meses.length ? MESL[meses[act.indexOf(Math.max.apply(null, act))] - 1] : "—", t: "El mes con más", c: "d" }],
         izq: { tipo: "col", titulo: prev ? "Recibidos por mes frente al año anterior" : "Recibidos por mes", cats: meses.map(function (m) { return MES[m - 1]; }), series: series, colores: ["1B3A5C", "E0A030"] },
@@ -90,7 +90,7 @@
       { titulo: "¿En qué semana del mes llegan?", sub: "Semana del mes en que ingresó cada requerimiento",
         izq: { tipo: "col", titulo: "Requerimientos por semana del mes", cats: sem.map(function (x) { return x.k; }), series: [{ n: "Requerimientos", v: sem.map(function (x) { return x.v; }) }], colores: ["429AC9"] },
         lectura: sem.length ? ["La semana con más ingresos es " + sem.slice().sort(function (a, b) { return b.v - a.v; })[0].k.toLowerCase() + "."] : ["Sin datos de semana en la selección."] },
-      { titulo: "Resumen mes a mes", sub: "Recibidos, cerrados y oportunidad por mes",
+      { titulo: "Resumen mes a mes", sub: "Recibidos, cerrados y oportunidad por mes" + A.de,
         izq: { tipo: "tabla", cols: ["Mes", "Recibidos", prev ? "Año anterior" : "—", "Cerrados", "Oportunidad DEP"], anchos: [0.2, 0.2, 0.2, 0.2, 0.2],
           filas: meses.map(function (m, i) { var g = fm.filter(function (d) { return d.mesN === m; }), k = K.calc(g);
             return [MESL[m - 1], mil(act[i]), prev ? mil(prev[i]) : "—", mil(k.cer), k.opDep.d ? p0(k.opDep.v) : "—"]; }) } }
