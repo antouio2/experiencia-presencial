@@ -441,3 +441,14 @@ body.px .ampliado table.amp-apretada td.amp-c{white-space:normal}
 body.px .ampliado table.amp-apretada td.amp-m,body.px .ampliado table.amp-apretada td.amp-l{min-width:90px}
 body.px .ampliado table.amp-apretada td.amp-xl{min-width:200px}
 body.px .ampliado.panelx>.tb-scroll{min-height:250px;margin-top:6px}
+
+@media (max-width:760px){html body.px .ampliado.ampliado.ampliado{width:96vw;padding-left:14px;padding-right:14px}body.px .ampliado table.dt td,body.px .ampliado table.dt th{padding-left:6px;padding-right:6px}}
+@media (max-width:760px){body.px .ampliado .dona{grid-template-columns:minmax(0,1fr)!important;justify-items:center;transform:none;row-gap:18px}}
+
+/* Gantt: barras delgadas y fases desplegables */
+.px .cr-gantt .cr-t{min-height:34px}.px .cr-gantt .cr-b{top:calc(50% - 8px);bottom:auto;height:16px;border-radius:3px}
+.px .cr-gantt .cr-sub{background:#FAFBFD}.px .cr-gantt .cr-sub .cr-k{padding-left:26px;font-weight:600;font-size:11.5px}.px .cr-gantt .cr-sub .cr-k small{font-weight:500;font-size:10.5px}
+.px .cr-gantt .cr-sub .cr-b{top:calc(50% - 6px);height:12px}
+.cr-ab{width:20px;height:20px;margin:0 6px 0 0;padding:0;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle;position:relative}
+.cr-ab::before{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
+.cr-ab[aria-expanded="true"]::before{left:6px;top:4px;transform:rotate(45deg)}

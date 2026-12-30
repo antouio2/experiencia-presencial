@@ -370,13 +370,15 @@ window.PX = (function () {
     /* tarjetas con una tabla: su alto natural */
     var tabla = AMP.querySelector(".tb-scroll");
     if (tabla && !AMP.querySelector(".blk-map,.crono,.cr")) return alto(natural() + 2, 420);
-    if (AMP.querySelector(".blk-map,.crono,.cr") || hs.some(function (e) { return e.matches("svg") || e.querySelector("svg.cols,svg.col,.cols-svg") || (e.querySelector("svg") && e.querySelector("svg").getBoundingClientRect().width > AMP.clientWidth * .7); })) return alto(max, max);
+    if (AMP.querySelector(".blk-map,.crono,.cr")) return alto(max, max);
+    /* columnas y demás gráficas: la tarjeta toma el alto del dibujo, sin dejar un hueco debajo */
+    if (hs.some(function (e) { return e.matches("svg") || e.querySelector("svg.cols,svg.col,.cols-svg") || (e.querySelector("svg") && e.querySelector("svg").getBoundingClientRect().width > AMP.clientWidth * .7); })) return alto(natural() + 28, 360);
     var filas = AMP.querySelectorAll(FILAS);
     if (filas.length) {
       /* listas largas: dos columnas antes que cortarlas */
       var cajas = []; [].forEach.call(filas, function (f) { if (cajas.indexOf(f.parentNode) < 0) cajas.push(f.parentNode); });
       cajas.forEach(function (c) { c.classList.add("amp-lista"); });
-      if (natural() > max) cajas.forEach(function (c) { if (c.children.length > 9) { c.classList.add("en2"); c.style.setProperty("--amp-n", Math.ceil(c.children.length / 2)); } });
+      if (innerWidth >= 900 && natural() > max) cajas.forEach(function (c) { if (c.children.length > 9) { c.classList.add("en2"); c.style.setProperty("--amp-n", Math.ceil(c.children.length / 2)); } });
       var n = natural(); alto(n + 40, 500);
       if (n > max) reducir(hs, max, n);
       return;
@@ -411,8 +413,18 @@ window.PX = (function () {
     function escala() { var k = 1; t.style.zoom = ""; for (var i = 0; i < 6 && !cabe() && k > .66; i++) { k = Math.max(.66, Math.min(k * .95, k * sc.clientWidth / sc.scrollWidth)); t.style.zoom = k.toFixed(3); } }
     escala();
     if (!cabe()) { t.classList.add("amp-apretada"); escala(); }
+    /* si ni así cabe (muchas columnas en ventana angosta), se deja legible y con desplazamiento */
+    if (!cabe()) { t.classList.remove("amp-apretada"); t.style.zoom = ".85"; }
     sc.scrollLeft = 0; sc.scrollTop = 0;
-    alto(natural() + 2, 340);
+    var max = alto(natural() + 2, 340);
+    /* con barras de desplazamiento clásicas (Windows) se pierde sitio: se recupera y se vuelve a encajar */
+    for (var j = 0; j < 4; j++) {
+      var falta = sc.scrollHeight - sc.clientHeight, h = AMP.getBoundingClientRect().height;
+      if (falta > 0 && h < max - 1) alto(h + falta + 3, 340);
+      if (cabe() && (falta <= 0 || h >= max - 1)) break;
+      if (!cabe() && t.style.zoom !== "0.85") escala();
+      alto(natural() + 2, 340);
+    }
   }
   /* la «x» se queda a la vista aunque la tarjeta tenga desplazamiento */
   function fijaCerrar() { var b = this.querySelector(":scope > .px-amp"); if (b) b.style.transform = "translateY(" + this.scrollTop + "px)"; }

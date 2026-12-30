@@ -372,8 +372,9 @@
       v: niv.map(function (x) { return cuenta(f, function (d) { return d.avPct > x[1] && d.avPct <= x[2]; }); }) }] });
   }
 
-  /* ---- cronograma ---- */
+  /* ---- Gantt ---- */
   function claro(c) { return "color-mix(in srgb," + c + " 28%,#fff)"; }
+  var ABIERTOS = null;
   function tabCrono(f) {
     var g = f.filter(function (d) { return d.fIni; }).sort(function (a, b) { return b.avance - a.avance; });
     var dur = FASES.map(function (fa) { return fa.hitos.reduce(function (s, h) { return s + (h.ans || 0); }, 0); }), tot = dur.reduce(function (s, x) { return s + x; }, 0);
@@ -382,19 +383,29 @@
     if (!g.length) { $("cr9").innerHTML = '<p class="sub">Los proyectos de esta selección no tienen fecha de inicio ni registros.</p>'; return; }
     var mas = function (x, n) { var y = new Date(x); y.setDate(y.getDate() + Math.round(n)); return y; };
     var d0 = new Date(Math.min.apply(null, g.map(function (d) { return +d.fIni; }))), d1 = mas(new Date(Math.max.apply(null, g.map(function (d) { return +d.fIni; }))), tot);
-    T.cronograma($("cr9"), {
+    if (!ABIERTOS) { ABIERTOS = {}; ABIERTOS[g[0].cod] = true; }
+    var caja = $("cr9");
+    caja.onclick = function (e) {
+      var b = e.target.closest(".cr-ab"); if (!b) return; e.stopPropagation();
+      var w = caja.querySelector(".cr-w"), x = w.scrollLeft, k = b.getAttribute("data-ab"); ABIERTOS[k] = !ABIERTOS[k]; tabCrono(f); caja.querySelector(".cr-w").scrollLeft = x;
+    };
+    T.cronograma($("cr9"), { clase: "cr-gantt",
       desde: d0, hasta: d1, izq: "Proyecto", der: ["Avance", "Fase actual", "Hitos por cerrar", "Oficina"], anchoDer: [58, 92, 62, 112],
-      filas: g.map(function (d) {
-        var a = d.fIni, bs = [];
+      filas: [].concat.apply([], g.map(function (d) {
+        var a = d.fIni, bs = [], fases = [];
         FASES.forEach(function (fa, i) {
-          var z = mas(a, dur[i]), m = new Date(+a + (z - a) * d.fases[i]), t = "<b>" + esc(d.muni) + "</b>" + esc(fa.corto + " · " + fa.nombre) + "<br>" + pctTxt0(d.fases[i] * 100) + " avanzado · hasta " + T.fechaTxt(z);
-          bs.push({ a: a, b: z, c: claro(TONO_FASE[i % 6]), tip: t }, { a: a, b: m, c: TONO_FASE[i % 6], tip: t }); a = z;
+          var z = mas(a, dur[i]), m = new Date(+a + (z - a) * d.fases[i]), t = "<b>" + esc(d.muni) + "</b>" + esc(fa.corto + " · " + fa.nombre) + "<br>" + pctTxt0(d.fases[i] * 100) + " avanzado · calculado: " + T.fechaTxt(a) + " a " + T.fechaTxt(z);
+          var par = [{ a: a, b: z, c: claro(TONO_FASE[i % 6]), tip: t }, { a: a, b: m, c: TONO_FASE[i % 6], tip: t }];
+          bs.push(par[0], par[1]);
+          fases.push({ sub: true, t: "F" + fa.n + " · " + fa.corta, s: mil(dur[i]) + " días de ANS", barras: par, der: [pctTxt0(d.fases[i] * 100), "", "", ""] });
+          a = z;
         });
-        return { id: d.cod, t: d.muni, s: d.deptoTxt, barras: bs,
+        var fila = { id: d.cod, t: d.muni, s: d.deptoTxt, barras: bs, abre: !!ABIERTOS[d.cod],
           der: ["<b>" + pctTxt0(d.avPct) + "</b>", esc(d.faseN ? "Fase " + d.faseN + " · " + d.faseCorta : "Terminado"), mil(d.pendTodos.length), '<span class="pill ' + (!d.opera ? "gr" : d.pend.length ? "al" : "ok") + '" style="white-space:normal">' + esc(d.estOf) + "</span>"] };
-      })
+        return ABIERTOS[d.cod] ? [fila].concat(fases) : [fila];
+      }))
     });
-    $("cr9-n").textContent = "Cada fase dura la suma de los tiempos máximos (ANS) de sus hitos, " + mil(tot) + " días en total, puestas una tras otra; en la práctica varias se traslapan. Empieza en la fecha de inicio (Comité de Compras) de la lista de proyectos; si está vacía, en el primer registro de la bitácora.";
+    $("cr9-n").textContent = "Cada fase dura la suma de los tiempos máximos (ANS) de sus hitos, " + mil(tot) + " días en total, puestas una tras otra; en la práctica varias se traslapan. Son fechas calculadas, no fechas reales de cada fase. Empieza en la fecha de inicio (Comité de Compras) de la lista de proyectos; si está vacía, en el primer registro de la bitácora.";
   }
 
   /* ============================================================

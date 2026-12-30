@@ -421,12 +421,12 @@ window.TableroDEP = (function () {
     var h = hoy(), hoyL = h >= a && h <= z ? '<span class="cr-hoy" style="left:' + px(h) + '%"></span>' : "";
     var raya = meses.map(function (x) { return '<span class="cr-r" style="left:' + x.i + '%"></span>'; }).join("");
     var col = "--crd:" + (o.anchoDer || (o.der || []).map(function () { return 90; })).map(function (w) { return w + "px"; }).join(" ") + ";--crn:" + (o.der || []).length;
-    cont.innerHTML = '<div class="cr-w"><div class="cr" style="' + col + '"><div class="cr-f cr-cab"><span class="cr-k">' + esc(o.izq || "") + '</span><span class="cr-t"><span class="cr-as">' +
+    cont.innerHTML = '<div class="cr-w"><div class="cr' + (o.clase ? " " + o.clase : "") + '" style="' + col + '"><div class="cr-f cr-cab"><span class="cr-k">' + esc(o.izq || "") + '</span><span class="cr-t"><span class="cr-as">' +
       Object.keys(anios).map(function (y) { return '<i style="left:' + anios[y].i + "%;width:" + anios[y].w + '%">' + y + "</i>"; }).join("") + '</span><span class="cr-ms">' +
       meses.map(function (x) { return '<i style="left:' + x.i + "%;width:" + x.w + '%">' + (meses.length > 24 ? MESES[x.m].charAt(0) : MESES[x.m]) + "</i>"; }).join("") + "</span></span>" +
       (o.der || []).map(function (t) { return '<span class="cr-d">' + esc(t) + "</span>"; }).join("") + "</div>" +
       o.filas.map(function (f) {
-        return '<div class="cr-f"' + (f.id ? ' data-cod="' + esc(f.id) + '"' : "") + '><span class="cr-k" title="' + esc(f.t) + '">' + esc(f.t) + (f.s ? "<small>" + esc(f.s) + "</small>" : "") + '</span><span class="cr-t">' + raya +
+        return '<div class="cr-f' + (f.sub ? " cr-sub" : "") + '"' + (f.id ? ' data-cod="' + esc(f.id) + '"' : "") + '><span class="cr-k" title="' + esc(f.t) + '">' + (f.abre != null ? '<button type="button" class="cr-ab" data-ab="' + esc(f.id) + '" aria-expanded="' + f.abre + '" title="' + (f.abre ? "Ocultar fases" : "Ver fases") + '"></button>' : "") + esc(f.t) + (f.s ? "<small>" + esc(f.s) + "</small>" : "") + '</span><span class="cr-t">' + raya +
           (f.barras || []).filter(function (b) { return b.b > b.a; }).map(function (b) {
             return '<i class="cr-b" style="left:' + px(b.a) + "%;width:" + Math.max(0.25, px(b.b) - px(b.a)) + "%;background:" + b.c + '"' + (b.tip ? ' data-tip="' + esc(b.tip) + '"' : "") + ">" + (b.t && px(b.b) - px(b.a) > 4 ? "<em>" + esc(b.t) + "</em>" : "") + "</i>";
           }).join("") +
