@@ -313,10 +313,10 @@
     var et = x.serie.map(function (s) { return T.MESES[+s.m.slice(5) - 1]; }), lar = x.serie.map(function (s) { return mesLargo(s.m); }), M = function (k) { return x.serie.map(function (s) { return s[k] / 1e6; }); };
     T.columnas($("cm1"), { etiquetas: et, etiquetasLargas: lar, fmt: m1, barras: [{ n: "Ejecutado", c: C_EJE, v: M("eje") }, { n: "Facturado vigente", c: C_FAC, v: M("fac") }, { n: "Pagado", c: C_PAG, v: M("pag") }] });
     T.columnas($("cm1b"), { etiquetas: et, etiquetasLargas: lar, fmt: function (v) { return mil(v); }, barras: [{ n: "Disponible", c: C_FAC, v: x.saldo.map(function (v) { return v == null ? null : v / 1e6; }) }] });
-    $("t1").innerHTML = "<tr><th>Rubro</th><th class=\"num\">Contrato</th><th class=\"num\">Ejecutado</th><th>% ejecutado</th><th class=\"num\">Saldo</th><th>Estado</th></tr>" + x.rubros.map(function (r) {
-      return "<tr><td><b>" + esc(r.r) + '</b></td><td class="num">' + pesos(r.con) + '</td><td class="num">' + pesos(r.eje) + '</td><td><span class="mini-b"><i style="width:' + Math.min(100, r.pc * 100) + '%"></i></span> ' + p1(r.pc) + '</td><td class="num">' + pesos(r.sal) + "</td><td>" + pill(r.est === "Normal" ? "ok" : r.est === "Adelantado" ? "al" : "ma", r.est) + "</td></tr>";
-    }).join("") + '<tr class="tot"><td>Total' + (x.desc ? " (menos descuentos)" : "") + '</td><td class="num">' + pesos(x.con) + '</td><td class="num">' + pesos(x.eje) + "</td><td>" + p1(x.con ? x.eje / x.con : 0) + '</td><td class="num">' + pesos(x.dis) + "</td><td></td></tr>";
-    $("t1-n").textContent = "Ha pasado el " + p1(B.tiempo) + " del tiempo del contrato al cierre de " + mesLargo(B.ultimo).toLowerCase() + ". Un rubro va «Adelantado» si su ejecución supera ese porcentaje en más de " + Math.round(CONTRATO.margen * 100) + " puntos.";
+    $("t1").innerHTML = "<tr><th>Rubro</th><th class=\"num\">Contrato</th><th class=\"num\">Ejecutado</th><th>% ejecutado</th><th class=\"num\">Saldo</th></tr>" + x.rubros.map(function (r) {
+      return "<tr><td><b>" + esc(r.r) + '</b></td><td class="num">' + pesos(r.con) + '</td><td class="num">' + pesos(r.eje) + '</td><td><span class="mini-b"><i style="width:' + Math.min(100, r.pc * 100) + '%"></i></span> ' + p1(r.pc) + '</td><td class="num">' + pesos(r.sal) + "</td></tr>";
+    }).join("") + '<tr class="tot"><td>Total' + (x.desc ? " (menos descuentos)" : "") + '</td><td class="num">' + pesos(x.con) + '</td><td class="num">' + pesos(x.eje) + "</td><td>" + p1(x.con ? x.eje / x.con : 0) + '</td><td class="num">' + pesos(x.dis) + "</td></tr>";
+    $("t1-n").textContent = "Ha pasado el " + p1(B.tiempo) + " del tiempo del contrato al cierre de " + mesLargo(B.ultimo).toLowerCase() + ".";
     pintarAlertas($("al1"), al);
   }
   function pintarAlertas(c, al) {

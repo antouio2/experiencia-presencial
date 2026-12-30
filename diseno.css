@@ -403,3 +403,41 @@ body.px .tb-top .wrap{flex-wrap:nowrap}body.px .tb-top .wrap>*{flex:none}body.px
 }
 @media screen and (prefers-reduced-motion:reduce){.px *,.px *::before,.px *::after{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.px .mapa svg{transform:none}}
 @media print{.cols .banda{fill:none!important}.riel,.px-amp,.px-chips,.px-prop,.px-b,.px-ctl,.px-av,.px-bus,.px-lee,.px-velo,canvas.gente,.mapa .losa,.mapa .sombra{display:none!important}body.px{padding:0}}
+
+/* ===== tarjeta ampliada: encuadre ===== */
+html body.px .ampliado.ampliado.ampliado{inset:0!important;margin:auto!important;width:92vw;height:var(--amp-h,92vh);max-height:92vh;box-sizing:border-box;display:flex!important;flex-direction:column;overflow:auto}
+html body.px .ampliado.ampliado.ampliado.midiendo{bottom:auto!important;height:auto!important;max-height:none!important}
+body.px .ampliado.midiendo .tb-scroll{flex:none!important;overflow:visible!important}
+body.px .ampliado>*{flex-shrink:0}
+body.px .ampliado .px-amp{position:absolute;top:18px;right:20px;opacity:1;z-index:5}
+body.px .ampliado h3{padding-right:58px}
+body.px .ampliado.panelx>.amp-lista,body.px .ampliado .amp-lista{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:4px;margin-top:8px}
+body.px .ampliado .amp-lista.en2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;grid-template-rows:repeat(var(--amp-n),auto);column-gap:52px;align-content:space-evenly}
+body.px .ampliado .amp-lista>.bar,body.px .ampliado .amp-lista>.lp{grid-template-columns:minmax(150px,26%) minmax(60px,1fr) 104px!important}
+body.px .ampliado .amp-lista>.apl-f{grid-template-columns:minmax(150px,24%) minmax(60px,1fr) 104px!important}
+body.px .ampliado .amp-lista.en2>*{grid-template-columns:minmax(110px,34%) minmax(50px,1fr) 88px!important}
+body.px .ampliado .amp-lista .tr,body.px .ampliado .amp-lista .apl-t{height:28px!important}
+body.px .ampliado .amp-lista .et,body.px .ampliado .amp-lista .apl-k,body.px .ampliado .amp-lista .lp-l{font-size:14.5px;line-height:1.22}
+body.px .ampliado .amp-lista .vl,body.px .ampliado .amp-lista .apl-v,body.px .ampliado .amp-lista .lp-v{font-size:15px}
+/* tablas ampliadas: mismo margen y título que las demás, completas y sin líneas sueltas */
+body.px .ampliado.tb-tabla{padding:26px 32px 24px!important;overflow:hidden}
+body.px .ampliado.tb-tabla .cab{padding:0 58px 16px 0!important;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:18px}
+body.px .ampliado.tb-tabla .cab h3{font-size:1.7rem;padding:0}
+body.px .ampliado .tb-scroll{flex:1 1 auto!important;min-height:0;max-height:none!important;overflow:auto}
+body.px .ampliado.midiendo .tb-scroll{flex:none!important}
+body.px .ampliado table.dt{width:100%}
+body.px .ampliado table.dt th{position:sticky;top:0;z-index:2;white-space:normal;vertical-align:bottom}
+body.px .ampliado table.dt td{white-space:normal;overflow:visible;text-overflow:clip;max-width:none;vertical-align:middle;font-size:13.5px}
+body.px .ampliado table.dt td.num{white-space:nowrap}
+body.px .ampliado table.dt td.conb{background-image:none}
+body.px .ampliado .pie-n{margin:12px 0 0;font-size:14px}
+body.px .ampliado table.dt td.amp-c{white-space:nowrap}
+body.px .ampliado table.dt td.amp-m{min-width:120px}
+body.px .ampliado table.dt td.amp-l{min-width:220px}
+body.px .ampliado table.dt td.amp-xl{min-width:330px;font-size:12.5px;line-height:1.3}
+body.px .ampliado table.dt th{padding-left:8px;padding-right:8px}
+body.px .ampliado table.dt td{padding:9px 8px}
+body.px .ampliado table.amp-apretada td.amp-c{white-space:normal}
+body.px .ampliado table.amp-apretada td.amp-m,body.px .ampliado table.amp-apretada td.amp-l{min-width:90px}
+body.px .ampliado table.amp-apretada td.amp-xl{min-width:200px}
+body.px .ampliado.panelx>.tb-scroll{min-height:250px;margin-top:6px}
