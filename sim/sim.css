@@ -188,3 +188,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.16)}
 }
 @media (min-width:821px){#var.cerrado{transform:translateX(calc(100% + 20px))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* con todas las variables sale la barra de desplazamiento: los botones ceden ese ancho para que no se corten los nombres */
+#vars.todas .v .pm{width:22px}#vars.todas .v .a{gap:3px}
