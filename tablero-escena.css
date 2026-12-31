@@ -40,7 +40,7 @@ body.px .e3-cab h2,.e3-cab h2{font-family:var(--fd);font-size:1.42rem;font-weigh
 #e3-res li button{border:0;width:100%;text-align:left;background:rgba(255,255,255,.93);box-shadow:0 0 0 1px var(--line);border-radius:10px;font:600 12.8px/1.2 var(--fd);color:var(--ink);padding:6px 10px;cursor:pointer}#e3-res li button:hover{background:var(--marino);color:#fff}#e3-res li small{display:block;font-size:11.6px;font-weight:500;opacity:.75;margin-top:1px}#e3-res .cp{border:0;background:none;color:var(--marino);font:600 12.5px/1.2 var(--fd);padding:7px 2px;cursor:pointer}#e3-res p{font-size:11.6px!important;color:var(--soft)!important;margin:5px 0 0!important}#e3-res .vl{display:none;border:0;border-radius:9px;background:var(--marino);color:#fff;font:600 12.5px/1 var(--fd);padding:8px 11px;cursor:pointer}
 .cru .e3-pie{bottom:auto;top:auto;display:none}.cru .e3-cab{max-width:min(360px,52%)}.cru .e3-cab p{max-width:40ch!important}#e3.cru #e3-0{bottom:16px}
 @container (max-width:900px){#e3-x{grid-template-columns:repeat(3,minmax(0,1fr))}#e3-x .ej:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#e3-x .ej:last-child label{margin:0;flex-direction:row;align-items:center;gap:6px;white-space:nowrap}#e3-x label+label select{max-width:none}#e3-res{width:180px;margin-top:8px}#e3-res ol,#e3-res .cp,#e3-res p{display:none}#e3-res .vl{display:inline-block}.cru .e3-cab{max-width:235px!important}.cru .e3-cab h2{font-size:1.2rem!important}.cru .e3-cab p{font-size:12.4px}}
-@container (max-width:560px){#e3-x{left:10px;right:10px;padding:8px;gap:6px}#e3-res{display:none!important}.cn b{font-size:11.5px}#e3-x .ej:last-child{grid-template-columns:1fr 1fr 1fr}#e3-x .ej:last-child label{flex-direction:column;align-items:stretch}}
+@container (max-width:560px){#e3-x{left:10px;right:10px;padding:8px;gap:6px}.cn b{font-size:11.5px}#e3-x .ej:last-child{grid-template-columns:1fr 1fr 1fr}#e3-x .ej:last-child label{flex-direction:column;align-items:stretch}}
 .e3-err{padding:40px;color:var(--body)}
 .tri #cuerpo.oculto~#e3{display:none}
 
@@ -124,3 +124,10 @@ body.px .ampliado .dona>:last-child:has(>:nth-child(5)){display:grid;grid-templa
 @media(prefers-reduced-motion:reduce){#e3 *{transition:none!important}}
 }
 @media print{#e3,.e3-a{display:none!important}}
+/* ventana baja (portátiles): el panel de «Cruzar» se compacta para dejarle el espacio a la escena */
+.bajo #e3-x{padding:8px 11px;gap:10px;bottom:12px}.bajo #e3-x .ej:not(:last-child)>label{font-size:0;gap:0}.bajo #e3-x select{padding:4px 6px;font-size:12.3px}
+.bajo #e3-x .cn{display:flex;align-items:center;gap:7px;margin-top:5px}.bajo #e3-x .cn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.8px;flex:0 1 auto;max-width:58%}.bajo #e3-x .cn input{flex:1 1 40px;min-width:40px;width:auto;margin:0}.bajo #e3-x .cn button{flex:none}
+.bajo #e3-x .ej:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bajo #e3-x .ej:last-child label{margin:0;flex-direction:column;align-items:stretch;justify-content:flex-start}.bajo #e3-x .ej:last-child select{max-width:none}
+.cru.bajo .e3-cab{max-width:56%}.cru.bajo #e3-s,.bajo #e3-res p{display:none}.bajo #e3-res{margin-top:5px}
+@container (max-width:900px){.bajo #e3-x .ej:last-child{display:none}.bajo #e3-x .cn{flex-wrap:wrap;gap:4px 6px}.bajo #e3-x .cn b{max-width:64%}.bajo #e3-x .cn input{flex:1 0 100%}}
+@container (max-width:430px){#e3-res{display:none!important}}
