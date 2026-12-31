@@ -20,6 +20,7 @@ volverlos a subir.
 | Archivo | Qué es | Enlaces directos |
 |---|---|---|
 | `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
+| `modelos.html` | Los 6 modelos de atención sobre un territorio en 3D (en revisión; reemplazará la parte de modelos de `conocimiento.html`). Los textos salen de `contenido-modelos.js`; el paisaje y las sedes están en `mod/escena.js`, la interfaz en `mod/app.js` y el diseño en `mod/mod.css`. Si el equipo no puede con el 3D, usa las ilustraciones `hero-*.svg` | `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
 | `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
 | `simulador-nuevo.html` | Simulador de oficinas en 3D (en revisión; reemplazará a `simulador.html`). Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `oficinas.js` (cómo se ve cada sede), `escena.js`, `gente.js` y `ruta.js` (3D y plano sin 3D), `sonido.js`, `app.js` (interfaz), `sim.css` y los dos `logo`. La calidad de la imagen se ajusta sola al equipo y se puede cambiar en el menú de los tres puntos | `#oficina=ID` `#ruta=DEPARTAMENTO` |
 | `tableros.html` | Solo redirige: con `#clave` lleva a ese tablero; sin ella, a la página de SharePoint donde se eligen | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |

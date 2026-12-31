@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Experiencia presencial – Modelos de atención</title>
+<link rel="stylesheet" href="mod/mod.css?v=1">
+</head>
+<body class="ini">
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<div id="foto" aria-hidden="true"></div>
+<div id="let"></div>
+
+<header id="barra">
+  <a class="marca" id="volver" title="Volver a Modelos de atención" aria-label="Volver a Modelos de atención"><svg viewBox="0 0 24 28" fill="#fff" aria-hidden="true"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg></a>
+  <button class="nom" id="b-todo" title="Ver todo el territorio"><b>Experiencia presencial</b><small>Modelos de atención</small></button>
+  <span class="sp"></span>
+  <button class="ib" id="b-ele"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 16.5v.01"/></svg><span class="t">¿Qué modelo corresponde?</span></button>
+  <button class="ib" id="b-com"><svg viewBox="0 0 24 24"><path d="M4 5h5v14H4zM15 5h5v14h-5zM12 3v18"/></svg><span class="t">Comparar</span></button>
+  <a class="ib" id="b-sim" href="simulador-nuevo.html"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="t">Simulador</span></a>
+  <button class="ib solo" id="b-son" aria-pressed="false" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="si" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" hidden/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  <button class="ib solo" id="b-full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</header>
+
+<section id="ini">
+  <h1>Seis maneras de llegar al afiliado</h1>
+  <p>De la ciudad grande a la vereda más apartada. Elija un modelo en el territorio.</p>
+  <div><button class="bt pri" id="i-ver">Empezar el recorrido</button><button class="bt" id="i-ele">¿Qué modelo corresponde?</button></div>
+</section>
+
+<main id="pan">
+  <header><b id="m-s"></b><h1 id="m-n"></h1><p id="m-r"></p><ul id="m-f" class="fi"></ul></header>
+  <div id="tabs" role="tablist"><button role="tab" data-t="que">Qué hace</button><button role="tab" data-t="como">Cómo fluye</button><button role="tab" data-t="car">Características</button><button role="tab" data-t="enf">Enfoque diferencial</button></div>
+  <div id="cuerpo"></div>
+  <footer id="pie" hidden><button class="c" id="b-ant" aria-label="Etapa anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="bt pri" id="b-play"></button><button class="c" id="b-sig" aria-label="Etapa siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span id="e-n"></span></footer>
+</main>
+
+<nav id="riel" aria-label="Modelos de atención"></nav>
+<div class="velo" id="velo"></div>
+<aside class="hoja" id="h-com" aria-label="Comparar los modelos"></aside>
+<aside class="hoja" id="h-ele" aria-label="Qué modelo corresponde"></aside>
+
+<script src="contenido-modelos.js?v=6"></script>
+<script src="tres.min.js?v=1"></script>
+<script src="sim/motor.js?v=7"></script>
+<script src="sim/gente.js?v=7"></script>
+<script src="mod/escena.js?v=1"></script>
+<script src="mod/app.js?v=1"></script>
+</body>
+</html>
