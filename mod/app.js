@@ -82,7 +82,7 @@
 
   /* ==================== ARRANQUE ==================== */
   function margen() { if (!T3) return; var a = innerWidth; T3.margenes(a <= 820 ? { l: 0, r: 0, t: 60, b: K ? innerHeight * .5 : 200 } : K ? { l: 410, r: 0, t: 60, b: 100 } : { l: 0, r: 0, t: 170, b: 90 }); }
-  /* sin 3D la página sigue completa: usa las ilustraciones de cada modelo */
+  /* si el equipo no puede con la escena, la página sigue completa: usa las ilustraciones de cada modelo */
   function plano() { D3 = false; T3 = null; document.documentElement.classList.add("plano"); if (K) pinta(); }
   var CAL = "auto"; try { CAL = localStorage.getItem("sim-calidad") || "auto"; } catch (e) {}
   if (CAL !== "0") { T3 = window.TERRITORIO.crear($("lienzo")); if (T3) { var n0 = CAL === "auto" ? T3.supone() : +CAL; if (!n0) plano(); else { T3.nivel(n0); D3 = true; T3.alTocar(function (e) { if (K) return; var m = null, md = 90; O.forEach(function (k) { var q = T3.punto(k), d = Math.hypot(q.x - e.clientX, q.y - e.clientY); if (d < md) { md = d; m = k; } }); if (m) location.hash = m; }); } } else plano(); } else plano();

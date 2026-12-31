@@ -1,5 +1,5 @@
 /* ============================================================
-   MODELOS DE ATENCIÓN · el territorio en 3D
+   MODELOS DE ATENCIÓN · el territorio
    Un solo paisaje, de la ciudad grande a la zona dispersa, con
    una estación por modelo a lo largo de la misma vía. La cámara
    vuela entre ellas y un afiliado recorre las etapas de cada uno.
