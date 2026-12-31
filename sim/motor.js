@@ -50,8 +50,8 @@ window.MotorSim = (function () {
            paciencia (minutos que aguanta alguien antes de irse; 0 = nadie se va),
            prio (parte de los afiliados con atención prioritaria, de 0 a 1) } */
   function Oficina(P0, seed) {
-    var P = Object.assign({ promesa: 15, apertura: 480 }, P0), RA, RS, RX, RM, idos, lentoH, lentoF, dificil, apoyo, t, cola, srv, seq, ev, L, T, corte, resto, desdeR, sig, fallaHasta,
-        llamados, okC, sumaC, maxC, atendidos, colaMax, llegaron, manuales, ocupado, HIS, porHora, lista;
+    var P = Object.assign({ promesa: 15, apertura: 480 }, P0), RA, RS, RX, RM, idos, lentoH, lentoF, apoyo, t, cola, srv, seq, ev, L, T, corte, resto, desdeR, sig, fallaHasta,
+        llamados, okC, sumaC, maxC, atendidos, colaMax, llegaron, manuales, ocupado, HIS, porHora, lista, nAuto;
     function armaRitmo() { L = ritmo(P); T = abierto(P); corte = []; L.forEach(function (s) { corte.push(s[0], s[1]); }); corte = corte.filter(function (x, i, A) { return A.indexOf(x) === i; }).sort(function (a, b) { return a - b; }); }
     function cierre() { return T[T.length - 1][1]; }
     function enPausa(x) { return T.length > 1 && x >= T[0][1] - 1e-9 && x < T[1][0] - 1e-9; }
@@ -65,9 +65,9 @@ window.MotorSim = (function () {
       return Infinity;
     }
     function proxima(nueva) { if (nueva) resto = expo(RA); desdeR = t; sig = invierte(t, resto); }
-    function dur(p) { if (dificil.length) { p.dificil = true; return dificil.shift(); } return Math.max(0.2, P.s * (1 + (2 * p.u - 1) * P.v)) * (t < lentoH ? lentoF : 1); }
+    function dur(p) { return p.dm || Math.max(0.2, P.s * (1 + (2 * p.u - 1) * P.v)) * (t < lentoH ? lentoF : 1); }
     function meta() { var n = P.c; apoyo.forEach(function (a) { if (t < a.h) n += a.n; }); return n; }
-    function nuevo(a, man) { seq++; llegaron++; var p = { id: seq, a: a, u: man ? RM() : RS(), turno: seq }, x = man ? RM() : RX(), y = man ? RM() : RX(); p.pac = .7 + .6 * y; if (x < (P.prio || 0)) { p.prio = true; for (var i = 0; i < cola.length && cola[i].prio; i++); cola.splice(i, 0, p); } else cola.push(p); if (lista) lista.push(p); ev.push({ t: "llega", p: p }); return p; }
+    function nuevo(a, man, dm) { seq++; llegaron++; var p = { id: seq, a: a, u: man ? RM() : RS(), turno: seq }, x = man ? RM() : RX(), y = man ? RM() : RX(); p.pac = .7 + .6 * y; if (dm) p.dm = dm; if (x < (P.prio || 0)) { p.prio = true; for (var i = 0; i < cola.length && cola[i].prio; i++); cola.splice(i, 0, p); } else cola.push(p); if (man) p.man = true; else p.n = ++nAuto; if (lista) lista.push(p); ev.push({ t: "llega", p: p }); return p; }
     function ajusta() {
       var act = srv.filter(function (q) { return !q.retiro; }).length, i, C = meta();
       for (i = 0; act < C; i++) { if (i < srv.length) { if (srv[i].retiro) { srv[i].retiro = false; act++; } } else { srv.push({ p: null, hasta: 0, fuera: 0, retiro: false }); act++; } }
@@ -81,7 +81,7 @@ window.MotorSim = (function () {
         var p = cola.shift(), w = t - p.a; llamados++; sumaC += w; if (w > maxC) maxC = w; if (w <= P.promesa + 1e-9) okC++;
         p.w = w; p.k = i; p.ini = t; q.p = p; q.hasta = t + dur(p);
         var h = Math.floor((p.a + P.apertura) / 60); (porHora[h] || (porHora[h] = [0, 0])); porHora[h][0]++; porHora[h][1] += w;
-        ev.push({ t: "llama", p: p, k: i });
+        ev.push({ t: "llama", p: p, k: i, a: t, h: q.hasta });
       }
     }
     /* quien se cansa de esperar se va sin ser atendido */
@@ -90,8 +90,8 @@ window.MotorSim = (function () {
     var api = {
       P: P,
       reset: function () {
-        RA = rng(seed || 7); RS = rng((seed || 7) * 31 + 5); RX = rng((seed || 7) * 17 + 3); RM = rng((seed || 7) * 13 + 9); idos = 0; lentoH = lentoF = 0; dificil = []; apoyo = []; t = 0; cola = []; srv = []; seq = 0; ev = []; fallaHasta = 0; HIS = []; porHora = {};
-        llamados = okC = sumaC = maxC = atendidos = colaMax = llegaron = manuales = ocupado = 0; armaRitmo(); ajusta();
+        RA = rng(seed || 7); RS = rng((seed || 7) * 31 + 5); RX = rng((seed || 7) * 17 + 3); RM = rng((seed || 7) * 13 + 9); idos = 0; lentoH = lentoF = 0; apoyo = []; t = 0; cola = []; srv = []; seq = 0; ev = []; fallaHasta = 0; HIS = []; porHora = {};
+        nAuto = 0; llamados = okC = sumaC = maxC = atendidos = colaMax = llegaron = manuales = ocupado = 0; armaRitmo(); ajusta();
         for (var i = 0; i < (P.fila0 || 0); i++) nuevo(0);
         proxima(true); llama(); colaMax = cola.length; anota();
       },
@@ -101,12 +101,11 @@ window.MotorSim = (function () {
           resto = Math.max(1e-6, resto - integra(L, desdeR, t)); P[k] = v; armaRitmo(); proxima(false); llama();
         } else { P[k] = v; if (k === "c") { ajusta(); llama(); } if (k === "fila0" && t === 0) api.reset(); }
       },
-      llegan: function (k) { for (var i = 0; i < k; i++) nuevo(t, true); manuales += k; llama(); colaMax = Math.max(colaMax, cola.length); },
+      llegan: function (k, dm) { for (var i = 0; i < k; i++) nuevo(t, true, dm); manuales += k; llama(); colaMax = Math.max(colaMax, cola.length); },
       /* foto(): copia del momento actual, para probar un «¿y si…?» sin tocar el día en curso */
-      foto: function () { return structuredClone({ P: P, a: RA.lee(), b: RS.lee(), x: RX.lee(), m: RM.lee(), e: { idos: idos, lentoH: lentoH, lentoF: lentoF, dificil: dificil, apoyo: apoyo, t: t, cola: cola, srv: srv, seq: seq, resto: resto, desdeR: desdeR, sig: sig, fallaHasta: fallaHasta, llamados: llamados, okC: okC, sumaC: sumaC, maxC: maxC, atendidos: atendidos, colaMax: colaMax, llegaron: llegaron, manuales: manuales, ocupado: ocupado, porHora: porHora, HIS: HIS } }); },
-      revela: function (f) { f = structuredClone(f); Object.assign(P, f.P); RA.pon(f.a); RS.pon(f.b); RX.pon(f.x); RM.pon(f.m); armaRitmo(); var e = f.e; idos = e.idos; lentoH = e.lentoH; lentoF = e.lentoF; dificil = e.dificil; apoyo = e.apoyo; t = e.t; cola = e.cola; srv = e.srv; seq = e.seq; resto = e.resto; desdeR = e.desdeR; sig = e.sig; fallaHasta = e.fallaHasta; llamados = e.llamados; okC = e.okC; sumaC = e.sumaC; maxC = e.maxC; atendidos = e.atendidos; colaMax = e.colaMax; llegaron = e.llegaron; manuales = e.manuales; ocupado = e.ocupado; porHora = e.porHora; HIS = e.HIS; ev = []; return api; },
+      foto: function () { return structuredClone({ P: P, a: RA.lee(), b: RS.lee(), x: RX.lee(), m: RM.lee(), e: { idos: idos, lentoH: lentoH, lentoF: lentoF, apoyo: apoyo, t: t, cola: cola, srv: srv, seq: seq, resto: resto, desdeR: desdeR, sig: sig, fallaHasta: fallaHasta, llamados: llamados, okC: okC, sumaC: sumaC, maxC: maxC, atendidos: atendidos, colaMax: colaMax, llegaron: llegaron, manuales: manuales, ocupado: ocupado, porHora: porHora, HIS: HIS, nAuto: nAuto } }); },
+      revela: function (f) { f = structuredClone(f); Object.assign(P, f.P); RA.pon(f.a); RS.pon(f.b); RX.pon(f.x); RM.pon(f.m); armaRitmo(); var e = f.e; idos = e.idos; lentoH = e.lentoH; lentoF = e.lentoF; apoyo = e.apoyo; t = e.t; cola = e.cola; srv = e.srv; seq = e.seq; resto = e.resto; desdeR = e.desdeR; sig = e.sig; fallaHasta = e.fallaHasta; llamados = e.llamados; okC = e.okC; sumaC = e.sumaC; maxC = e.maxC; atendidos = e.atendidos; colaMax = e.colaMax; llegaron = e.llegaron; manuales = e.manuales; ocupado = e.ocupado; porHora = e.porHora; HIS = e.HIS; nAuto = e.nAuto; ev = []; return api; },
       lento: function (pc, m) { lentoH = t + m; lentoF = 1 + pc / 100; },
-      dificiles: function (n, m) { for (var i = 0; i < n; i++) dificil.push(m); },
       refuerza: function (n, m) { apoyo.push({ n: n, h: t + m }); ajusta(); llama(); },
       falla: function (m) { fallaHasta = Math.max(fallaHasta, t) + m; srv.forEach(function (q) { if (q.p) q.hasta += m; }); ev.push({ t: "falla" }); },
       sale: function (m, n) { var k = 0; n = n || 1; for (var i = srv.length - 1; i >= 0 && k < n; i--) { var q = srv[i]; if (!q.retiro && t >= q.fuera) { q.fuera = t + m; ev.push({ t: "sale", k: i }); k++; } } return k; },
@@ -129,8 +128,10 @@ window.MotorSim = (function () {
         if (sig === Infinity && !cola.length && !srv.some(function (z) { return z.p; }) && fin > cierre()) fin = Math.max(t, cierre());
         t = Math.max(t, fin); anota(); var e = ev; ev = []; return e;
       },
+      /* quiénes vienen en camino: [número, minuto en que llegan], sin tocar el sorteo del día */
+      previstas: function (h, tope) { var o = [], x = sig, k = nAuto, g = RA.lee(); while (x <= t + h && o.length < (tope || 60)) { o.push([++k, x]); x = invierte(x, expo(RA)); } RA.pon(g); return o; },
       terminado: function () { return t >= cierre() - 1e-9 && !cola.length && !srv.some(function (q) { return q.p; }); },
-      estado: function () { return { t: t, cola: cola, srv: srv, cierre: cierre(), cerrado: t >= cierre(), pausa: enPausa(t), reabre: T.length > 1 ? T[1][0] : 0, falla: Math.max(0, fallaHasta - t), lento: Math.max(0, lentoH - t), apoyo: apoyo.reduce(function (a, x) { return a + (x.h > t ? x.n : 0); }, 0) }; },
+      estado: function () { return { t: t, P: P, cola: cola, srv: srv, cierre: cierre(), cerrado: t >= cierre(), pausa: enPausa(t), reabre: T.length > 1 ? T[1][0] : 0, falla: Math.max(0, fallaHasta - t), lento: Math.max(0, lentoH - t), apoyo: apoyo.reduce(function (a, x) { return a + (x.h > t ? x.n : 0); }, 0) }; },
       historia: function () { return HIS; }, porHora: function () { return porHora; }, tramos: function () { return T; }, ritmo: function () { return L; },
       siLlegaAhora: function () {
         var li = srv.filter(function (q) { return !q.retiro; }).map(function (q) { return Math.max(q.p ? q.hasta - t : 0, q.fuera - t, fallaHasta - t, enPausa(t) ? T[1][0] - t : 0, 0); });
@@ -171,10 +172,11 @@ window.MotorSim = (function () {
     if (f(lo) >= real) return { s: lo, ok: false }; if (f(hi) <= real) return { s: hi, ok: false };
     for (var i = 0; i < 16; i++) { var m = (lo + hi) / 2; if (f(m) < real) lo = m; else hi = m; } return { s: Math.round((lo + hi) * 5) / 10, ok: true };
   }
-  /* nivel de servicio, según la ficha técnica del indicador: mínimo 70 %, satisfactorio 80 %, sobresaliente 90 % */
+  /* nivel de servicio, según la ficha técnica del indicador: mínimo 70 %, satisfactorio 80 %, sobresaliente 90 %.
+     Se cumple desde el mínimo, que es la misma marca de los tableros */
   var NIVEL = { min: .7, sat: .8, sob: .9 };
-  function cumple(r, P) { return r.espera <= P.promesa && r.ok >= NIVEL.sat; }
-  /* asesores mínimos para cumplir: espera promedio dentro de la promesa y 80 % o más atendidos en ese tiempo */
+  function cumple(r, P) { return r.espera <= P.promesa && r.ok >= NIVEL.min; }
+  /* asesores mínimos para cumplir: espera promedio dentro de la promesa y 70 % o más atendidos en ese tiempo */
   function asesores(P, tope) {
     if (!(P.dia > 0) || !(P.s > 0)) return null; tope = tope || 60;
     for (var c = Math.max(1, Math.floor(P.dia * P.s / (P.jornada * 60) * .7)); c <= tope; c++) { var r = jornadas(Object.assign({}, P, { c: c }), 12); if (cumple(r, P)) return { c: c, r: r }; }

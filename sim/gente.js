@@ -1,9 +1,10 @@
 /* ============================================================
    GENTE · personas en 3D
    Cada persona son 11 piezas instanciadas, así caben cientos sin
-   frenar el equipo. Caminan con el modelo de fuerzas sociales
-   (Helbing): cada quien acelera hacia su destino y se aparta de
-   los demás como un cuerpo con masa.
+   frenar el equipo. En la oficina cada recorrido tiene hora de
+   salida y hora de llegada en el reloj del cálculo (guia): así lo
+   que se ve pasa cuando el simulador dice que pasa, a cualquier
+   velocidad. En la ruta caminan con fuerzas sociales (va).
    ============================================================ */
 window.GENTE = (function () {
   "use strict";
@@ -13,27 +14,30 @@ window.GENTE = (function () {
   var P = ["torso", "cab", "pelo", "largo", "brI", "brD", "muI", "muD", "piI", "piD"];
   function geo() {
     var b = function (g, y) { g.translate(0, y || 0, 0); return g; }, G = {};
-    var t = new R.CylinderGeometry(.155, .185, .56, 10, 1); t.scale(1.12, 1, .72); var h = new R.SphereGeometry(.175, 10, 6, 0, PI * 2, 0, PI / 2); h.scale(1.1, .55, .72); h.translate(0, .27, 0);
+    var t = new R.CylinderGeometry(.155, .185, .56, 8, 1); t.scale(1.12, 1, .72); var h = new R.SphereGeometry(.175, 8, 4, 0, PI * 2, 0, PI / 2); h.scale(1.1, .55, .72); h.translate(0, .27, 0);
     G.torso = R.mergeGeometries([t, h]); var oj = function (x) { var e = new R.SphereGeometry(.019, 6, 5); e.translate(x, .012, .14); return e; }, tin = function (g, v) { var n = g.attributes.position.count, a = new Float32Array(n * 3).fill(v); g.setAttribute("color", new R.BufferAttribute(a, 3)); return g; };
-    G.cab = R.mergeGeometries([tin(new R.SphereGeometry(.15, 12, 9), 1), tin(b(new R.CylinderGeometry(.055, .06, .14, 7), -.17), .92), tin(oj(-.052), .06), tin(oj(.052), .06)]);
-    var p = new R.SphereGeometry(.162, 14, 8, 0, PI * 2, 0, PI * .52); p.rotateX(-.42); G.pelo = b(p, .012);
-    var l = new R.SphereGeometry(.166, 12, 10, 0, PI * 2, 0, PI * .8); l.scale(1, 1.15, .86); l.rotateX(-.62); l.translate(0, -.02, -.035); G.largo = l;
-    var br = new R.CylinderGeometry(.045, .038, .5, 7); br.translate(0, -.24, 0); G.brI = G.brD = br;
-    var mu = new R.CylinderGeometry(.078, .062, .43, 7); mu.translate(0, -.205, 0); G.muI = G.muD = mu;
-    var pi = new R.CylinderGeometry(.058, .046, .42, 7); pi.translate(0, -.2, 0); var z = new R.BoxGeometry(.095, .07, .23); z.translate(0, -.405, .055); G.piI = G.piD = R.mergeGeometries([pi, z]); return G;
+    G.cab = R.mergeGeometries([tin(new R.SphereGeometry(.15, 10, 7), 1), tin(b(new R.CylinderGeometry(.055, .06, .14, 7), -.17), .92), tin(oj(-.052), .06), tin(oj(.052), .06)]);
+    var p = new R.SphereGeometry(.162, 10, 5, 0, PI * 2, 0, PI * .52); p.rotateX(-.42); G.pelo = b(p, .012);
+    var l = new R.SphereGeometry(.166, 10, 6, 0, PI * 2, 0, PI * .8); l.scale(1, 1.15, .86); l.rotateX(-.62); l.translate(0, -.02, -.035); G.largo = l;
+    var br = new R.CylinderGeometry(.045, .038, .5, 5); br.translate(0, -.24, 0); G.brI = G.brD = br;
+    var mu = new R.CylinderGeometry(.078, .062, .43, 6); mu.translate(0, -.205, 0); G.muI = G.muD = mu;
+    var pi = new R.CylinderGeometry(.058, .046, .42, 6); pi.translate(0, -.2, 0); var z = new R.BoxGeometry(.095, .07, .23); z.translate(0, -.405, .055); G.piI = G.piD = R.mergeGeometries([pi, z]); return G;
   }
   function Gente(esc, N) {
     var G = geo(), M = {}, C = new R.Color(), lista = [], libres = [], mat = new R.MeshStandardMaterial({ roughness: .8 }), matC = new R.MeshStandardMaterial({ roughness: .7, vertexColors: true }), PI2 = PI * 2;
     P.forEach(function (k) { var m = new R.InstancedMesh(G[k], k === "cab" ? matC : mat, N); m.instanceMatrix.setUsage(R.DynamicDrawUsage); m.setColorAt(0, C.set("#fff")); m.castShadow = k === "torso" || k === "cab" || k === "muI" || k === "muD" || k === "piI" || k === "piD"; m.receiveShadow = false; m.frustumCulled = false; m.count = 0; esc.add(m); M[k] = m; });
     var an = new R.RingGeometry(.2, .29, 24); an.rotateX(-PI / 2); var AN = new R.InstancedMesh(an, new R.MeshBasicMaterial({ transparent: true, opacity: .92, depthWrite: false }), N); AN.instanceMatrix.setUsage(R.DynamicDrawUsage); AN.setColorAt(0, C); AN.frustumCulled = false; AN.count = 0; AN.renderOrder = 2; esc.add(AN);
-    var CERO = new Float32Array(16); for (var i = N - 1; i >= 0; i--) { libres.push(i); P.forEach(function (k) { M[k].instanceMatrix.array.set(CERO, i * 16); }); AN.instanceMatrix.array.set(CERO, i * 16); }
-    function cuenta() { var u = 0; lista.forEach(function (a) { if (a.i >= u) u = a.i + 1; }); P.forEach(function (k) { M[k].count = u; }); AN.count = u; }
+    var so = new R.CircleGeometry(.3, 14); so.rotateX(-PI / 2); var SO = new R.InstancedMesh(so, new R.MeshBasicMaterial({ color: "#1c2430", transparent: true, opacity: .2, depthWrite: false }), N); SO.instanceMatrix.setUsage(R.DynamicDrawUsage); SO.frustumCulled = false; SO.count = 0; SO.renderOrder = 1; esc.add(SO);
+    var CERO = new Float32Array(16); for (var i = N - 1; i >= 0; i--) { libres.push(i); P.forEach(function (k) { M[k].instanceMatrix.array.set(CERO, i * 16); }); AN.instanceMatrix.array.set(CERO, i * 16); SO.instanceMatrix.array.set(CERO, i * 16); }
+    /* punta de color sobre la cabeza: atención prioritaria o caso difícil */
+    var mk = new R.ConeGeometry(.1, .2, 4); mk.rotateX(PI); var MK = new R.InstancedMesh(mk, new R.MeshBasicMaterial({ toneMapped: false }), N); MK.instanceMatrix.setUsage(R.DynamicDrawUsage); MK.setColorAt(0, C); MK.frustumCulled = false; MK.count = 0; esc.add(MK); for (i = 0; i < N; i++) MK.instanceMatrix.array.set(CERO, i * 16);
+    function cuenta() { var u = 0; lista.forEach(function (a) { if (a.i >= u) u = a.i + 1; }); P.forEach(function (k) { M[k].count = u; }); AN.count = SO.count = MK.count = u; }
     function pon(k, a, px, py, pz, rx, e) {        /* matriz = raíz · T(p) · Rx */
       var m = M[k].instanceMatrix.array, o = a.i * 16, c = a.cy, s = a.sy, ca = Math.cos(rx), sa = Math.sin(rx), q = a.k * (e || 1), f = a.k;
       m[o] = q * c; m[o + 1] = 0; m[o + 2] = -q * s; m[o + 3] = 0; m[o + 4] = q * sa * s; m[o + 5] = q * ca; m[o + 6] = q * sa * c; m[o + 7] = 0;
       m[o + 8] = q * ca * s; m[o + 9] = -q * sa; m[o + 10] = q * ca * c; m[o + 11] = 0; m[o + 12] = a.x + f * (px * c + pz * s); m[o + 13] = a.y + f * py; m[o + 14] = a.z + f * (-px * s + pz * c); m[o + 15] = 1;
     }
-    function borra(i) { P.forEach(function (k) { M[k].instanceMatrix.array.set(CERO, i * 16); }); AN.instanceMatrix.array.set(CERO, i * 16); }
+    function borra(i) { P.forEach(function (k) { M[k].instanceMatrix.array.set(CERO, i * 16); }); AN.instanceMatrix.array.set(CERO, i * 16); SO.instanceMatrix.array.set(CERO, i * 16); MK.instanceMatrix.array.set(CERO, i * 16); }
     /* postura: s = 0 de pie, 1 sentado; v = ritmo del paso; brazos: "tecla", "celular" o nada */
     function dibuja(a, t) {
       a.cy = Math.cos(a.yaw); a.sy = Math.sin(a.yaw); var s = a.s, w = Math.min(1, a.vel / .9) * (1 - s), f = a.fase, sw = Math.sin(f) * .62 * w, cade = .86 - s * .36 + Math.abs(Math.cos(f)) * .025 * w, inc = .07 * w + (a.br === "celular" ? .1 : 0) * (1 - w);
@@ -55,7 +59,7 @@ window.GENTE = (function () {
       },
       quita: function (a) { var j = lista.indexOf(a); if (j < 0) return; lista.splice(j, 1); a.activa = false; borra(a.i); libres.push(a.i); libres.sort(function (x, y) { return y - x; }); cuenta(); api.sube(); },
       vacia: function () { while (lista.length) { var a = lista.pop(); a.activa = false; borra(a.i); libres.push(a.i); } libres.sort(function (x, y) { return y - x; }); cuenta(); api.sube(); },
-      sube: function () { P.forEach(function (k) { M[k].instanceMatrix.needsUpdate = true; }); AN.instanceMatrix.needsUpdate = true; },
+      sube: function () { P.forEach(function (k) { M[k].instanceMatrix.needsUpdate = true; }); AN.instanceMatrix.needsUpdate = SO.instanceMatrix.needsUpdate = MK.instanceMatrix.needsUpdate = true; },
       /* f: cuántas veces más rápido que la vida real camina la gente */
       mueve: function (dt, f, limite) {
         var n = Math.min(6, Math.max(1, Math.ceil(dt * f / .034))), h = Math.min(.045, dt * f / n), q, a, b, i, j;
@@ -80,22 +84,42 @@ window.GENTE = (function () {
         }
       },
       va: function (a, ruta, alLlegar) { a.ruta = ruta; a.alLlegar = alLlegar || null; a.sm = 0; a.tr = 0; var L = 0, x = a.x, z = a.z; ruta.forEach(function (p) { L += Math.hypot(p[0] - x, p[1] - z); x = p[0]; z = p[1]; }); a.tope = 2.5 + L / a.v0 * 1.6; a.meta = undefined; },
+      /* recorrido con horario: sale en t0 y llega en t1 (minutos del reloj). pts: [x, z, hacia dónde mira] */
+      guia: function (a, pts, t0, t1, alLlegar) {
+        var p = [[a.x, a.z]], c = [0], i, L = 0, q = pts.slice(), f = q[q.length - 1];
+        for (i = 0; i < q.length; i++) { var u = p[p.length - 1], b = q[i], n = q[i + 1], d = Math.hypot(b[0] - u[0], b[1] - u[1]); if (n && d > .5) { var e = Math.hypot(n[0] - b[0], n[1] - b[1]), r = Math.min(.5, d * .4, e * .4); p.push([b[0] - (b[0] - u[0]) / d * r, b[1] - (b[1] - u[1]) / d * r]); if (e > .1) p.push([b[0] + (n[0] - b[0]) / e * r, b[1] + (n[1] - b[1]) / e * r]); } else p.push([b[0], b[1]]); }
+        for (i = 1; i < p.length; i++) { L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); c.push(L); }
+        a.mov = { p: p, c: c, L: L, t0: t0, t1: Math.max(t1, t0 + 1e-6), f: f, cb: alLlegar || null, i: 1 }; a.sm = 0; a.meta = undefined; a.ruta = []; if (a.ox === undefined) a.ox = a.oz = 0;
+      },
+      largo: function (a, pts) { var L = 0, x = a.x, z = a.z; pts.forEach(function (p) { L += Math.hypot(p[0] - x, p[1] - z); x = p[0]; z = p[1]; }); return L; },
+      avanza: function (tv, dt) {
+        var mu = lista.filter(function (a) { return a.mov; }), poca = mu.length < 60, i, j, a, m;
+        for (i = 0; i < mu.length; i++) {
+          a = mu[i]; m = a.mov; var u = (tv - m.t0) / (m.t1 - m.t0); if (u < 0) u = 0; if (u > 1) u = 1; var s = (u - Math.sin(u * PI2) / PI2 * .3) * m.L; while (m.i < m.c.length - 1 && m.c[m.i] < s) m.i++; while (m.i > 1 && m.c[m.i - 1] > s) m.i--;
+          var A = m.p[m.i - 1], B = m.p[m.i], T = m.c[m.i] - m.c[m.i - 1], g = T > 0 ? (s - m.c[m.i - 1]) / T : 1, bx = A[0] + (B[0] - A[0]) * g, bz = A[1] + (B[1] - A[1]) * g, X = 0, Z = 0;
+          if (poca && u < 1) for (j = 0; j < lista.length; j++) { var b = lista[j]; if (b === a || b.s > .5 || b.fijo) continue; var ex = bx - b.x; if (ex > .55 || ex < -.55) continue; var ez = bz - b.z; if (ez > .55 || ez < -.55) continue; var h = Math.hypot(ex, ez); if (h > .55) continue; if (h < .02) { ex = (a.i % 2 - .5) * .1; h = .05; } X += ex / h * (.55 - h); Z += ez / h * (.55 - h); }
+          var fr = 1 - Math.pow(u, 5), k = Math.min(1, dt * 8), me = Math.hypot(X, Z); if (me > .34) { X *= .34 / me; Z *= .34 / me; } a.ox += (X * fr - a.ox) * k; a.oz += (Z * fr - a.oz) * k;
+          var nx = bx + a.ox * fr, nz = bz + a.oz * fr, ds = Math.hypot(nx - a.x, nz - a.z); if (T > 1e-4) { a.vx = B[0] - A[0]; a.vz = B[1] - A[1]; } a.x = nx; a.z = nz; a.vel = dt > 0 ? ds / dt : 0; a.fase += Math.min(ds * 4.6, .75);
+          if (u >= 1) { a.mov = null; a.x = m.f[0]; a.z = m.f[1]; a.ox = a.oz = 0; a.vel = 0; if (m.f.length > 2) a.meta = m.f[2]; if (m.cb) m.cb(a); }
+        }
+      },
+      materiales: function (M2, som) { mat = M2(({ roughness: .8 })); matC = M2({ roughness: .7, vertexColors: true }); P.forEach(function (k) { M[k].material = k === "cab" ? matC : mat; M[k].castShadow = som && (k === "torso" || k === "cab" || k === "muI" || k === "muD" || k === "piI" || k === "piD"); }); SO.visible = !som; api.som = som; },
       /* visto: color del anillo por persona, o null */
       pinta: function (dt, t, color) {
         var ar = AN.instanceMatrix.array, cu = 1 - Math.exp(-dt * 9), hay = false;
         for (var i = 0; i < lista.length; i++) {
-          var a = lista[i], meta = a.ruta.length && a.vel > .08 ? Math.atan2(a.vx, a.vz) : a.meta;
+          var a = lista[i], an9 = a.mov || a.ruta.length, meta = an9 && (a.mov || a.vel > .08) ? Math.atan2(a.vx, a.vz) : a.meta;
           if (meta !== undefined) { var d = meta - a.yaw; d = ((d + PI) % PI2 + PI2) % PI2 - PI; a.yaw += d * cu; if (Math.abs(d) > .01) a.sucia = 2; }
           var ds = a.sm - a.s; if (Math.abs(ds) > .002) { a.s += ds * Math.min(1, dt * 6); a.sucia = 2; } else a.s = a.sm;
-          if (!a.ruta.length && a.vel) { a.vel *= .8; if (a.vel < .02) a.vel = 0; a.sucia = 2; }
-          if (a.ruta.length || a.br === "tecla" || a.br === "saluda") a.sucia = 2;
+          if (!an9 && a.vel) { a.vel *= .8; if (a.vel < .02) a.vel = 0; a.sucia = 2; }
+          if (an9 || a.br === "tecla" || a.br === "saluda") a.sucia = 2;
           if (a.oculta) { if (a.oculta === 1) { P.forEach(function (k) { M[k].instanceMatrix.array.set(CERO, a.i * 16); }); a.oculta = 2; hay = true; } a.sucia = 2; }
           else if (a.sucia > 0 || (i + Math.floor(t * 20)) % 14 === 0) { dibuja(a, t); a.sucia--; hay = true; }
-          var c = color ? color(a) : null, o = a.i * 16; if (c) { var e = a.marcada ? 1.7 + Math.sin(t * 5) * .15 : a.s > .5 ? 1.05 : 1; ar[o] = e; ar[o + 5] = 1; ar[o + 10] = e; ar[o + 15] = 1; ar[o + 12] = a.x; ar[o + 13] = a.y + .018; ar[o + 14] = a.z; if (a.tono !== c) { a.tono = c; AN.setColorAt(a.i, C.set(c)); AN.instanceColor.needsUpdate = true; } } else if (ar[o + 15]) ar.set(CERO, o);
+          var c = color ? color(a) : null, o = a.i * 16, sa = SO.instanceMatrix.array; sa[o] = sa[o + 5] = sa[o + 10] = a.oculta ? 0 : 1; sa[o + 15] = 1; sa[o + 12] = a.x; sa[o + 13] = a.y + .012; sa[o + 14] = a.z; var ma = MK.instanceMatrix.array; if (a.marca && !a.oculta) { ma[o] = ma[o + 5] = ma[o + 10] = ma[o + 15] = 1; ma[o + 12] = a.x; ma[o + 13] = (a.s > .5 ? 1.62 : 2.02) * a.k + Math.sin(t * 3 + a.i) * .03; ma[o + 14] = a.z; if (a.mk !== a.marca) { a.mk = a.marca; MK.setColorAt(a.i, C.set(a.marca)); MK.instanceColor.needsUpdate = true; } } else if (ma[o + 15]) ma.set(CERO, o); if (c) { var e = a.marcada ? 1.7 + Math.sin(t * 5) * .15 : a.s > .5 ? 1.05 : 1; ar[o] = e; ar[o + 5] = 1; ar[o + 10] = e; ar[o + 15] = 1; ar[o + 12] = a.x; ar[o + 13] = a.y + .018; ar[o + 14] = a.z; if (a.tono !== c) { a.tono = c; AN.setColorAt(a.i, C.set(c)); AN.instanceColor.needsUpdate = true; } } else if (ar[o + 15]) ar.set(CERO, o);
         }
-        if (hay) P.forEach(function (k) { M[k].instanceMatrix.needsUpdate = true; }); AN.instanceMatrix.needsUpdate = true;
+        if (hay) P.forEach(function (k) { M[k].instanceMatrix.needsUpdate = true; }); AN.instanceMatrix.needsUpdate = SO.instanceMatrix.needsUpdate = MK.instanceMatrix.needsUpdate = true;
       },
-      visible: function (v) { P.forEach(function (k) { M[k].visible = v; }); AN.visible = v; },
+      visible: function (v) { SO.visible = v && !api.som; P.forEach(function (k) { M[k].visible = v; }); AN.visible = MK.visible = v; },
       piel: PIEL
     };
     return api;
