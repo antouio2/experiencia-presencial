@@ -82,8 +82,10 @@ window.MotorSim = (function () {
         ev.push({ t: "llama", p: p, k: i, a: t, h: q.hasta });
       }
     }
-    /* quien se cansa de esperar se va sin ser atendido */
-    function cansados() { if (!(P.paciencia > 0)) return; for (var i = cola.length - 1; i >= 0; i--) { var p = cola[i], w = t - p.a; if (w >= P.paciencia * p.pac - 1e-9) { cola.splice(i, 1); idos++; sumaC += w; if (w > maxC) maxC = w; p.w = w; p.ido = true; ev.push({ t: "ido", p: p }); } } }
+    /* quien se cansa de esperar se va sin ser atendido. Si el límite se pone con la oficina en marcha, los que
+       ya lo pasaron no salen todos en el mismo instante: se van yendo en los minutos siguientes (min) */
+    function sale0(p) { return Math.max(p.a + P.paciencia * p.pac, p.min || 0); }
+    function cansados() { if (!(P.paciencia > 0)) return; for (var i = cola.length - 1; i >= 0; i--) { var p = cola[i], w = t - p.a; if (t >= sale0(p) - 1e-9) { cola.splice(i, 1); idos++; sumaC += w; if (w > maxC) maxC = w; p.w = w; p.ido = true; ev.push({ t: "ido", p: p }); } } }
     function anota() { var u = HIS[HIS.length - 1]; if (u && t - u[0] < 2) return; HIS.push([t, cola.length, cola.length ? t - cola[0].a : 0, atendidos]); }
     var api = {
       P: P,
@@ -97,7 +99,7 @@ window.MotorSim = (function () {
       set: function (k, v) {
         if (k === "perfil" || k === "dia" || k === "jornada" || k === "pausa" || k === "pausaIni" || k === "apertura" || k === "estira") {
           resto = Math.max(1e-6, resto - integra(L, desdeR, t)); P[k] = v; armaRitmo(); proxima(false); llama();
-        } else { P[k] = v; if (k === "c") { ajusta(); llama(); } if (k === "fila0" && t === 0) api.reset(); }
+        } else { P[k] = v; if (k === "paciencia") cola.forEach(function (p) { p.min = t > 0 ? t + (p.pac - .7) / .6 * 12 : 0; }); if (k === "c") { ajusta(); llama(); } if (k === "fila0" && t === 0) api.reset(); }
       },
       /* k llegan a la vez, np de ellos con atención prioritaria (si no se dice, la parte que tiene la oficina) */
       llegan: function (k, dm, np) { if (np === undefined) np = Math.round(k * (P.prio || 0)); for (var i = 0; i < k; i++) nuevo(t, true, dm, i < np); manuales += k; llama(); colaMax = Math.max(colaMax, cola.length); },
@@ -107,6 +109,14 @@ window.MotorSim = (function () {
       lento: function (pc, m) { lentoH = t + m; lentoF = 1 + pc / 100; },
       refuerza: function (n, m) { apoyo.push({ n: n, h: t + m }); ajusta(); llama(); },
       falla: function (m) { fallaHasta = Math.max(fallaHasta, t) + m; srv.forEach(function (q) { if (q.p) q.hasta += m; }); ev.push({ t: "falla" }); },
+      /* termina antes de tiempo algo que estaba pasando; r: minutos que le faltaban; h: a qué hora terminaba */
+      acaba: function (que, r, h) {
+        if (que === "falla") { r = Math.min(r, Math.max(0, fallaHasta - t)); fallaHasta -= r; srv.forEach(function (q) { if (q.p) q.hasta = Math.max(t, q.hasta - r); }); }
+        else if (que === "lento") lentoH = Math.min(lentoH, t);
+        else if (que === "ausente") srv.forEach(function (q) { if (q.fuera > t && Math.abs(q.fuera - h) < 1e-3) q.fuera = t; });
+        else if (que === "apoyo") { apoyo = apoyo.filter(function (a) { return Math.abs(a.h - h) > 1e-3; }); ajusta(); }
+        llama();
+      },
       sale: function (m, n) { var k = 0; n = n || 1; for (var i = srv.length - 1; i >= 0 && k < n; i--) { var q = srv[i]; if (!q.retiro && t >= q.fuera) { q.fuera = t + m; ev.push({ t: "sale", k: i }); k++; } } return k; },
       avanzar: function (dt) {
         var fin = t + dt, g = 0;
@@ -114,7 +124,7 @@ window.MotorSim = (function () {
           var tf = Infinity, kf = -1, tv = Infinity, oc = 0, i, q;
           for (i = 0; i < srv.length; i++) { q = srv[i]; if (q.p) { oc++; if (q.hasta < tf) { tf = q.hasta; kf = i; } } else if (q.fuera > t && q.fuera < tv) tv = q.fuera; }
           if (fallaHasta > t) tv = Math.min(tv, fallaHasta); for (i = 0; i < apoyo.length; i++) if (apoyo[i].h > t) tv = Math.min(tv, apoyo[i].h);
-          if (P.paciencia > 0) for (i = 0; i < cola.length; i++) tv = Math.min(tv, Math.max(t, cola[i].a + P.paciencia * cola[i].pac));
+          if (P.paciencia > 0) for (i = 0; i < cola.length; i++) tv = Math.min(tv, Math.max(t, sale0(cola[i])));
           if (T.length > 1 && t < T[1][0]) tv = Math.min(tv, T[1][0]);
           var te = Math.min(sig, tf, tv); if (te > fin) { ocupado += oc * (fin - t); break; }
           ocupado += oc * (te - t); t = te;
