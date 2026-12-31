@@ -74,13 +74,13 @@ window.ESCENA = (function () {
     }
 
     /* ==================== SALA ==================== */
-    /* modelo de la sede: el hecho a mano, si lo que se pide cabe en él, o el que sale de su ficha de fotos (oficinas.js) */
+    /* modelo de la sede: el hecho a mano, si lo que se pide cabe en él, o el que sale de su ficha (oficinas.js) */
     function real(o) {
       var r = (window.OFICINAS_3D || {})[window.DatosSim.llave(o.nombre || "")]; if (r && o.nombre && (r.puestos ? o.puestos <= r.puestos.length && o.tandems <= r.sillas.length : Math.max(1, o.puestos) * 2.15 + 1.6 <= r.W && o.tandems <= r.filas * 4)) return r;
       return window.SEDE_CHICA(o);
     }
-    /* sala pequeña: cada mueble donde se ve en las fotos */
-    function planoFoto(r, o) {
+    /* sala pequeña: cada mueble en su lugar */
+    function planoSede(r, o) {
       var W = r.W, D = r.D, S = { W: W, D: D, z0: -D / 2, zD: 0, zE: 0, zH: D / 2, px: r.puerta.x, dx: .24, hub: r.centro, puestos: [], sillas: [], tand: [], pie: [], fila: [] }, i, j;
       for (i = 0; i < Math.max(1, o.puestos); i++) { var p = r.puestos[i], L = p.lado; S.puestos.push(L ? { x: p.x, z: p.z, lado: L, modulo: p.modulo, ax: p.x + L * .78, az: p.z, cx: p.x - L * .85, cz: p.z } : { x: p.x, z: p.z, lado: 0, modulo: p.modulo, ax: p.x, az: p.z - .78, cx: p.x, cz: p.z + .85 }); }
       for (i = 0; i < o.tandems; i++) { var q = r.sillas[i], a = q[2], f = [Math.sin(a), Math.cos(a)]; S.tand.push([q[0], q[1], a]); for (j = -1; j <= 1; j++) { var x = q[0] + f[1] * j * .6, z = q[1] - f[0] * j * .6; S.sillas.push({ x: x, z: z, gx: x + f[0] * .6, gz: z + f[1] * .6, yaw: a, i: S.sillas.length, a: null }); } }
@@ -90,7 +90,7 @@ window.ESCENA = (function () {
     }
     function filaAfuera(S) { var LF = Math.floor((S.W / 2 + 7 + S.px) / .62); for (var r = 0; r < 5; r++) for (var i = 0; i < LF; i++) S.fila.push({ x: S.px - (S.dx > .4 ? 1.5 : 1.0) - (r % 2 ? LF - 1 - i : i) * .62, z: S.D / 2 + .85 + r * .78, a: null }); return S; }
     function plano(o) {
-      var fijo = real(o), S0 = fijo && fijo.puestos ? planoFoto(fijo, o) : null; if (S0) { S0.real = fijo; return filaAfuera(S0); }
+      var fijo = real(o), S0 = fijo && fijo.puestos ? planoSede(fijo, o) : null; if (S0) { S0.real = fijo; return filaAfuera(S0); }
       var pa = fijo ? fijo.pasillo || 0 : 0;
       var n = Math.max(1, o.puestos), T = o.tandems, paso = 2.15, mej = null;
       for (var b = n <= 9 ? n : Math.ceil(n * .34); b <= Math.min(n, 13); b++) for (var m = 1; m <= 6; m++) {   /* busca la sala más compacta y proporcionada */
@@ -130,7 +130,7 @@ window.ESCENA = (function () {
       var m = new R.Mesh(new R.PlaneGeometry(w, h), Mat({ map: tx, roughness: .6, transparent: !!suelto })); m.position.set(x, y, z); m.rotation.y = ry || 0; return m;
     }
     function lamina(w, h, x, y, z, ry, f) { var c = lienzo(256, Math.round(256 * h / w)), g = c.getContext("2d"), tx = textura(c); conLogo(function () { f(g, 256, c.height); tx.needsUpdate = true; SUCIO = 3; }); var m = new R.Mesh(new R.PlaneGeometry(w, h), Mat({ map: tx, roughness: .7, side: R.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; return m; }
-    /* lo que aparece en las fotos: [qué, x, z, …] */
+    /* detalles de la sede: [qué, x, z, …] */
     var COSAS = {
       columna: function (t, gr, k) { t.cil(.19, .19, 2.95, k[1], 1.47, k[2], "#f1efe9", 20); },
       pendon: function (t, gr, k) { gr.add(lamina(.86, 1.95, k[1], 1.06, k[2], k[3], function (g, w, h) { g.fillStyle = k[4]; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.2)"; g.beginPath(); g.arc(w * .75, h * .52, w * .42, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.arc(w * .2, h * .8, w * .5, 0, 7); g.fill(); ponLogo(g, "b", w / 2, h * .14, w * .72); })); t.caja(.92, .05, .2, k[1], .05, k[2], "#b9c0c8", k[3]); },
@@ -145,7 +145,7 @@ window.ESCENA = (function () {
       senal: function (t, gr, k) { t.caja(.4, .16, .03, k[1], k[3], k[2], "#0f7a4a", k[4]); }
     };
     function ladrillo(w, h) { var c = lienzo(512, 256), g = c.getContext("2d"), r = window.MotorSim.rng(5); g.fillStyle = "#3b2416"; g.fillRect(0, 0, 512, 256); for (var i = 0; i < 8; i++) for (var j = -1; j < 9; j++) { g.fillStyle = ["#a8683c", "#8f5230", "#b87845", "#7d4527", "#9c5f38"][Math.floor(r() * 5)]; g.fillRect(j * 64 + (i % 2 ? 32 : 0) + 2, i * 32 + 2, 60, 28); } var x = textura(c); x.wrapS = x.wrapT = 1000; x.repeat.set(w / 2, h / 1.05); return x; }
-    /* muros, fachada y vecinos de una sede con fotos */
+    /* muros, fachada y vecinos de la sede */
     function murosReales(r, hoja, W, D, H) {
       var mu = r.muros, f = r.fachada, px = r.puerta.x, pw = r.puerta.w, pasa = r.pasillo || 0;
       hoja(0, -1, function (q, gr) { q.caja(W + .32, H, .16, 0, H / 2, -D / 2 - .08, mu.fondo); if (mu.zocalo) { q.caja(W + .1, 1.02, .02, 0, .51, -D / 2 + .012, "#23478c"); q.caja(W + .1, .07, .03, 0, 1.05, -D / 2 + .016, TUR); } if (mu.cenefa) q.caja(W * .7, .62, .02, 0, 2.3, -D / 2 + .012, "#2f7fd6");
