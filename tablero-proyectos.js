@@ -741,17 +741,8 @@
 
   /* ========================= MONTAJE ========================= */
   var ORDEN_T = TIEMPOS.map(function (t) { return t.k; });
-  /* datos incluidos en la página. El archivo central los reemplaza cuando
-     ya los contiene: llega al menos a esa fecha y a ese número de registros */
-  var BASE = window.PROYECTOS_BASE;
-  if (BASE) BASE.vigente = function (tablas) {
-    var filas = leer(tablas.bitacora || [], COLS_BIT).filter(function (b) { return /^DE-/i.test(T.limpio(b.cod)); });
-    var corte = T.fecha(BASE.corte);
-    return filas.length >= BASE.filas && filas.some(function (b) { var f = T.fecha(b.fecha); return f && f >= corte; });
-  };
-
   var CTX = T.montar({
-    clave: "proyectos", hojas: HOJAS, base: BASE,
+    clave: "proyectos", hojas: HOJAS,
     nombre: "Tablero de proyectos",
     /* la 1 ya no existe: su contenido pasó a la vista gerencial (7, 8 y 9) */
     nombresPestanas: ["", "¿Dónde están?", "¿Qué los frena?", "¿Quién los pide?", "¿Cómo va el seguimiento?", "Proyecto por proyecto",

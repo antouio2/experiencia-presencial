@@ -21,6 +21,7 @@ volverlos a subir.
 |---|---|---|
 | `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
 | `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
+| `simulador-nuevo.html` | Simulador de oficinas en 3D (en revisión; reemplazará a `simulador.html`). Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `escena.js`, `gente.js` y `ruta.js` (3D), `sonido.js`, `app.js` (interfaz) y `sim.css` | `#oficina=ID` `#ruta=DEPARTAMENTO` |
 | `tableros.html` | Solo redirige: con `#clave` lleva a ese tablero; sin ella, a la página de SharePoint donde se eligen | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
 | `tablero-portafolio.html` | Tablero de portafolio | |
 | `tablero-requerimientos.html` | Tablero de requerimientos | |
