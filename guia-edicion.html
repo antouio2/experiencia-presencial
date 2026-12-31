@@ -79,11 +79,12 @@
   <p>Esa decisión es deliberada: significa que el sitio se puede mover a cualquier servidor,
   copiar a una carpeta o entregar a otro proveedor sin ataduras, y que seguirá funcionando
   dentro de varios años sin mantenimiento técnico.</p>
-  <p>El sitio son <strong>tres páginas</strong>, cada una con pestañas internas:</p>
+  <p>El sitio son <strong>cuatro páginas</strong>:</p>
   <table>
     <tr><th>Página</th><th>Qué contiene</th><th>Enlaces directos</th></tr>
-    <tr><td><code>conocimiento.html</code></td><td>Los 4 subprocesos y los 6 modelos de atención. Dentro de los subprocesos solo se navega entre subprocesos, y dentro de los modelos solo entre modelos.</td><td><code>#arquitectura</code> <code>#control</code> <code>#operativa</code> <code>#informacion</code><br><code>#oaa</code> <code>#paf</code> <code>#paa</code> <code>#pod</code> <code>#ait</code> <code>#abt</code></td></tr>
-    <tr><td><code>simulador.html</code></td><td>Los 6 simuladores en una sola vista, con selector de modelo.</td><td><code>#oaa</code> … <code>#abt</code></td></tr>
+    <tr><td><code>conocimiento.html</code></td><td>Los 4 subprocesos, en pestañas.</td><td><code>#arquitectura</code> <code>#control</code> <code>#operativa</code> <code>#informacion</code></td></tr>
+    <tr><td><code>modelos.html</code></td><td>Los 6 modelos de atención.</td><td><code>#oaa</code> <code>#paf</code> <code>#paa</code> <code>#pod</code> <code>#ait</code> <code>#abt</code></td></tr>
+    <tr><td><code>simulador-nuevo.html</code></td><td>Simulador de oficinas. Se activa con el archivo de datos centralizado.</td><td><code>#oficina=ID</code></td></tr>
     <tr><td><code>tableros.html</code></td><td>Solo redirige: sin <code>#clave</code> va a la página de SharePoint donde se eligen los tableros. Cada tablero vive en su propia página (<code>tablero-…html</code>) y con <code>#clave</code> se entra directo a él.</td><td><code>#portafolio</code> <code>#capacidad</code> <code>#proyectos</code> <code>#filas</code> <code>#pac</code> <code>#quejas</code> <code>#requerimientos</code> <code>#mejora</code></td></tr>
   </table>
   <p>Cada tarjeta de SharePoint apunta a la página con su <code>#clave</code> al final, y así abre directamente en la pestaña que corresponde.</p>
@@ -98,7 +99,6 @@
     <tr><td><code>estilos.css</code></td><td>Diseño de todas las páginas: tipografía, colores base, tarjetas, espaciados.</td></tr>
     <tr><td><code>unificado.css</code></td><td>Barra de pestañas y bloques propios de las páginas unificadas (enfoque diferencial, por ejemplo).</td></tr>
     <tr><td><code>pagina-conocimiento.js</code></td><td>Arma <code>conocimiento.html</code>: los subprocesos, a partir de <code>contenido.js</code>. Los modelos están en <code>modelos.html</code>.</td></tr>
-    <tr><td><code>pagina-simuladores.js</code></td><td>Arma <code>simulador.html</code>: pestañas, título e introducción de cada simulador.</td></tr>
     <tr><td><code>tablero-escena.js</code>, <code>tablero-escena.css</code>, <code>tablero-medidas.js</code>, <code>tres.min.js</code></td><td>La vista «Explorar» de cada tablero, la pantalla mitad y mitad y el botón Descargar. En <code>tablero-medidas.js</code> está qué se ve en cada pestaña.</td></tr>
     <tr><td><code>diseno.css</code>, <code>diseno.js</code>, <code>outfit.woff2</code></td><td>Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador y modo presentación.</td></tr>
     <tr><td><code>tablero-portafolio.js</code>, <code>tablero.css</code>, <code>mapa-colombia.js</code>, <code>lector-xlsx.js</code>, <code>datos-dep.js</code></td><td>Tablero de portafolio: gráficos, diseño, mapa y lectura del Excel.</td></tr>
@@ -108,13 +108,11 @@
     <tr><td><code>tablero-ppt.js</code>, <code>pptxgen.bundle.js</code>, carpeta <code>ppt/</code></td><td>Arman las presentaciones con la plantilla corporativa 2026. Las imágenes de la plantilla están en <code>ppt/</code>; si cambia la plantilla, se reemplazan ahí con el mismo nombre.</td></tr>
     <tr><td><code>tablero-requerimientos-ppt.js</code>, <code>tablero-mejora-ppt.js</code>, <code>tablero-portafolio-ppt.js</code>, <code>tablero-capacidad-ppt.js</code>, <code>tablero-proyectos-ppt.js</code>, <code>tablero-filas-ppt.js</code>, <code>tablero-pac-ppt.js</code>, <code>tablero-quejas-ppt.js</code></td><td>Qué va en cada diapositiva de cada tablero (hasta seis por pestaña). Varias de capacidad replican los gráficos del informe mensual de capacidad.</td></tr>
     <tr><td><code>tablero-mejora.js</code></td><td>Tablero de planes de mejora. En el bloque CONFIG están las columnas, el orden de los estados de un hallazgo y las listas que unifican criterios y áreas responsables escritos de varias formas.</td></tr>
-    <tr><td><code>simulacion.js</code></td><td>Construye y anima los simuladores. Tiene un bloque de parámetros editable al inicio.</td></tr>
-    <tr><td><code>simulacion.css</code></td><td>Diseño de los controles, indicadores y contadores del simulador.</td></tr>
+    <tr><td>carpeta <code>sim/</code></td><td>El simulador: datos, cálculo, sala, personas, sonido e interfaz. Cada archivo está descrito en <code>LEEME.md</code>.</td></tr>
   </table>
 
   <div class="nota"><strong>La ficha del modelo no enlaza al simulador, a propósito.</strong>
-  El acceso al simulador es el banner "Simulador de capacidad" de la página Modelos en SharePoint.
-  El simulador sí enlaza de vuelta a la ficha de cada modelo.</div>
+  El acceso al simulador es el banner "Simulador de capacidad" de la página Modelos en SharePoint.</div>
 
   <h3>Contenido — aquí se edita el texto</h3>
   <table>
@@ -127,7 +125,7 @@
   <h3>Páginas e imágenes</h3>
   <table>
     <tr><th>Archivo</th><th>Qué es</th></tr>
-    <tr><td><code>conocimiento.html</code>, <code>simulador.html</code>, <code>tableros.html</code>, <code>tablero-portafolio.html</code>, <code>tablero-requerimientos.html</code>, <code>tablero-mejora.html</code>, <code>tablero-capacidad.html</code></td><td>Las páginas del sitio.</td></tr>
+    <tr><td><code>conocimiento.html</code>, <code>simulador-nuevo.html</code>, <code>tableros.html</code>, <code>tablero-portafolio.html</code>, <code>tablero-requerimientos.html</code>, <code>tablero-mejora.html</code>, <code>tablero-capacidad.html</code></td><td>Las páginas del sitio.</td></tr>
     <tr><td><code>app-presentaciones.html</code></td><td>Entrada del generador de presentaciones (módulo Biblioteca).</td></tr>
     <tr><td><code>index.html</code>, <code>404.html</code></td><td>Redirigen: la dirección raíz lleva a conocimiento, y cualquier enlace a una página antigua (por ejemplo <code>oaa.html</code> o <code>sim-paf.html</code>) lleva a su pestaña nueva.</td></tr>
     <tr><td><code>hero-*.svg</code></td><td>Ilustración del banner de cada modelo. Son vectores: se ven nítidos en cualquier pantalla y pesan muy poco.</td></tr>
@@ -227,100 +225,9 @@
 
 <section id="simulacion"><div class="wrap">
   <h2>6. Ajustar la simulación</h2>
-  <p>El simulador no solo ilustra el flujo: permite probar escenarios de dimensionamiento.
-  Quien consulta la página mueve los controles —demanda, puestos, duración de la atención,
-  frecuencia de visita— y ve cómo cambian la espera, la utilización y la cobertura.</p>
-
-  <p>Al inicio de <code>simulacion.js</code> hay un bloque llamado <code>ESCENARIOS</code>.
-  Cada modelo declara allí sus controles: rango, salto y valor inicial. Es el único lugar
-  que hay que tocar.</p>
-<pre><code>oaa: {
-  modo: 'oficina',
-  minPorSegundo: 1,        // 1 segundo real = 1 minuto simulado
-  controles: [
-    { id:'demanda',  l:'Afiliados que llegan',    min:4, max:40, paso:1, v:14, u:' /hora' },
-    { id:'puestos',  l:'Puestos de atención',     min:1, max:6,  paso:1, v:3,  u:'' },
-    { id:'duracion', l:'Duración de la atención', min:3, max:30, paso:1, v:9,  u:' min' },
-    { id:'sillas',   l:'Sillas en sala',          min:2, max:20, paso:1, v:10, u:'' }
-  ],
-  kiosko: true,            // muestra el sistema de gestión de filas
-  terceros: false          // dibuja el edificio de un tercero alrededor
-}</code></pre>
-
-  <p>En cada control: <code>id</code> es el nombre interno que usa el motor (no cambiarlo),
-  <code>l</code> es la etiqueta visible, <code>min</code> y <code>max</code> el rango,
-  <code>paso</code> el salto, <code>v</code> el valor con el que abre la página,
-  <code>u</code> la unidad que se muestra junto al número y <code>d</code> la explicación que
-  aparece al pasar el cursor sobre la etiqueta.</p>
-
-  <div class="nota"><strong>Sobre los máximos.</strong> Los mínimos son 1 (o 0 en los porcentajes
-  y en los equipos de acompañamiento, donde la ausencia es un escenario válido). Los máximos están
-  puestos donde el escenario deja de ser plausible o deja de caber en la escena: la sala dibuja
-  hasta 15 sillas en tres filas y la columna llega hasta 6 puestos. Si se suben más allá, las
-  figuras se encimarían y el dibujo dejaría de leerse.</div>
-
-  <h3>Qué indicadores devuelve</h3>
-  <p>Cada indicador explica qué mide al pasar el cursor por encima (o al seleccionarlo con el
-  teclado). Esa explicación sale del campo <code>d</code> de cada indicador dentro de
-  <code>simulacion.js</code>; si se cambia un cálculo, hay que actualizar también ese texto.</p>
-  <table>
-    <tr><th>Indicador</th><th>Qué mide exactamente</th></tr>
-    <tr><td>Tiempo simulado</td><td>Tiempo dentro del modelo, no real. A x1 un segundo equivale a un minuto simulado en las oficinas, a dos minutos en AB-T y a media hora en la ruta del A-IT.</td></tr>
-    <tr><td>En espera</td><td>Afiliados presentes que aún no han sido llamados: tomando turno, sentados o de pie.</td></tr>
-    <tr><td>Espera promedio</td><td>Desde que el afiliado queda en sala hasta que lo llaman. No incluye la atención.</td></tr>
-    <tr><td>Espera máxima</td><td>La espera más larga registrada, medida de la misma forma.</td></tr>
-    <tr><td>Utilización de puestos</td><td>Porcentaje del tiempo en que los puestos estuvieron ocupados atendiendo.</td></tr>
-    <tr><td>Atendidos</td><td>Afiliados que completaron su atención. En el PAA, los que se resolvieron en el punto.</td></tr>
-    <tr><td>Canalizados</td><td>Casos atendidos que excedían la capacidad resolutiva y se remitieron a otro punto o canal. Ocuparon un puesto igual que los demás.</td></tr>
-    <tr><td>Capacidad por jornada 8 h</td><td>Proyección del ritmo observado a una jornada completa. Aparece tras una hora simulada.</td></tr>
-    <tr><td>Cobertura acumulada (A-IT)</td><td>Atendidos sobre el total que ha solicitado atención, incluida la cola inicial.</td></tr>
-    <tr><td>Ciclo de la ruta (A-IT)</td><td>Horas de una vuelta completa: desplazamientos más jornadas de atención. Es la espera máxima posible entre visitas.</td></tr>
-  </table>
-
-  <p>La franja de color bajo los indicadores es una <strong>lectura automática</strong>: compara la
-  demanda contra la capacidad y advierte si la operación es estable, está al límite o se satura.
-  El umbral se calcula como demanda × duración ÷ puestos.</p>
-
-  <h3>Los tres tipos de escena</h3>
-  <table>
-    <tr><th>Modo</th><th>Modelos</th><th>Qué representa</th></tr>
-    <tr><td><code>oficina</code></td><td>OAA, PAF, PAA, POD</td><td>El afiliado llega al punto, espera y es atendido.</td></tr>
-    <tr><td><code>ruta</code></td><td>A-IT</td><td>El asesor recorre municipios y atiende en cada parada.</td></tr>
-    <tr><td><code>remoto</code></td><td>AB-T</td><td>Gestión por canal digital con acompañamiento presencial.</td></tr>
-  </table>
-
-  <h3>Ejemplos de ajuste</h3>
-  <ul>
-    <li>Permitir más puestos en la OAA: subir el <code>max</code> del control <code>puestos</code>.</li>
-    <li>Abrir la página con más afluencia: subir la <code>v</code> del control <code>demanda</code>.</li>
-    <li>Cambiar la unidad de tiempo de la escena: ajustar <code>minPorSegundo</code>.</li>
-    <li>Municipios del A-IT: editar la lista <code>puntos</code> (coordenadas en el mapa) y el
-    <code>max</code> del control <code>municipios</code>.</li>
-  </ul>
-
-  <h3>Variabilidad de la atención</h3>
-  <p>Junto a los deslizadores hay un control con cuatro opciones que define cuánto se desvía cada
-  atención del promedio. No es un detalle menor: en una fila, la congestión no la produce solo el
-  promedio sino la dispersión — un caso que se alarga deja a varios esperando detrás.</p>
-  <table>
-    <tr><th>Opción</th><th>Coeficiente</th><th>Con un promedio de 9 min</th></tr>
-    <tr><td>Fija</td><td>0</td><td>todas duran exactamente 9 min. Irreal, pero útil para aislar el efecto de la demanda.</td></tr>
-    <tr><td>Baja</td><td>0,25</td><td>la mayoría entre 6 y 13 min</td></tr>
-    <tr><td>Media</td><td>0,50</td><td>la mayoría entre 4 y 18 min, con casos de 25</td></tr>
-    <tr><td>Alta</td><td>0,75</td><td>la mayoría entre 3 y 22 min, con casos sobre 30</td></tr>
-  </table>
-  <p>La duración se sortea con una distribución lognormal, que es la que se ajusta a tiempos de
-  atención reales: asimétrica, con piso y con cola larga hacia la derecha. El valor por defecto es
-  <em>Media</em>; también es una elección informada, no una medición. El dato real se obtiene
-  calculando el coeficiente de variación sobre los tiempos que ya registra el sistema de gestión
-  de filas.</p>
-
-  <div class="nota ojo"><strong>Importante.</strong> El simulador es un modelo teórico: los
-  resultados dependen únicamente de los parámetros que se ingresen, no de mediciones de la
-  operación. Sirve para comparar escenarios entre sí —¿qué pasa con un puesto más?, ¿y si la
-  atención dura tres minutos menos?—, no para afirmar cuánto se espera hoy en una oficina
-  concreta. Por eso cada escena lleva esa advertencia al pie. Si más adelante se alimenta con
-  tiempos reales medidos, conviene cambiar esa nota para indicar de dónde salen los datos.</div>
+  <p>El simulador toma los datos de cada oficina del archivo centralizado, así que normalmente no hay que tocar nada: se actualiza el archivo y listo.</p>
+  <p>Si hace falta cambiar algo, todo está en <code>sim/app.js</code>: las variables del panel en el bloque <code>VARS</code> (rango, salto y orden) y los supuestos en el bloque <code>QUE</code> (texto, explicación, valor inicial, mínimo y máximo).</p>
+  <div class="nota ojo"><strong>Importante.</strong> Es un modelo para dimensionar. La duración de la atención no viene en el archivo de datos: se estima con la espera registrada de cada oficina.</div>
 </div></section>
 
 <section id="nuevo"><div class="wrap">
@@ -332,11 +239,8 @@
     en la posición donde deba aparecer.</li>
     <li><strong>Color:</strong> agregar su entrada en <code>window.COLORES</code>.</li>
     <li><strong>Página:</strong> no hay que crear ninguna. El modelo aparece solo como pestaña en
-    <code>conocimiento.html</code>, y se enlaza desde SharePoint con <code>conocimiento.html#nuevo</code>.</li>
+    <code>modelos.html</code>, y se enlaza desde SharePoint con <code>modelos.html#nuevo</code>. Su estación en el paisaje se dibuja en <code>mod/escena.js</code>.</li>
     <li><strong>Banner:</strong> agregar <code>hero-nuevo.svg</code>.</li>
-    <li><strong>Simulación</strong> (opcional): agregar su bloque en <code>ESCENARIOS</code> dentro de
-    <code>simulacion.js</code>, reutilizando uno de los tres modos, y su subtítulo e introducción
-    en el bloque <code>FICHA</code> de <code>pagina-simuladores.js</code>.</li>
   </ol>
   <p>Las tarjetas de "Otros modelos" de todas las páginas se actualizan solas, porque se construyen
   a partir de <code>window.ORDEN</code>.</p>
@@ -361,7 +265,7 @@
   durante horas. Para evitarlo, cada página los llama con un número de versión al final:</p>
 <pre><code>&lt;link rel="stylesheet" href="estilos.css?v=5"&gt;
 &lt;script src="contenido-modelos.js?v=5"&gt;&lt;/script&gt;
-&lt;script src="simulacion.js?v=5"&gt;&lt;/script&gt;</code></pre>
+&lt;script src="sim/app.js?v=5"&gt;&lt;/script&gt;</code></pre>
   <p>Después de modificar un <code>.js</code> o un <code>.css</code>, hay que <strong>subir ese número
   en las páginas que lo usan</strong> (de <code>?v=5</code> a <code>?v=5</code>) y volver a subir también
   esas páginas. Así todos los navegadores descargan la versión nueva. Si solo se editan textos de

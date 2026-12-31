@@ -21,7 +21,6 @@ volverlos a subir.
 |---|---|---|
 | `conocimiento.html` | Los 4 subprocesos, en pestañas. Un enlace viejo a un modelo (`#oaa` … `#abt`) lleva a `modelos.html` | `#arquitectura` `#control` `#operativa` `#informacion` |
 | `modelos.html` | Los 6 modelos de atención, recorriendo el territorio. Los textos salen de `contenido-modelos.js`; el paisaje y las sedes están en `mod/escena.js`, la interfaz en `mod/app.js` y el diseño en `mod/mod.css`. Si el equipo no puede con la escena, usa las ilustraciones `hero-*.svg` | `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
-| `simulador.html` | Simulador anterior, con los 6 modelos | `#oaa` … `#abt` |
 | `simulador-nuevo.html` | Simulador de oficinas. Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `oficinas.js` (cómo se ve cada sede), `escena.js` y `gente.js` (la sala y las personas), `sonido.js` (voces y sonidos), `app.js` (interfaz), `sim.css` y los dos `logo`. La calidad de la imagen se ajusta sola al equipo y se puede cambiar en el menú de los tres puntos | `#oficina=ID` |
 | `tableros.html` | Solo redirige: con `#clave` lleva a ese tablero; sin ella, a la página de SharePoint donde se eligen | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
 | `tablero-portafolio.html` | Tablero de portafolio | |
@@ -31,7 +30,7 @@ volverlos a subir.
 | `tablero-proyectos.html`, `tablero-filas.html`, `tablero-pac.html`, `tablero-quejas.html` | Tableros de proyectos, gestión de filas, PAC y quejas | |
 | `app-presentaciones.html` | Entrada del generador de presentaciones | |
 | `guia-edicion.html` | Guía de mantenimiento | |
-| `index.html`, `404.html` | Redirigen la raíz y los enlaces antiguos a su pestaña nueva | |
+| `index.html`, `404.html` | Redirigen la raíz y los enlaces antiguos a su página actual (`simulador.html` lleva a `simulador-nuevo.html`) | |
 
 ### Contenido (aquí se edita el texto)
 
@@ -47,7 +46,6 @@ volverlos a subir.
 |---|---|
 | `estilos.css`, `unificado.css` | Diseño general y barra de pestañas |
 | `pagina-conocimiento.js` | Arma `conocimiento.html` (subprocesos) |
-| `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
 | `tablero-escena.js`, `tablero-escena.css`, `tablero-medidas.js`, `tres.min.js` | Vista «Explorar» de cada tablero, la pantalla mitad y mitad y el botón Descargar. Qué muestra cada pestaña está en `tablero-medidas.js` |
 | `tablero-variables.js` | Variables de «Cruzar» y del color en la vista «Explorar» |
 | `tablero-calculos.js` | Lo que sale al pasar el cursor por cada indicador: qué es, cómo se calcula y de qué columna viene |

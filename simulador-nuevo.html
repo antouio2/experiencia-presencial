@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Experiencia presencial – Simulador de oficinas</title>
-<link rel="stylesheet" href="sim/sim.css?v=9">
+<link rel="stylesheet" href="sim/sim.css?v=10">
 </head>
 <body class="sin-datos">
 <canvas id="lienzo" aria-label="Oficina"></canvas>
@@ -16,15 +16,12 @@
   <div class="nom"><b>Experiencia presencial</b><small>Simulador</small></div>
   <button id="b-of" class="con" aria-haspopup="listbox"><span class="tipo" id="of-t"></span><span class="n"><b id="of-n">Elija una oficina</b><small id="of-l"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <span class="sp"></span>
-  <div class="gr con" role="group" aria-label="Consultar">
   <button class="ib con" id="b-fic" data-tip="ficha"><svg viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg><span class="t">Ficha</span></button>
   <button class="ib con" id="b-res" data-tip="resultado"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="t">Resultado</span></button>
   <button class="ib con" id="b-dec" data-tip="mapa"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="t">Cuántos asesores</span></button>
-  </div><div class="gr con" role="group" aria-label="Opciones">
   <button class="ib solo con" id="b-son" aria-pressed="false" aria-label="Sonido" data-tip="sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="si" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" hidden/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
   <button class="ib solo con" id="b-full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="ib solo con" id="b-men" aria-label="Más opciones"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg></button>
-  </div>
 </header>
 
 <aside class="pan con" id="ind" aria-label="Indicadores"></aside>
@@ -38,7 +35,7 @@
 
 <div id="cam" class="con">
   <div class="seg" id="vistas" role="group" aria-label="Cámara"><button data-v="sala" class="on">Sala</button><button data-v="puestos">Puestos</button><button data-v="entrada">Fachada</button><button data-v="planta">Desde arriba</button></div>
-  <button class="ib" id="b-que"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6Z"/></svg>¿Y si…?</button>
+  <button class="ib" id="b-que"><svg viewBox="0 0 24 24"><path class="foco" d="M8.700 15.500c0-1.600-2.700-2.900-2.700-6.300a6 6 0 0 1 12 0c0 3.400-2.700 4.700-2.700 6.300z"/><path class="base" d="M9.300 18.300h5.400M10.500 21h3"/><path class="luz" d="M2.300 9.200h1M20.700 9.200h1M4.600 3l.8.700M19.400 3l-.8.700"/></svg>¿Y si…?</button>
 </div>
 <div id="evs" aria-live="polite"></div>
 <aside class="pan" id="que" aria-label="¿Y si…?" hidden></aside>
@@ -71,12 +68,12 @@
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=7"></script>
 <script src="tres.min.js?v=1"></script>
-<script src="sim/datos.js?v=8"></script>
-<script src="sim/motor.js?v=8"></script>
-<script src="sim/gente.js?v=8"></script>
-<script src="sim/oficinas.js?v=8"></script>
-<script src="sim/escena.js?v=8"></script>
-<script src="sim/sonido.js?v=8"></script>
-<script src="sim/app.js?v=8"></script>
+<script src="sim/datos.js?v=9"></script>
+<script src="sim/motor.js?v=9"></script>
+<script src="sim/gente.js?v=9"></script>
+<script src="sim/oficinas.js?v=9"></script>
+<script src="sim/escena.js?v=9"></script>
+<script src="sim/sonido.js?v=9"></script>
+<script src="sim/app.js?v=9"></script>
 </body>
 </html>

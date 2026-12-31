@@ -12,7 +12,7 @@
   var MOD = ['oaa','paf','paa','pod','ait','abt'];
   var destino = 'conocimiento.html';
   var m = /^sim-(\w+)$/.exec(arch);
-  if (m && MOD.indexOf(m[1]) >= 0)                       destino = 'simulador.html#' + m[1];
+  if (m || arch === 'simulador')                         destino = 'simulador-nuevo.html';
   else if (SUB.indexOf(arch) >= 0)                       destino = 'conocimiento.html#' + arch;
   else if (MOD.indexOf(arch) >= 0)                       destino = 'modelos.html#' + arch;
   else if (arch === 'tablero-en-construccion')            destino = 'tableros.html#' + (q.get('t') || 'subprocesos');
