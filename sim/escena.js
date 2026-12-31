@@ -298,10 +298,11 @@ window.ESCENA = (function () {
     }
 
     /* ==================== CUADRO ==================== */
-    var tm = [], calidad = 2;
+    var tm = [], NIT = [DPR, Math.min(DPR, 1.25), Math.min(DPR, 1), .8], NI = 0, FA = [0, 0, 0, 0];
     function cuadro(dt) {
       T0 += dt; if (Q) camara(dt); CARROS.forEach(function (c) { c.position.x += c.userData.v * dt; if (Math.abs(c.position.x) > 90) c.position.x = -90 * Math.sign(c.userData.v); c.visible = CAM.ojos || (cam.position.distanceTo(c.position) > 17 && Math.abs(cam.position.z - c.position.z) > 5); }); esc.fog.near = Math.max(70, CAM.r * 1.35); esc.fog.far = esc.fog.near * 3.6; cielo.position.copy(cam.position); ren.render(esc, cam);
-      if (calidad && dt > 0) { tm.push(dt); if (tm.length > 80) { var m = tm.slice().sort(function (a, b) { return a - b; })[40]; tm = []; if (m > .031) { calidad--; if (calidad === 1) DPR = Math.min(DPR, 1); else { DPR = .8; sol.shadow.mapSize.set(1024, 1024); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } encuadra(); } } }
+      /* nitidez según el equipo: baja si no alcanza a 30 cuadros por segundo y vuelve a subir si sobra */
+      if (dt > 0 && T0 > 3) { tm.push(dt); if (tm.length > 90) { var m = tm.sort(function (a, b) { return a - b; })[45], n = NI; tm = []; if (m > .034 && NI < NIT.length - 1) { FA[NI]++; n++; } else if (m < .0195 && NI > 0 && FA[NI - 1] < 2) n--; if (n !== NI) { NI = n; DPR = NIT[n]; encuadra(); } } }
     }
     return {
       esc: esc, cam: cam, ren: ren, G: G, oficina: oficina, coloca: coloca, sync: sync, cuadro: cuadro, vista: vista, sigue: sigue, deja: deja, persona: persona, luz: luz, CAM: CAM,
