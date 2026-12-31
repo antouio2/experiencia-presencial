@@ -459,3 +459,6 @@ body.px .ampliado.panelx>.tb-scroll{min-height:250px;margin-top:6px}
 .cr-ab{width:20px;height:20px;margin:0 6px 0 0;padding:0;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle;position:relative}
 .cr-ab::before{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
 .cr-ab[aria-expanded="true"]::before{left:6px;top:4px;transform:rotate(45deg)}
+
+/* presentando, cada pestaña aparece completa de una vez: sin entradas ni transiciones */
+body.px.px-cine #lado *,body.px.px-cine #cuerpo *{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}

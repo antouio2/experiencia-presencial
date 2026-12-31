@@ -86,7 +86,7 @@ window.PX = (function () {
   /* ==================== CIFRAS QUE CUENTAN ==================== */
   var ANTES = {};      /* lo último que mostró cada elemento, para animar desde ahí */
   var FIJO = false;
-  function quieto() { return CALMA || FIJO || D.body.classList.contains("pr-vista") || D.body.classList.contains("pr-todo") || D.hidden; }
+  function quieto() { return CALMA || FIJO || D.body.classList.contains("px-cine") || D.body.classList.contains("pr-vista") || D.body.classList.contains("pr-todo") || D.hidden; }
   function contar(el, llave) {
     var tn = el.firstChild; if (!tn || tn.nodeType !== 3) return;
     var tx = tn.nodeValue, m = tx.match(/^(\D*?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/); if (!m) return;
@@ -436,7 +436,7 @@ window.PX = (function () {
     [].forEach.call(p.querySelectorAll(".amp-c,.amp-m,.amp-l,.amp-xl"), function (c) { c.classList.remove("amp-c", "amp-m", "amp-l", "amp-xl"); });
     [].forEach.call(p.children, function (e) { e.style.zoom = ""; if (!e.matches("h3,.sub")) { e.style.marginTop = ""; e.style.marginBottom = ""; } });
   }
-  function conTransicion(fn) { if (CALMA || !D.startViewTransition) return fn(); var t = D.startViewTransition(fn); if (t.finished) t.finished.catch(function () {}); if (t.ready) t.ready.catch(function () {}); return t; }
+  function conTransicion(fn) { if (CALMA || D.body.classList.contains("px-cine") || !D.startViewTransition) return fn(); var t = D.startViewTransition(fn); if (t.finished) t.finished.catch(function () {}); if (t.ready) t.ready.catch(function () {}); return t; }
   function ampliar(p) {
     conTransicion(function () {
       if (AMP) { AMP.classList.remove("ampliado"); encoger(AMP); VELO.remove(); }
