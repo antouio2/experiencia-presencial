@@ -586,10 +586,7 @@
   function tab6(f) {
     var b = norm(BUSCA);
     var rows = f.filter(function (d) { return d.hay || !FILTRO.soloPuntos; });
-    if (b) rows = rows.filter(function (d) {
-      return norm(d.muni).indexOf(b) >= 0 || norm(d.depto).indexOf(b) >= 0 ||
-             norm(d.regional).indexOf(b) >= 0 || norm(d.analista).indexOf(b) >= 0 || norm(d.direccion).indexOf(b) >= 0;
-    });
+    if (b) { var pal = b.split(" ").filter(Boolean); rows = rows.filter(function (d) { var tx = norm([d.muni, d.depto, d.regional, d.analista, d.direccion].join(" ")); return pal.every(function (p) { return tx.indexOf(p) >= 0; }); }); }
     rows = rows.slice().sort(function (a, c) {
       var x = a[ORDEN.c], y = c[ORDEN.c], r;
       if (typeof x === "number" || typeof y === "number") r = (x || 0) - (y || 0);

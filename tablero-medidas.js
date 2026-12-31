@@ -1,5 +1,5 @@
 /* ============================================================
-   QUÉ MUESTRA LA ESCENA 3D EN CADA TABLERO
+   QUÉ MUESTRA LA VISTA «EXPLORAR» EN CADA TABLERO
    La altura siempre es una cantidad y el color, qué tan bien va.
    Las cuentas son las mismas funciones de cada tablero.
 

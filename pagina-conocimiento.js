@@ -2,13 +2,11 @@
    MOTOR DE LA PAGINA DE CONOCIMIENTO
    Direccion de Experiencia Presencial - Nueva EPS
 
-   Una sola pagina con dos universos:
-     - subprocesos (4)  ->  #arquitectura #control #operativa #informacion
-     - modelos     (6)  ->  #oaa #paf #paa #pod #ait #abt
+   Los cuatro subprocesos:  #arquitectura #control #operativa #informacion
+   Los modelos de atencion estan en modelos.html; un enlace viejo a
+   conocimiento.html#oaa (o #paf, #paa, #pod, #ait, #abt) lleva alla.
 
-   Dentro de cada universo solo se navega entre sus hermanos.
-   Los textos NO se tocan aqui: siguen en contenido.js y en
-   contenido-modelos.js, igual que antes.
+   Los textos NO se tocan aqui: siguen en contenido.js.
    ============================================================ */
 (function(){
 "use strict";
@@ -31,21 +29,6 @@ var UNIVERSOS = {
     eyePasos: 'Paso a paso',
     relTitulo: 'Los cuatro subprocesos',
     relIntro: 'Todos trabajan sobre el mismo modelo de atencion del canal presencial.'
-  },
-  mod: {
-    id:'mod',
-    fuente: window.U_MOD,
-    img: function(k){ return 'hero-' + k + '.svg'; },
-    verbo: 'Ver modelo',
-    tagline: 'Modelo de atencion presencial',
-    crumb: 'Modelos de atencion',
-    volver: window.U_MOD.VOLVER,
-    volverTxt: 'Volver a Modelos',
-    subnav: ['Que hacemos','Como fluye','Caracteristicas','Otros modelos'],
-    eyeDetalle: 'Como fluye',
-    eyePasos: 'Caracteristicas',
-    relTitulo: 'Los modelos de atencion',
-    relIntro: 'Todos operan bajo el mismo modelo de atencion del canal presencial, cada uno ajustado a un tipo de territorio.'
   }
 };
 /* acentos correctos (se escriben aparte para no depender de la codificacion del bloque anterior) */
@@ -53,11 +36,6 @@ UNIVERSOS.sub.tagline  = 'Subproceso de la Direcci\u00f3n';
 UNIVERSOS.sub.crumb    = 'Mapa de procesos';
 UNIVERSOS.sub.subnav   = ['Qu\u00e9 hacemos','En detalle','Paso a paso','Subprocesos'];
 UNIVERSOS.sub.relIntro = 'Todos trabajan sobre el mismo modelo de atenci\u00f3n del canal presencial.';
-UNIVERSOS.mod.tagline  = 'Modelo de atenci\u00f3n presencial';
-UNIVERSOS.mod.crumb    = 'Modelos de atenci\u00f3n';
-UNIVERSOS.mod.subnav   = ['Qu\u00e9 hacemos','C\u00f3mo fluye','Caracter\u00edsticas','Otros modelos'];
-UNIVERSOS.mod.relTitulo= 'Los modelos de atenci\u00f3n';
-UNIVERSOS.mod.relIntro = 'Todos operan bajo el mismo modelo de atenci\u00f3n del canal presencial, cada uno ajustado a un tipo de territorio.';
 
 /* nombre corto para la pestana: la sigla entre parentesis si la hay */
 function corto(n){
@@ -67,7 +45,7 @@ function corto(n){
 
 /* clave -> universo */
 var DE = {};
-['sub','mod'].forEach(function(u){
+['sub'].forEach(function(u){
   UNIVERSOS[u].fuente.ORDEN.forEach(function(k){ DE[k] = UNIVERSOS[u]; });
 });
 var INICIAL = UNIVERSOS.sub.fuente.ORDEN[0];
@@ -177,7 +155,7 @@ function render(CLAVE){
   $('tagline').textContent = U.tagline;
 
   /* etiquetas que cambian entre universos */
-  var sn = document.querySelectorAll('.subnav a:not(#sn-enfoque)');
+  var sn = document.querySelectorAll('.subnav a');
   U.subnav.forEach(function(t,i){ if(sn[i]) sn[i].textContent = t; });
   $('eye-detalle').textContent = U.eyeDetalle;
   $('eye-pasos').textContent   = U.eyePasos;
@@ -404,40 +382,14 @@ function render(CLAVE){
       if(yo) a.setAttribute('aria-current','page');
       t.appendChild(a);
     });
-    /* acceso discreto al otro universo, por si solo se conserva un enlace */
-    var otro = (U.id==='sub') ? UNIVERSOS.mod : UNIVERSOS.sub;
+    /* los modelos tienen su propia página */
     var salto = document.createElement('a');
     salto.className = 'tb-salto';
-    salto.href = '#' + otro.fuente.ORDEN[0];
-    salto.textContent = (U.id==='sub') ? 'Ir a modelos de atenci\u00f3n \u2192' : 'Ir a subprocesos \u2192';
+    salto.href = 'modelos.html';
+    salto.textContent = 'Ir a modelos de atenci\u00f3n \u2192';
     t.appendChild(salto);
     var on = t.querySelector('.tb.on');
     if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
-  })();
-
-  /* ---------- enfoque diferencial: solo en los modelos ---------- */
-  (function(){
-    var E = (U.id==='mod') ? F.ENFOQUE : null;
-    $('enfoque').hidden = !E;
-    $('sn-enfoque').hidden = !E;
-    if(!E) return;
-    $('enf-t').textContent = E.titulo;
-    $('enf-i').textContent = E.intro;
-    var g = $('enf-grid'); g.innerHTML = '';
-    (E.puntos||[]).forEach(function(p){
-      var d = document.createElement('article'); d.className = 'enf';
-      d.innerHTML = '<span class="enf-ico"><svg viewBox="0 0 24 24">'+(ICONOS[p.icono]||ICONOS.personas)+'</svg></span>'+
-                    '<h3></h3><p></p>'+(p.norma?'<small></small>':'');
-      d.querySelector('h3').textContent = p.t;
-      d.querySelector('p').textContent = p.d;
-      if(p.norma) d.querySelector('small').textContent = p.norma;
-      g.appendChild(d);
-    });
-    var pr = $('enf-prin'); pr.innerHTML = '';
-    (E.principios||[]).forEach(function(t){ var s=document.createElement('i'); s.textContent=t; pr.appendChild(s); });
-    pr.parentNode.hidden = !(E.principios||[]).length;
-    $('enf-cierre').textContent = E.cierre || '';
-    $('enf-fuente').textContent = E.fuente ? 'Fuente: ' + E.fuente : '';
   })();
 
   document.body.setAttribute('data-uni', U.id);

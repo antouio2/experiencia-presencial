@@ -1,5 +1,5 @@
 /* ============================================================
-   LA ESCENA 3D DE CADA TABLERO
+   LA VISTA «EXPLORAR» DE CADA TABLERO
    Un mapa en relieve y un cubo de comparación que se mueven con
    los mismos filtros del tablero. Solo dibuja cuando algo cambia.
    ============================================================ */
@@ -338,7 +338,7 @@
   D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[id^=btn-pdf]")) papel(); }, true); W.addEventListener("beforeprint", papel, true); W.addEventListener("afterprint", function () { setTimeout(pantalla, 60); });
   function medir() { var b = CAJA.getBoundingClientRect(); if (!b.width || !b.height) return; ANCHO = b.width; ALTO = b.height; ren.setPixelRatio(Math.min(2, W.devicePixelRatio || 1)); ren.setSize(ANCHO, ALTO, false); CAJA.classList.toggle("bajo", ALTO < 500); cam.aspect = ANCHO / ALTO; tapas(); vivo(80); }
 
-  var HTML = '<canvas id="e3-c" aria-label="Escena en 3D con los datos del tablero"></canvas><div id="e3-r" aria-hidden="true"></div>' +
+  var HTML = '<canvas id="e3-c" aria-label="Los datos del tablero, para explorar"></canvas><div id="e3-r" aria-hidden="true"></div>' +
     '<div class="e3-cab"><button id="e3-v" hidden>Todo el país</button><h2 id="e3-t"></h2><p id="e3-s"></p><div id="e3-res" hidden></div></div><div class="e3-der"><div class="e3-m" id="e3-m" role="group" aria-label="Escena"><button data-k="mapa">Mapa</button><button data-k="cubo">Comparar</button><button data-k="cruce" title="Cruza varias variables a la vez">Cruzar</button></div><label class="e3-sel">Ver<select id="e3-med"></select></label><label class="e3-sel">Por<select id="e3-dim"></select></label><label class="e3-sel">Color<select id="e3-col"></select></label></div><div id="e3-x" hidden></div>' +
     '<div class="e3-pie"><div class="e3-iz"><p id="e3-n"></p><p id="e3-f"></p><div id="e3-l"></div><p id="e3-o"></p></div><div id="e3-h" hidden><button id="e3-p" title="Recorrer los meses" aria-label="Recorrer los meses"></button><div id="e3-b"></div></div></div><button id="e3-0" title="Volver a la vista inicial" aria-label="Volver a la vista inicial"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="e3-i"></div>';
 
@@ -346,7 +346,7 @@
     var B = D.body; B.classList.add("tri", "e3-mitad"); CAJA = D.createElement("section"); CAJA.id = "e3"; CAJA.innerHTML = HTML;
     {
       if (!CTX || !M) return; var cu = $("cuerpo"), nav = D.createElement("div"), la = D.createElement("div"); nav.id = "nav3"; la.id = "lado"; cu.insertBefore(nav, cu.firstChild); Array.prototype.slice.call(cu.children).forEach(function (n) { if (n.matches(".vistas,.tb-tabs")) nav.appendChild(n); else if (n.matches(".hoja") || n.querySelector && n.querySelector(".hoja")) la.appendChild(n); }); cu.appendChild(la); cu.parentNode.insertBefore(CAJA, cu.nextSibling);
-      var a = D.createElement("div"); a.className = "e3-a"; a.id = "e3-a"; a.setAttribute("role", "group"); a.setAttribute("aria-label", "Distribución"); a.innerHTML = '<button data-k="solo" title="Solo la escena 3D">3D</button><button data-k="mitad" class="on" title="Escena y tablero">Ambos</button><button data-k="no" title="Solo el tablero">Tablero</button>'; D.querySelector(".tb-top .tb-sp").insertAdjacentElement("afterend", a);
+      var a = D.createElement("div"); a.className = "e3-a"; a.id = "e3-a"; a.setAttribute("role", "group"); a.setAttribute("aria-label", "Distribución"); a.innerHTML = '<button data-k="solo" title="Solo la vista para explorar los datos">Explorar</button><button data-k="mitad" class="on" title="Explorar y tablero, lado a lado">Ambos</button><button data-k="no" title="Solo el tablero">Tablero</button>'; D.querySelector(".tb-top .tb-sp").insertAdjacentElement("afterend", a);
       /* las descargas, a la vista: un botón propio junto a Presentar */
       var me = D.querySelector(".tb-top .menu"), ba = D.createElement("details"), tt = $("btn-pdf-vista").previousElementSibling; ba.className = "menu baja";
       ba.innerHTML = '<summary title="Descargar en PowerPoint, PDF o Excel"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>Descargar</summary><div class="menu-caja"></div>';
@@ -354,7 +354,7 @@
       if (tt && tt.classList.contains("menu-tit")) tt.remove(); me.parentNode.insertBefore(ba, me);
       D.addEventListener("click", function (e) { [ba, me].forEach(function (m) { if (m.open && (!m.contains(e.target) || e.target.closest("button"))) m.open = false; }); });
     }
-    cv = $("e3-c"); capa = $("e3-r"); try { crear(); } catch (e) { CAJA.innerHTML = '<p class="e3-err">Este navegador no puede mostrar gráficos 3D. El tablero funciona igual.</p>'; ren = null; REP = ""; reparte("no", true); return; }
+    cv = $("e3-c"); capa = $("e3-r"); try { crear(); } catch (e) { CAJA.innerHTML = '<p class="e3-err">Este navegador no puede mostrar esta vista. El tablero funciona igual.</p>'; ren = null; REP = ""; reparte("no", true); return; }
     eventos(); new ResizeObserver(medir).observe(CAJA); medir();
     var ya = false; new MutationObserver(function () { if (ya) return; ya = true; queueMicrotask(function () { ya = false; actualizar(); }); }).observe($("cuerpo"), { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   });

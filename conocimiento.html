@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<script>/* los modelos de atención tienen su propia página */
+(function(){function v(){var m=/^#(oaa|paf|paa|pod|ait|abt)$/.exec(location.hash);if(m)location.replace('modelos.html'+m[0]);}v();addEventListener('hashchange',v);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conocimiento · Experiencia Presencial · Nueva EPS</title>
 <link rel="stylesheet" href="estilos.css?v=6">
@@ -45,7 +48,6 @@
   <a href="#que-hacemos" class="on">Qué hacemos</a>
   <a href="#detalle">En detalle</a>
   <a href="#paso-a-paso">Paso a paso</a>
-  <a href="#enfoque" id="sn-enfoque" hidden>Enfoque diferencial</a>
   <a href="#relacionados">Subprocesos</a>
 </div></nav>
 
@@ -80,20 +82,6 @@
     <div class="pasos rv" id="pasos"></div>
   </div></section>
 
-  <section class="blk enf-blk" id="enfoque" hidden><div class="wrap">
-    <div class="head">
-      <div class="eyebrow">Enfoque diferencial</div>
-      <h2 id="enf-t"></h2>
-      <p id="enf-i"></p>
-    </div>
-    <div class="enf-grid" id="enf-grid"></div>
-    <div class="enf-pie">
-      <div class="enf-prin"><b>Principios</b><span id="enf-prin"></span></div>
-      <p class="enf-cierre" id="enf-cierre"></p>
-      <p class="enf-fuente" id="enf-fuente"></p>
-    </div>
-  </div></section>
-
   <section class="blk alt" id="relacionados"><div class="wrap">
     <div class="head rv">
       <div class="eyebrow">Cómo se conecta</div>
@@ -110,12 +98,8 @@
   <div class="fl">Gestión del Conocimiento</div>
 </div></footer>
 
-<!-- Los textos siguen en los mismos archivos de siempre.
-     Se cargan uno tras otro y se guarda cada juego por separado. -->
 <script src="contenido.js?v=6"></script>
 <script>window.U_SUB={CONTENIDO:window.CONTENIDO,ORDEN:window.ORDEN,COLORES:window.COLORES,VOLVER:window.VOLVER};</script>
-<script src="contenido-modelos.js?v=9"></script>
-<script>window.U_MOD={CONTENIDO:window.CONTENIDO,ORDEN:window.ORDEN,COLORES:window.COLORES,VOLVER:window.VOLVER,ENFOQUE:window.ENFOQUE_DIFERENCIAL};</script>
-<script src="pagina-conocimiento.js?v=4"></script>
+<script src="pagina-conocimiento.js?v=5"></script>
 </body>
 </html>

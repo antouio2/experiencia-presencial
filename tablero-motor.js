@@ -533,7 +533,7 @@ window.TableroDEP = (function () {
     var estado = { c: cfg.orden || cfg.cols[0].k, asc: !!cfg.asc, busca: "" };
     function pintar(rows) {
       var b = norm(estado.busca);
-      if (b) rows = rows.filter(function (d) { return cfg.buscar(d).indexOf(b) >= 0; });
+      if (b) { var pal = b.split(" ").filter(Boolean); rows = rows.filter(function (d) { var tx = cfg.buscar(d); return tx.indexOf(b) >= 0 || pal.every(function (p) { return tx.indexOf(p) >= 0; }); }); }
       rows = rows.slice().sort(function (a, c) {
         var x = a[estado.c], y = c[estado.c], r;
         var vx = x === null || x === undefined || x === "", vy = y === null || y === undefined || y === "";
@@ -962,7 +962,7 @@ window.TableroDEP = (function () {
       $("eh-cargar").addEventListener("click", confirmarHojas);
       $("eh-cancelar").addEventListener("click", function () { if (DATOS.length) pantalla("cuerpo"); else pantalla("vacio"); });
       $("btn-desconectar").addEventListener("click", async function () {
-        if (!confirm("Se va a soltar el archivo y el tablero quedará vacío hasta que cargue otro. ¿Continuar?")) return;
+        if (!confirm("Se va a desconectar el archivo de datos y el tablero quedará vacío hasta que enlace otro. ¿Continuar?")) return;
         await window.DatosDEP.desconectar();
         vacioSinDatos(); aviso("");
         if (cfg.base) arrancar(cfg.base.tablas, cfg.base.meta);

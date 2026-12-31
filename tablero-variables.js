@@ -1,5 +1,5 @@
 /* ============================================================
-   VARIABLES PARA CRUZAR Y COLOREAR EN LA ESCENA 3D
+   VARIABLES PARA CRUZAR Y COLOREAR EN LA VISTA «EXPLORAR»
    En «Cruzar» cada bola es una oficina, un municipio, un
    analista… y su lugar sale de tres variables a la vez. Las
    mismas variables sirven de altura o de color en el mapa y en

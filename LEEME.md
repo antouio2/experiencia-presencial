@@ -19,10 +19,10 @@ volverlos a subir.
 
 | Archivo | Qué es | Enlaces directos |
 |---|---|---|
-| `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
-| `modelos.html` | Los 6 modelos de atención sobre un territorio en 3D (en revisión; reemplazará la parte de modelos de `conocimiento.html`). Los textos salen de `contenido-modelos.js`; el paisaje y las sedes están en `mod/escena.js`, la interfaz en `mod/app.js` y el diseño en `mod/mod.css`. Si el equipo no puede con el 3D, usa las ilustraciones `hero-*.svg` | `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
-| `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
-| `simulador-nuevo.html` | Simulador de oficinas en 3D (en revisión; reemplazará a `simulador.html`). Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `oficinas.js` (cómo se ve cada sede), `escena.js`, `gente.js` y `ruta.js` (3D y plano sin 3D), `sonido.js`, `app.js` (interfaz), `sim.css` y los dos `logo`. La calidad de la imagen se ajusta sola al equipo y se puede cambiar en el menú de los tres puntos | `#oficina=ID` `#ruta=DEPARTAMENTO` |
+| `conocimiento.html` | Los 4 subprocesos, en pestañas. Un enlace viejo a un modelo (`#oaa` … `#abt`) lleva a `modelos.html` | `#arquitectura` `#control` `#operativa` `#informacion` |
+| `modelos.html` | Los 6 modelos de atención, recorriendo el territorio. Los textos salen de `contenido-modelos.js`; el paisaje y las sedes están en `mod/escena.js`, la interfaz en `mod/app.js` y el diseño en `mod/mod.css`. Si el equipo no puede con la escena, usa las ilustraciones `hero-*.svg` | `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
+| `simulador.html` | Simulador anterior, con los 6 modelos | `#oaa` … `#abt` |
+| `simulador-nuevo.html` | Simulador de oficinas. Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `oficinas.js` (cómo se ve cada sede), `escena.js` y `gente.js` (la sala y las personas), `sonido.js` (voces y sonidos), `app.js` (interfaz), `sim.css` y los dos `logo`. La calidad de la imagen se ajusta sola al equipo y se puede cambiar en el menú de los tres puntos | `#oficina=ID` |
 | `tableros.html` | Solo redirige: con `#clave` lleva a ese tablero; sin ella, a la página de SharePoint donde se eligen | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
 | `tablero-portafolio.html` | Tablero de portafolio | |
 | `tablero-requerimientos.html` | Tablero de requerimientos | |
@@ -46,12 +46,12 @@ volverlos a subir.
 | Archivo | Qué hace |
 |---|---|
 | `estilos.css`, `unificado.css` | Diseño general y barra de pestañas |
-| `pagina-conocimiento.js` | Arma `conocimiento.html` |
+| `pagina-conocimiento.js` | Arma `conocimiento.html` (subprocesos) |
 | `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
-| `tablero-escena.js`, `tablero-escena.css`, `tablero-medidas.js`, `tres.min.js` | Escena 3D de cada tablero, la pantalla mitad y mitad y el botón Descargar. Qué muestra cada pestaña está en `tablero-medidas.js` |
-| `tablero-variables.js` | Variables de «Cruzar» y del color en la escena 3D |
+| `tablero-escena.js`, `tablero-escena.css`, `tablero-medidas.js`, `tres.min.js` | Vista «Explorar» de cada tablero, la pantalla mitad y mitad y el botón Descargar. Qué muestra cada pestaña está en `tablero-medidas.js` |
+| `tablero-variables.js` | Variables de «Cruzar» y del color en la vista «Explorar» |
 | `tablero-calculos.js` | Lo que sale al pasar el cursor por cada indicador: qué es, cómo se calcula y de qué columna viene |
-| `diseno.css`, `diseno.js`, `outfit.woff2` | Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador y modo presentación |
+| `diseno.css`, `diseno.js`, `outfit.woff2` | Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador (Ctrl K: preguntas, gráficos, filtros, datos y los demás tableros) y modo presentación |
 | `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
 | `tablero-motor.js`, `tablero-graficos.css` | Piezas comunes de los tableros de requerimientos y planes de mejora |
 | `tablero-requerimientos.js`, `tablero-mejora.js`, `tablero-capacidad.js` | Lectura del Excel, indicadores y gráficos de cada tablero (bloque CONFIG al inicio) |
