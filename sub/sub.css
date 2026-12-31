@@ -1,0 +1,16 @@
+/* ============================================================
+   SUBPROCESOS · lo propio de esta página
+   El resto del diseño es el de los modelos (mod/mod.css).
+   ============================================================ */
+#riel{grid-template-columns:repeat(4,1fr)}#riel b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.le b{font-size:15.5px}.le:nth-child(even):after{height:20px}.le[data-k=control]:after{display:none}
+#tabs button[hidden]{display:none}
+.et .ch{display:inline;max-height:none;opacity:1}.et .su{display:block;font-size:13px;font-weight:500;color:var(--soft);line-height:1.25}
+.et li.on span{max-height:240px}
+.et .eq{display:flex;flex-wrap:wrap;gap:5px;font-style:normal;margin-top:7px}.et .eq i{font-style:normal;font-size:12px;font-weight:600;border-radius:7px;padding:2px 8px;background:color-mix(in srgb,var(--p) 10%,#fff);color:var(--p)}
+.co{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-top:2px;font-style:normal}.co i{font-style:normal;color:var(--c)}.co svg{width:14px;height:14px;fill:none;stroke:var(--soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#h-ele{width:min(860px,calc(100vw - 28px))}.sit{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.sit button{text-align:left;padding:13px 16px;border-radius:14px;background:#EEF3FA;color:var(--marino);font-weight:600;font-size:15px;line-height:1.25;min-height:62px}.sit button:hover{background:var(--marino);color:#fff}
+.plano .ini #foto{background-image:url(../img-arquitectura.jpg)}
+@media (max-width:1180px){#riel b{font-size:14px}}
+@media (max-width:820px){.sit{grid-template-columns:1fr}#riel button{flex:1 0 130px}#riel b{font-size:13px}}
+#ini:before{height:235px}
