@@ -176,8 +176,8 @@
     Object.keys(MUNI_LBL).forEach(function (k) { var m = MUNI_LBL[k]; MUNI_LBL[k] = Object.keys(porNombre[m[0]]).length > 1 ? m[0] + " (" + m[1] + ")" : m[0]; });
 
     /* afiliados por regional y departamento, desde la tabla de portafolio */
-    /* el portafolio repite el municipio cuando tiene varias oficinas:
-       los afiliados se cuentan una sola vez por código DANE */
+    /* el portafolio reparte los afiliados del municipio entre sus puntos:
+       cuando un municipio sale en varias filas, el total es la suma */
     AFI = { reg: {}, dep: {}, dane: {}, total: 0 };
     var pf = tablas.portafolio;
     if (pf && pf.length) {
@@ -185,7 +185,7 @@
       pf.forEach(function (f) {
         var a = numo(f[mp.afi]) || 0; if (!a) return;
         var cd = mp.dane ? codDane(f[mp.dane]) : "";
-        if (cd) { if (AFI.dane[cd] != null) return; AFI.dane[cd] = a; }
+        if (cd) AFI.dane[cd] = (AFI.dane[cd] || 0) + a;
         var r = regional(f[mp.reg]), d = T.depBonito(f[mp.dep]);
         AFI.reg[r] = (AFI.reg[r] || 0) + a; AFI.dep[d] = (AFI.dep[d] || 0) + a; AFI.total += a;
       });

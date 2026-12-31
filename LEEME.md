@@ -21,7 +21,7 @@ volverlos a subir.
 |---|---|---|
 | `conocimiento.html` | 4 subprocesos y 6 modelos de atención, en pestañas | `#arquitectura` `#control` `#operativa` `#informacion` `#oaa` `#paf` `#paa` `#pod` `#ait` `#abt` |
 | `simulador.html` | Los 6 simuladores con selector de modelo | `#oaa` … `#abt` |
-| `simulador-nuevo.html` | Simulador de oficinas en 3D (en revisión; reemplazará a `simulador.html`). Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `escena.js`, `gente.js` y `ruta.js` (3D), `sonido.js`, `app.js` (interfaz) y `sim.css` | `#oficina=ID` `#ruta=DEPARTAMENTO` |
+| `simulador-nuevo.html` | Simulador de oficinas en 3D (en revisión; reemplazará a `simulador.html`). Se activa con el archivo de datos centralizado, igual que los tableros. Su código está en la carpeta `sim/`: `datos.js` (lee las tablas), `motor.js` (cálculo), `oficinas.js` (sedes reales hechas con las fotos del catálogo), `escena.js`, `gente.js` y `ruta.js` (3D), `sonido.js`, `app.js` (interfaz) y `sim.css` | `#oficina=ID` `#ruta=DEPARTAMENTO` |
 | `tableros.html` | Solo redirige: con `#clave` lleva a ese tablero; sin ella, a la página de SharePoint donde se eligen | `#portafolio` `#capacidad` `#requerimientos` `#proyectos` `#filas` `#pac` `#quejas` `#mejora` |
 | `tablero-portafolio.html` | Tablero de portafolio | |
 | `tablero-requerimientos.html` | Tablero de requerimientos | |
@@ -48,6 +48,8 @@ volverlos a subir.
 | `pagina-conocimiento.js` | Arma `conocimiento.html` |
 | `pagina-simuladores.js`, `simulacion.js`, `simulacion.css` | Simuladores (los parámetros están en el bloque `ESCENARIOS` de `simulacion.js`) |
 | `tablero-escena.js`, `tablero-escena.css`, `tablero-medidas.js`, `tres.min.js` | Escena 3D de cada tablero, la pantalla mitad y mitad y el botón Descargar. Qué muestra cada pestaña está en `tablero-medidas.js` |
+| `tablero-variables.js` | Variables de «Cruzar» y del color en la escena 3D |
+| `tablero-calculos.js` | Lo que sale al pasar el cursor por cada indicador: qué es, cómo se calcula y de qué columna viene |
 | `diseno.css`, `diseno.js`, `outfit.woff2` | Diseño de los tableros: menú lateral, color, movimiento, filtrar desde la gráfica, ampliar, buscador y modo presentación |
 | `tablero-portafolio.js`, `tablero.css`, `mapa-colombia.js`, `lector-xlsx.js`, `datos-dep.js` | Tablero de portafolio |
 | `tablero-motor.js`, `tablero-graficos.css` | Piezas comunes de los tableros de requerimientos y planes de mejora |

@@ -68,14 +68,14 @@
   var QUEES = {
     "OAA":"Oficina de atención al afiliado", "PAF":"Punto de atención funcional",
     "PAA":"Punto de atención al afiliado", "PAA-R":"Punto de atención al afiliado resolutivo",
-    "A-IT":"Asesor itinerante", "POD":"Punto de orientación y direccionamiento",
+    "A-IT":"Asesor itinerante", "POD":"Punto de operación descentralizado",
     "CNP":"Municipio sin punto propio"
   };
 
   /* nombre corto para las barras */
   var QUEBAR = {
     "OAA":"Oficina (OAA)", "PAF":"Punto funcional (PAF)", "PAA":"Punto de atención (PAA)",
-    "PAA-R":"Punto resolutivo (PAA-R)", "A-IT":"Asesor itinerante", "POD":"Orientación (POD)",
+    "PAA-R":"Punto resolutivo (PAA-R)", "A-IT":"Asesor itinerante", "POD":"Punto descentralizado (POD)",
     "CNP":"Sin punto propio"
   };
 
@@ -693,8 +693,9 @@
     /* un municipio puede tener varias filas (un punto cada una): se junta en una sola línea */
     var por = {}, orden = [];
     f.filter(function (d) { return d.indigena > 0; }).forEach(function (d) {
-      var nm = String(d.muni).replace(/\s*\(.*\)\s*$/, ""), k = nm + "|" + d.depto;
+      var nm = String(d.muni).replace(/\s*\(.*\)\s*$/, "").trim(), k = nm + "|" + d.depto;
       if (!por[k]) { por[k] = { muni: nm, depto: d.depto, indigena: d.indigena, afiliados: d.afiliados, modelos: [], asIndig: 0 }; orden.push(k); }
+      else { por[k].indigena += d.indigena; por[k].afiliados += d.afiliados; }   /* el portafolio reparte el municipio entre sus puntos */
       if (por[k].modelos.indexOf(d.modelo) < 0) por[k].modelos.push(d.modelo);
       por[k].asIndig += d.asIndig;
     });

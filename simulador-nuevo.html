@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<title>Simulador de oficinas · Experiencia Presencial</title>
-<link rel="stylesheet" href="sim/sim.css?v=2">
+<title>Experiencia presencial – Simulador de oficinas</title>
+<link rel="stylesheet" href="sim/sim.css?v=6">
 </head>
 <body class="sin-datos">
 <canvas id="lienzo" aria-label="Oficina en 3D"></canvas>
 <div id="let" aria-hidden="true"></div>
+<div id="glo" aria-hidden="true"></div>
 
 <header id="barra">
   <a class="marca" id="volver" title="Volver a Modelos de atención" aria-label="Volver a Modelos de atención"><svg viewBox="0 0 24 28" fill="#fff" aria-hidden="true"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg></a>
+  <div class="nom"><b>Experiencia presencial</b><small>Simulador</small></div>
   <button id="b-of" class="con" aria-haspopup="listbox"><span class="tipo" id="of-t"></span><span class="n"><b id="of-n">Elija una oficina</b><small id="of-l"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="seg modos con" role="group" aria-label="Qué se simula"><button data-m="of" class="on">Oficinas</button><button data-m="ait">Asesor itinerante</button></div>
   <span class="sp"></span>
@@ -27,22 +29,18 @@
 <aside class="pan con" id="ind" aria-label="Indicadores"></aside>
 
 <aside class="pan con" id="var" aria-label="Variables">
-  <div class="cab"><h2>Variables</h2><button id="b-base" aria-label="Volver a los datos de la oficina" data-tip="base"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="b-cierra" aria-label="Ocultar variables"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+  <div class="cab"><h2>Variables</h2><button id="b-base" aria-label="Volver a los datos del archivo" data-tip="base"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="b-cierra" aria-label="Ocultar variables"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
   <div id="vars"></div>
   <div class="pie"><button class="bt pri" id="b-ideal" data-tip="ideal">Cumplir la promesa</button></div>
 </aside>
 <button class="ib con" id="b-abre" hidden><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Variables</button>
 
 <div id="cam" class="con">
-  <div class="seg" id="vistas" role="group" aria-label="Cámara"><button data-v="sala" class="on">Sala</button><button data-v="puestos">Puestos</button><button data-v="entrada">Entrada</button><button data-v="planta">Desde arriba</button></div>
-  <button class="ib" id="b-calor" data-tip="calor"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 1.8-4 .4 1.4 1.2 2 2.2 2.2C10.5 8 10.8 5.5 12 3Z"/></svg><span class="t">Calor</span></button>
+  <div class="seg" id="vistas" role="group" aria-label="Cámara"><button data-v="sala" class="on">Sala</button><button data-v="puestos">Puestos</button><button data-v="entrada">Fachada</button><button data-v="planta">Desde arriba</button></div>
   <button class="ib" id="b-que"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6Z"/></svg>¿Y si…?</button>
+  <span id="mod" data-tip="mod" tabindex="0"></span>
 </div>
-<div class="pan" id="que" hidden>
-  <button data-q="golpe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5V20M19 8v6M22 11h-6"/></svg><b>Llegan 20 afiliados juntos</b><small>Además de los que ya vienen</small></button>
-  <button data-q="falla"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 7v3.5M12 13h.01"/></svg><b>Se cae el sistema 30 minutos</b><small>Nadie llama turnos y lo que va en curso se detiene</small></button>
-  <button data-q="sale"><svg viewBox="0 0 24 24"><circle cx="10" cy="7.5" r="3.2"/><path d="M4 20v-1.5a5 5 0 0 1 5-5h2M16 17h6"/></svg><b>Un asesor se ausenta 1 hora</b><small>Termina la atención que lleva y su puesto queda en pausa</small></button>
-</div>
+<aside class="pan" id="que" aria-label="¿Y si…?" hidden></aside>
 
 <section class="pan con" id="dia" aria-label="El día">
   <div id="mando"><div class="f"><button id="b-play"></button><button class="c" id="b-rei" aria-label="Volver a la apertura" data-tip="reiniciar"><svg viewBox="0 0 24 24"><path d="M19 5 9 12l10 7ZM5 5v14"/></svg></button><button class="c" id="b-fin" aria-label="Ir al cierre" data-tip="cierre"><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button></div>
@@ -51,7 +49,7 @@
 </section>
 
 <aside class="pan" id="pers" hidden></aside>
-<div class="pan" id="busca" hidden><input id="q" type="text" autocomplete="off" spellcheck="false" aria-label="Buscar"><ul id="lista" role="listbox"></ul></div>
+<div class="pan" id="busca" hidden><input id="q" type="text" autocomplete="off" spellcheck="false" aria-label="Buscar"><div id="tipos" role="group" aria-label="Tipo de oficina"></div><ul id="lista" role="listbox"></ul></div>
 <div class="pan" id="menu" hidden><button data-x="act">Actualizar los datos</button><button data-x="cam">Cambiar de archivo</button><button data-x="sol">Soltar el archivo</button><p id="m-arch"></p></div>
 <div id="mensaje" role="status"></div>
 <div class="velo" id="velo"></div>
@@ -60,7 +58,7 @@
 <aside class="hoja" id="h-dec" aria-label="Cuántos asesores"></aside>
 
 <section id="entrada"><div>
-  <h1>Simulador de oficinas presenciales</h1>
+  <h1>Experiencia presencial – Simulador</h1>
   <p id="e-p">Abra una oficina con sus datos reales, cambie los asesores, las sillas o la demanda, y vea qué le pasa a la espera.</p>
   <button class="bt" id="e-act" hidden>Actualizar</button><button class="bt" id="e-enl">Enlazar archivo de datos</button>
   <p id="e-err" role="alert"></p>
@@ -72,12 +70,13 @@
 <script src="lector-xlsx.js?v=2"></script>
 <script src="datos-dep.js?v=7"></script>
 <script src="tres.min.js?v=1"></script>
-<script src="sim/datos.js?v=1"></script>
-<script src="sim/motor.js?v=1"></script>
-<script src="sim/gente.js?v=1"></script>
-<script src="sim/escena.js?v=3"></script>
-<script src="sim/ruta.js?v=1"></script>
-<script src="sim/sonido.js?v=1"></script>
-<script src="sim/app.js?v=2"></script>
+<script src="sim/datos.js?v=6"></script>
+<script src="sim/motor.js?v=6"></script>
+<script src="sim/gente.js?v=6"></script>
+<script src="sim/oficinas.js?v=6"></script>
+<script src="sim/escena.js?v=6"></script>
+<script src="sim/ruta.js?v=6"></script>
+<script src="sim/sonido.js?v=6"></script>
+<script src="sim/app.js?v=6"></script>
 </body>
 </html>
