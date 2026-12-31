@@ -188,7 +188,7 @@
 
   /* ==================== RELOJ ==================== */
   var IP = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', IS = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
-  function boton() { var t = MO && MO.estado().t; $("b-play").innerHTML = corre ? IS + "Pausar" : IP + (MODO === "of" && MO && MO.terminado && MO.terminado() ? innerWidth <= 820 ? "Repetir" : "Repetir el día" : t > 0 ? "Continuar" : MODO === "ait" ? "Salir a la ruta" : innerWidth <= 820 ? "Abrir" : "Abrir la oficina"); }
+  function boton() { var t = MO && MO.estado().t; $("b-play").innerHTML = corre ? IS + "Pausar" : IP + (MODO === "of" && MO && MO.terminado && MO.terminado() ? "Repetir" : t > 0 ? "Continuar" : MODO === "ait" ? "Salir" : "Abrir"); }
   function anda() { if (!SEL) return; if (MODO === "of" && MO.terminado()) reinicia(); corre = true; boton(); } function para() { corre = false; boton(); }
   function reinicia() { if (!SEL) return; avisado = false; cierraPers(); if (MODO === "ait") { RU.limpia(); MO.reset(); } else { MO = M.Oficina(P, SEMI); E.limpiaCalor(); E.coloca(MO.estado()); E.luz(P.apertura / 60); } pintaInd(true); curva(); boton(); }
   $("b-play").onclick = function () { corre ? para() : anda(); }; $("b-rei").onclick = reinicia; $("b-fin").onclick = function () { if (MODO === "ait") { if (SEL) { MO.avanzar(1440 * 7); pintaInd(true); curva(); } return; } if (SEL) { ir(MO.estado().cierre + 4000); } };

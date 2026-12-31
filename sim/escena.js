@@ -230,7 +230,8 @@ window.ESCENA = (function () {
         else if (e.t === "fin" && a) { delete Q.per[e.p.id]; sale(a, e.k); }
       });
       asesores(est); releva(est); rotulos(est); tablero();
-      for (var i = G.lista.length - 1; i >= 0; i--) if (G.lista[i].fin) { if (CAM.a === G.lista[i]) deja(); G.quita(G.lista[i]); }
+      for (var i = G.lista.length - 1; i >= 0; i--) if (G.lista[i].donde === "sale" && (G.lista[i].ts = (G.lista[i].ts || 0) + dt * f) > 45) G.lista[i].fin = true;
+      for (i = G.lista.length - 1; i >= 0; i--) if (G.lista[i].fin) { if (CAM.a === G.lista[i]) deja(); G.quita(G.lista[i]); }
       G.mueve(dt, f, function (a) { var W2 = Q.W / 2 - .3, D2 = Q.D / 2; if (a.z < D2 - .15) { if (Math.abs(a.x) > W2) a.x = W2 * Math.sign(a.x); if (a.z < Q.z0 + .4) a.z = Q.z0 + .4; } if (Math.abs(a.z - D2) < .3 && Math.abs(a.x) > 1.05 && Math.abs(a.x) < Q.W / 2 + .3) a.z = a.z > D2 ? D2 + .3 : D2 - .3; });
       /* puerta: abre si alguien se acerca */
       var cerca = !est.pausa && G.lista.some(function (a) { return a.rol === "afiliado" && a.ruta.length && Math.abs(a.x) < 1.5 && Math.abs(a.z - Q.D / 2) < 2; }) ? 1 : 0; Q.puerta += (cerca - Q.puerta) * Math.min(1, dt * 7); Q.hojas.forEach(function (h) { h.position.x = h.userData.s * (.67 + Q.puerta * 1.22); });
