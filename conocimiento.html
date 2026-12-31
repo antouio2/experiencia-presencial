@@ -2,104 +2,50 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Experiencia presencial – Subprocesos</title>
 <script>/* los modelos de atención tienen su propia página */
 (function(){function v(){var m=/^#(oaa|paf|paa|pod|ait|abt)$/.exec(location.hash);if(m)location.replace('modelos.html'+m[0]);}v();addEventListener('hashchange',v);})();</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conocimiento · Experiencia Presencial · Nueva EPS</title>
-<link rel="stylesheet" href="estilos.css?v=6">
-<link rel="stylesheet" href="unificado.css?v=4">
+<link rel="stylesheet" href="mod/mod.css?v=2">
+<link rel="stylesheet" href="sub/sub.css?v=1">
 </head>
-<body>
-<div id="bar"></div>
+<body class="ini">
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<div id="foto" aria-hidden="true"></div>
+<div id="let"></div>
 
-<header class="hdr">
-  <div class="hdr-in">
-    <a class="brand" id="volver2"><span class="vb" id="vb"></span><span>Experiencia Presencial</span></a>
-    <span class="hdr-sp"></span>
-    <div class="hdr-act">
-      <button class="btn" id="snd" aria-pressed="true" title="Silenciar o activar el sonido">
-        <span class="eq"><i></i><i></i><i></i><i></i></span><span id="sndtxt">Sonido</span>
-      </button>
-      <a class="btn pri" id="volver">Volver al sitio</a>
-    </div>
-  </div>
+<header id="barra">
+  <a class="marca" id="volver" title="Volver al mapa de procesos" aria-label="Volver al mapa de procesos"><svg viewBox="0 0 24 28" fill="#fff" aria-hidden="true"><path d="M12 3a2.9 2.9 0 1 0 0 5.8A2.9 2.9 0 0 0 12 3Z"/><path d="M4.6 11.2h5.1l2.3 7.2 2.3-7.2h5.1L13.4 25c-.5 1.3-2.3 1.3-2.8 0L4.6 11.2Z"/></svg></a>
+  <button class="nom" id="b-todo" title="Ver los cuatro"><b>Experiencia presencial</b><small>Subprocesos</small></button>
+  <span class="sp"></span>
+  <button class="ib" id="b-ele"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 16.5v.01"/></svg><span class="t">¿A cuál corresponde?</span></button>
+  <button class="ib" id="b-cic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.300M4 12a8 8 0 0 1 14-5.300M18 2.500v4.500h-4.500M6 21.500V17h4.500"/></svg><span class="t">Cómo se conectan</span></button>
+  <button class="ib solo" id="b-son" aria-pressed="false" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="si" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" hidden/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  <button class="ib solo" id="b-full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
 
-<nav class="tabs" aria-label="Secciones"><div class="wrap" id="tabs"></div></nav>
-
-<div class="crumb"><div class="wrap">
-  <a id="crumb-sp">Gestión del Conocimiento</a><span>›</span><a id="crumb-sp2">Mapa de procesos</a><span>›</span><b id="crumb-n"></b>
-</div></div>
-
-<section class="hero">
-  <div class="hero-pic" id="hero-pic"></div>
-  <div class="wrap">
-    <div class="hero-txt">
-      <div class="tagline" id="tagline"></div>
-      <h1 id="h1"></h1>
-      <p class="entrada" id="entrada"></p>
-      <div class="ficha" id="ficha"></div>
-    </div>
-  </div>
+<section id="ini">
+  <h1>Cuatro subprocesos, un mismo canal</h1>
+  <p>Lo que hace uno es lo que necesita el siguiente. Elija uno o recorra la vuelta completa.</p>
+  <div><button class="bt pri" id="i-ver">Ver cómo se conectan</button><button class="bt" id="i-ele">¿A cuál corresponde?</button></div>
 </section>
 
-<nav class="subnav"><div class="wrap">
-  <a href="#que-hacemos" class="on">Qué hacemos</a>
-  <a href="#detalle">En detalle</a>
-  <a href="#paso-a-paso">Paso a paso</a>
-  <a href="#relacionados">Subprocesos</a>
-</div></nav>
-
-<main>
-  <section class="blk" id="que-hacemos"><div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">Qué hacemos</div>
-      <h2>Frentes de trabajo</h2>
-      <p>Toca cada frente para ver en qué consiste.</p>
-    </div>
-    <div class="frentes rv" id="frentes"></div>
-  </div></section>
-
-  <section class="blk alt" id="detalle"><div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow" id="eye-detalle">En detalle</div>
-      <h2 id="det-t"></h2>
-      <p id="det-i"></p>
-    </div>
-    <div class="panel rv">
-      <div class="plist" id="plist"></div>
-      <div class="pbody" id="pbody"></div>
-    </div>
-  </div></section>
-
-  <section class="blk" id="paso-a-paso"><div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow" id="eye-pasos">Paso a paso</div>
-      <h2 id="pasos-t"></h2>
-      <p id="pasos-i"></p>
-    </div>
-    <div class="pasos rv" id="pasos"></div>
-  </div></section>
-
-  <section class="blk alt" id="relacionados"><div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">Cómo se conecta</div>
-      <h2 id="rel-t"></h2>
-      <p id="rel-i"></p>
-    </div>
-    <div class="rel rv" id="rel"></div>
-  </div></section>
-
+<main id="pan">
+  <header><b id="m-s"></b><h1 id="m-n"></h1><p id="m-r"></p><ul id="m-f" class="fi"></ul></header>
+  <div id="tabs" role="tablist"><button role="tab" data-t="que">Qué hace</button><button role="tab" data-t="d"></button><button role="tab" data-t="p">Paso a paso</button></div>
+  <div id="cuerpo"></div>
+  <footer id="pie" hidden><button class="c" id="b-ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="bt pri" id="b-play"></button><button class="c" id="b-sig" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span id="e-n"></span></footer>
 </main>
 
-<footer><div class="wrap">
-  <div class="fl">Dirección de Experiencia Presencial · Nueva EPS</div>
-  <div class="fl">Gestión del Conocimiento</div>
-</div></footer>
+<nav id="riel" aria-label="Subprocesos"></nav>
+<div class="velo" id="velo"></div>
+<aside class="hoja" id="h-ele" aria-label="A qué subproceso corresponde"></aside>
 
-<script src="contenido.js?v=6"></script>
-<script>window.U_SUB={CONTENIDO:window.CONTENIDO,ORDEN:window.ORDEN,COLORES:window.COLORES,VOLVER:window.VOLVER};</script>
-<script src="pagina-conocimiento.js?v=5"></script>
+<script src="contenido.js?v=7"></script>
+<script src="tres.min.js?v=1"></script>
+<script src="sim/gente.js?v=9"></script>
+<script src="sub/escena.js?v=1"></script>
+<script src="sub/app.js?v=1"></script>
 </body>
 </html>
