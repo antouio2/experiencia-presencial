@@ -42,7 +42,7 @@ window.RUTA = (function () {
       if (eq.estado === "viaja" && v) { var u = Math.max(0, Math.min(1, 1 - eq.resta / Math.max(1, eq.total))), q = u * (v.length - 1), j = Math.min(v.length - 2, Math.floor(q)), f = q - j, a = v[j], b = v[j + 1]; CAR.position.set(a[0] + (b[0] - a[0]) * f, 0, a[1] + (b[1] - a[1]) * f); CAR.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); }
       else if (M[eq.i]) { CAR.position.set(M[eq.i].x + 3.1, 0, M[eq.i].z - 1.2); CAR.rotation.y = PI / 2; }
       M.forEach(function (m, n) {
-        m.g.visible = eq.estado === "atiende" && eq.i === n; var c = est.colas[n], tope = Math.min(c.length, 60), vistos = {};
+        m.g.visible = eq.estado === "atiende" && eq.i === n && !eq.duerme && !(est.incap > 0); var c = est.colas[n], tope = Math.min(c.length, 60), vistos = {};
         for (k = 0; k < tope; k++) { var p = c[k], a = PER[p.id], an = k * 2.399, d = .55 + Math.sqrt(k) * .5, tx = m.x + Math.cos(an) * d * .95, tz = m.z + 1.9 + Math.sin(an) * d * .62; vistos[p.id] = 1;
           if (!a) { if (G.libres() < 12) break; var w = corre ? an * 3 : an; a = PER[p.id] = G.nueva({ x: corre ? m.x + Math.cos(w) * 7 : tx, z: corre ? m.z + Math.sin(w) * 7 : tz, p: p, rol: "afiliado", yaw: PI }); if (!a) break; a.mm = n; a.meta = PI; if (corre) G.va(a, [[tx, tz, PI]]); }
           else if (!a.ruta.length && Math.hypot(a.x - tx, a.z - tz) > .7 && a.k0 !== k) { a.k0 = k; G.va(a, [[tx, tz, PI]]); } }
@@ -50,13 +50,14 @@ window.RUTA = (function () {
       });
       var at = {}; est.srv.forEach(function (q) { if (q.p) at[q.p.id] = 1; });
       Object.keys(PER).forEach(function (id) { var a = PER[id], m = M[a.mm]; if (!m || m.vis[id]) return; if (at[id]) { if (!a.at) { a.at = 1; G.va(a, [[m.x + (id % 2 ? .5 : -.5), m.z - .8, PI]]); } return; } delete PER[id]; var w = Math.random() * 6; a.p = null; G.va(a, [[m.x + Math.cos(w) * 7, m.z + Math.abs(Math.sin(w)) * 7]], function () { a.fin = true; }); });
-      var hay = eq.estado === "atiende" ? P.c : 0, m = M[eq.i]; while (ASE.length > hay) G.quita(ASE.pop()); while (ASE.length < hay) { var s = G.nueva({ x: 0, z: 0, ropa: "#f3f6fa", pant: "#0B2E6F", fijo: true, rol: "asesor", br: "tecla", r: window.MotorSim.rng(ASE.length * 9 + 4) }); if (!s) break; ASE.push(s); }
-      ASE.forEach(function (s, n) { s.x = m.x + (n - (hay - 1) / 2) * .62; s.z = m.z - 2.5; s.meta = 0; s.sucia = 2; });
+      var hay = eq.estado === "atiende" && !eq.duerme && !(est.incap > 0) ? P.c : 0, m = M[eq.i]; while (ASE.length > hay) G.quita(ASE.pop()); while (ASE.length < hay) { var s = G.nueva({ x: 0, z: 0, ropa: "#f3f6fa", pant: "#0B2E6F", fijo: true, rol: "asesor", br: "tecla", r: window.MotorSim.rng(ASE.length * 9 + 4) }); if (!s) break; ASE.push(s); }
+      ASE.forEach(function (s, n) { s.x = m.x + (n - (hay - 1) / 2) * .62; s.z = m.z - 2.5; s.meta = 0; s.sucia = 2; s.br = est.sinRed > 0 ? "celular" : "tecla"; });
       for (i = G.lista.length - 1; i >= 0; i--) if (G.lista[i].fin) G.quita(G.lista[i]);
       G.mueve(dt, Math.min(7, 1 + vel * .06)); G.pinta(dt, performance.now() / 1000, function (a) { if (a.marcada) return "#ffffff"; return a.rol === "afiliado" && a.p && !a.at ? (est.t - a.p.a > 4320 ? "#E0344F" : est.t - a.p.a > 1440 ? "#F0A021" : "#1FAE7A") : null; });
     }
     var V = new R.Vector3();
     return { construir: construir, sync: sync, mostrar: function (v) { if (gr) gr.visible = v; }, limpia: function () { G.vacia(); PER = {}; ASE = []; },
+      municipio: function (e) { /* el municipio que está bajo el cursor */ var b = E.ren.domElement.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, r = -1, md = 90; M.forEach(function (m, i) { V.set(m.x, .5, m.z).project(E.cam); var d = Math.hypot((V.x + 1) / 2 * b.width - x, (1 - V.y) / 2 * b.height - y); if (d < md) { md = d; r = i; } }); return r; },
       letreros: function () { return M.map(function (m) { V.set(m.x, 5.4, m.z - 3).project(E.cam); return { m: m.m, n: m.n || 0, x: (V.x + 1) / 2, y: (1 - V.y) / 2, ve: V.z < 1 }; }); } };
   }
   return { crear: crear };

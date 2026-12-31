@@ -10,7 +10,9 @@ window.DatosSim = (function () {
   var D = { n: function (x) { return n(x); } };
 
   var CAP_DIA = 71;          /* atenciones por asesor de planta al día (informe de capacidad) */
-  var MODELOS = ["OAA", "PAF", "PAA", "PAA-R", "POD"];
+  /* oficinas propias. Los POD quedan por fuera: funcionan en espacios de terceros (IPS, alcaldías),
+     según la guía GOM-GU-05, así que la Dirección no decide sus puestos ni sus sillas */
+  var MODELOS = ["OAA", "PAF", "PAA-R", "PAA"];
 
   function n(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -164,17 +166,21 @@ window.DatosSim = (function () {
           zonal: String(campo(r, pm, ["ZONAL_NEPS"]) || "").trim(),
           provincia: String(campo(r, pm, ["PROVINCIA"]) || "").trim(),
           afi: num(campo(r, pm, ["TOTAL POBLACION ACTIVA"])) || 0,
+          pob: num(campo(r, pm, ["POBLACION DANE_2025", "POBLACION DANE"])),
           rc: num(campo(r, pm, ["POBLACION RC"])) || 0,
           rs: num(campo(r, pm, ["POBLACION RS"])) || 0,
           ind: num(campo(r, pm, ["TOTAL POBLACION INDIGENA ACTIVA"])) || 0,
           lat: num(campo(r, pm, ["LATITUD"])), lon: num(campo(r, pm, ["LONGITUD"])),
           clasif: String(campo(r, pm, ["CLASIFICACION_TERRITORIAL"]) || "").trim()
         });
+        /* el portafolio reparte los afiliados del municipio entre sus puntos: el total es la suma de sus filas */
+        var parte = num(campo(r, pm, ["TOTAL POBLACION ACTIVA"])) || 0; mu.filasP = (mu.filasP || 0) + 1;
+        if (mu.filasP > 1) { mu.afi += parte; mu.rc += num(campo(r, pm, ["POBLACION RC"])) || 0; mu.rs += num(campo(r, pm, ["POBLACION RS"])) || 0; mu.ind += num(campo(r, pm, ["TOTAL POBLACION INDIGENA ACTIVA"])) || 0; mu.pob = (mu.pob || 0) + (num(campo(r, pm, ["POBLACION DANE_2025", "POBLACION DANE"])) || 0); }
         var mod = n(campo(r, pm, ["ESTADO ACTUAL (OAA,PAF,PAA,CNP)"]));
         var rol = function (k) { return num(campo(r, pm, [k])) || 0; };
         var si = function (k) { var v = n(campo(r, pm, [k])); return v && !/^(-|N\/A|0|NO|NONE)$/.test(v) ? 1 : 0; };
         var p = {
-          dane: d, modelo: mod,
+          dane: d, modelo: mod, afi: parte,
           nombre: String(campo(r, pm, ["NOMBRE_DIGITURNO"]) || "").trim(),
           horario: String(campo(r, pm, ["HORARIO"]) || "").replace(/\s+/g, " ").trim(),
           estado: String(campo(r, pm, ["ESTADO"]) || "").trim(),
@@ -274,10 +280,8 @@ window.DatosSim = (function () {
       /* afiliados que atiende la oficina */
       var afi = null, base = "";
       if (mu && mu.afi) {
-        var hayRS = lista.some(function (x) { return x !== o && x.dane === o.dane && /(^|[\s-])RS([\s-]|$)/.test(n(x.nombre)); });
-        if (o.rs && mu.rs) { afi = mu.rs; base = "subsidiado del municipio (oficina RS)"; }
-        else if (hayRS && mu.rc) { afi = mu.rc; base = "contributivo del municipio (el subsidiado lo atiende la oficina RS)"; }
-        else { afi = mu.afi; base = "total del municipio"; }
+        var np = mu.filasP || 1; afi = p && p.afi ? p.afi : mu.afi / np;
+        base = np > 1 ? "los del municipio repartidos entre sus " + np + " puntos, como los trae el portafolio" : "todos los del municipio";
       } else if (c && c.afi) { afi = c.afi; base = "catálogo de oficinas"; }
       o.afi = afi; o.afiBase = base;
       oficinas.push(o);

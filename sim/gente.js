@@ -73,6 +73,7 @@ window.GENTE = (function () {
               }
             }
             a.vx += fx * h; a.vz += fz * h; var V = Math.hypot(a.vx, a.vz), vm = a.v0 * 1.35; if (V > vm) { a.vx *= vm / V; a.vz *= vm / V; V = vm; }
+            if (a.tr > a.tope * 1.7) { a.x = d[0]; a.z = d[1]; a.tr = a.tope * .9; L = 0; }      /* nadie se queda atascado: si se demora demasiado, pasa al siguiente punto */
             a.x += a.vx * h; a.z += a.vz * h; if (limite) limite(a); a.fase += V * h * 4.6; a.vel = V;
             if (L < (ult ? .13 : .55) || (ult && a.tr > a.tope && L < .5)) { a.ruta.shift(); if (!a.ruta.length) { a.x = d[0]; a.z = d[1]; a.vx = a.vz = 0; a.vel = 0; a.tr = 0; if (d.length > 2) a.meta = d[2]; if (a.alLlegar) { var g = a.alLlegar; a.alLlegar = null; g(a); } } }
           }
