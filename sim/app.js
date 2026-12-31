@@ -49,7 +49,7 @@
     jornada: function () { return ["Horas de atención", "Al cierre ya no entra nadie más, pero se atiende a quienes tienen turno.", "", SEL.o && SEL.o.jornada ? "Portafolio: " + SEL.o.horario : "Sin horario en el portafolio: arranca en 8 horas."]; },
     promesa: function () { return ["Promesa de espera", "El tiempo máximo que se quiere hacer esperar. Cambia los colores, la meta y los tándems que se necesitan.", "", "La tabla de sillas usa 15, 20 y 30 minutos."]; },
     afi: function () { var u = SEL.o && SEL.o.municipio; return ["Población afiliada", "Afiliados asignados a la oficina. Si sube o baja (crece el municipio, una IPS amplía servicios, trasladan afiliados de otra EPS), las visitas cambian en la misma proporción.", "Afiliados al día nuevos = afiliados al día × población nueva ÷ población actual", SEL.o ? "Portafolio: " + (SEL.o.afiBase || "sin dato") + "." + (u && u.pob ? " El municipio tiene " + mil(u.pob) + " habitantes (DANE 2025)." : "") : "Portafolio: suma de los municipios de la ruta."]; },
-    fila0: function () { return ["Esperan antes de abrir", "Personas que ya están en la puerta a la hora de apertura.", "", "El archivo de datos no lo trae: use lo que reporte el coordinador."]; },
+    fila0: function () { return ["Fila al abrir", "Personas que ya están en la puerta a la hora de apertura.", "", "El archivo de datos no lo trae: use lo que reporte el coordinador."]; },
     v: function () { return ["Variabilidad", "Qué tanto cambia una atención frente al promedio. Con ±50 %, una de 10 minutos dura entre 5 y 15.", "", "Supuesto del simulador: no hay una medición."]; },
     pausa: function () { return ["Cierre al mediodía", "Mientras está cerrada nadie llama turnos y quien llega espera afuera.", "", "Portafolio (horario)."]; },
     ideal: function () { return ["Cumplir la promesa", "Pone los asesores mínimos para que la espera promedio no pase de " + (P ? P.promesa : 15) + " minutos y al menos 70 % se atienda a tiempo, y los tándems para que nadie espere de pie en un día típico. Lo demás queda igual."]; },
@@ -80,7 +80,7 @@
       { k: "afi", n: "Población", tip: "afi", min: 0, max: function () { return Math.max(5000, Math.ceil(Math.max(B.afi * 2.5, P.afi) / 1000) * 1000); }, st: function () { return B.afi > 50000 ? 1000 : B.afi > 8000 ? 500 : 100; }, f: mil, mas: 1 },
       { k: "jornada", n: "Horas de atención", tip: "jornada", min: 1, max: 12, st: .5, f: function (v) { return mil(v, 1) + " <small>h</small>"; }, mas: 1 },
       { k: "pausa", n: "Cierre al mediodía", tip: "pausa", op: [[0, "No"], [1, "1 h"], [1.5, "1½ h"], [2, "2 h"]], mas: 1 },
-      { k: "fila0", n: "Esperan antes de abrir", tip: "fila0", min: 0, max: 100, st: 1, f: mil, mas: 1 },
+      { k: "fila0", n: "Fila al abrir", tip: "fila0", min: 0, max: 100, st: 1, f: mil, mas: 1 },
       { k: "v", n: "Variabilidad", tip: "v", op: [[0, "Fija"], [.25, "±25 %"], [.5, "±50 %"], [.75, "±75 %"]], mas: 1 }];
   var masV = false; function nu(x) { return typeof x === "function" ? x() : x; }
   function igual(k) { return Math.abs((P[k] || 0) - (B[k] || 0)) < 1e-6; } function cambios() { return VARS.filter(function (d) { return !igual(d.k); }).length + (igual("paciencia") ? 0 : 1) + (igual("prio") ? 0 : 1); }
