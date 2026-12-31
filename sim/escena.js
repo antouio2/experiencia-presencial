@@ -1,5 +1,5 @@
 /* ============================================================
-   ESCENA · la oficina en 3D
+   ESCENA · la oficina que se ve
    La sala se arma a la medida de cada oficina: tantos puestos y
    tándems como tenga. Cámara, cielo, calle, gente y tablero de
    turnos. No sabe de indicadores: solo muestra lo que el motor
@@ -25,7 +25,7 @@ window.ESCENA = (function () {
   function lienzo(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
   function textura(c) { var t = new R.CanvasTexture(c); t.colorSpace = R.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-  /* ---------- calidad: 3 alta, 2 media, 1 liviana, 0 plano sin 3D ----------
+  /* ---------- calidad: 3 alta, 2 media, 1 liviana, 0 plano ----------
      media y liviana usan un material más simple y la sombra de los muebles se calcula una sola vez */
   var NIVEL = 2;
   function Mat(o) { if (NIVEL > 2) return new R.MeshStandardMaterial(o); o = Object.assign({}, o); delete o.roughness; delete o.metalness; return new R.MeshLambertMaterial(o); }
@@ -213,8 +213,9 @@ window.ESCENA = (function () {
         var sc = SI === "x" ? (Q.tand.indexOf(p) % 2 ? "a" : "g") : SI, C2 = { a: ["#2a45bf", "#2440b4"], g: ["#a3abb4", "#949da7"], n: ["#2c3037", "#24282e"], w: ["#f1f1ee", "#e6e6e2"], c: ["#2f8fe0", "#2a80cc"] }[sc] || ["#2a45bf", "#2440b4"];
         [-.6, 0, .6].forEach(function (u) { b = w(u, 0); t.suave(.53, sc === "g" ? .035 : .06, .47, b[0], .425, b[1], C2[0], ry, .015); b = w(u, .25); t.suave(.53, .46, sc === "g" ? .03 : .05, b[0], .72, b[1], C2[1], ry, .014, .16); }); });
       /* entrada: dispensador de turnos, matas, afiches */
-      if (conTurno && chico) { var sd = Q.puestos[0].x > 0 && Q.puestos.length < 2 ? -1 : 1, dx9 = rl.gen ? Q.px + sd * (rl.puerta.w / 2 + .45) : -2.45; t.suave(.4, 1.0, .3, dx9, .5, rl.gen ? D / 2 - .34 : Q.zH - .75, "#eef0f2", 0, .04); t.suave(.46, .34, .06, dx9, 1.2, (rl.gen ? D / 2 - .34 : Q.zH - .75) - .03, "#1b2431", PI, .02, -.22); }
-      else if (conTurno) { var tz = Q.zH - (rl.gen ? 1.7 : .75); t.suave(.5, 1.0, .36, -2.45, .5, tz, "#eef0f2", .5, .04); t.suave(.62, .42, .07, -2.42, 1.22, tz + .03, "#1b2431", .5, .02, -.22); }
+      Q.atril = null; if (conTurno && chico) { var sd = Q.puestos[0].x > 0 && Q.puestos.length < 2 ? -1 : 1, dx9 = rl.gen ? Q.px + sd * (rl.puerta.w / 2 + .45) : -2.45; t.suave(.4, 1.0, .3, dx9, .5, rl.gen ? D / 2 - .34 : Q.zH - .75, "#eef0f2", 0, .04); t.suave(.46, .34, .06, dx9, 1.2, (rl.gen ? D / 2 - .34 : Q.zH - .75) - .03, "#1b2431", PI, .02, -.22); Q.atril = [dx9, (rl.gen ? D / 2 - .34 : Q.zH - .75) - .62, 0]; }
+      else if (conTurno) { var tz = Q.zH - (rl.gen ? 1.7 : .75); t.suave(.5, 1.0, .36, -2.45, .5, tz, "#eef0f2", .5, .04); t.suave(.62, .42, .07, -2.42, 1.22, tz + .03, "#1b2431", .5, .02, -.22); Q.atril = [-2.13, tz + .62, PI + .5]; }
+      if (Q.atril) Q.pie = Q.pie.filter(function (s) { return Math.hypot(s.x - Q.atril[0], s.z - Q.atril[1]) > .75; }); Q.atL = -1;
       (rl.cosas || []).forEach(function (k) { COSAS[k[0]](t, sala, k); });
       if (rl && rl.pasillo) { var bw9 = W / 2 - 1.5, lz = rl.pasillo; [-1, 1].forEach(function (u) { t.caja(bw9, 1.05, lz - .1, u * (1.5 + bw9 / 2), .52, D / 2 - lz / 2, "#e9e5db"); }); }
       sala.add(t.malla(MV));
@@ -263,10 +264,10 @@ window.ESCENA = (function () {
     function rotulos(est) {
       var g = Q.lc.getContext("2d"), ca = false, C = new R.Color(), n = Q.puestos.length;
       for (var k = 0; k < n; k++) {
-        var q = est.srv[k], sin = !q || (q.retiro && !q.p), aus = q && !q.p && TV < q.fuera, ap = q && k >= est.P.c, dif = q && q.p && q.p.dm, len = est.lento > 0, fa = est.falla > 0, va = q && q.p && Q.per[q.p.id] && Q.per[q.p.id].mov, bl = va && Math.floor(T0 * 3) % 2, v = sin || Q.cerr ? "x" : fa && !q.p ? "f" : q.p ? "" + num(q.p.turno) : est.pausa ? "m" : aus ? "p" : "l", key = v + (fa ? "f" : "") + (OSC ? "o" : "") + (ap ? "a" : "") + (dif ? "d" : "") + (len ? "t" : "") + (bl ? "b" : "") + (sin && k < (INFO.c0 || 0) ? "v" : "");
-        if (Q.lv[k] === key) continue; Q.lv[k] = key; ca = true; var x = (k % 8) * 128, y = Math.floor(k / 8) * 64; g.fillStyle = v === "x" ? "#aeb7c3" : fa ? CAR : v === "p" ? NAR : v === "m" ? "#8892a0" : dif ? MOR : len ? "#b36a00" : q.p ? (bl ? "#1f63d6" : MAR) : TUR; g.fillRect(x, y, 128, 64); g.fillStyle = ap && v !== "x" ? TUR : "rgba(255,255,255,.22)"; g.fillRect(x, y, 34, 64); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 30px Outfit, sans-serif"; g.fillText(k + 1, x + 17, y + 34);
+        var q = est.srv[k], sin = !q || (q.retiro && !q.p), aus = q && !q.p && TV < q.fuera, ap = q && k >= est.P.c, dif = q && q.p && q.p.dm, len = est.lento > 0, fa = est.falla > 0, pe9 = q && q.p && Q.per[q.p.id], qp = q && q.p && !(pe9 && pe9.avisa) ? q.p : null, va = pe9 && pe9.mov, bl = va && Math.floor(T0 * 3) % 2, v = sin || Q.cerr ? "x" : fa && !qp ? "f" : qp ? "" + num(qp.turno) : est.pausa ? "m" : aus ? "p" : "l", key = v + (fa ? "f" : "") + (OSC ? "o" : "") + (ap ? "a" : "") + (dif ? "d" : "") + (len ? "t" : "") + (bl ? "b" : "") + (sin && k < (INFO.c0 || 0) ? "v" : "");
+        if (Q.lv[k] === key) continue; Q.lv[k] = key; ca = true; var x = (k % 8) * 128, y = Math.floor(k / 8) * 64; g.fillStyle = v === "x" ? "#aeb7c3" : fa ? CAR : v === "p" ? NAR : v === "m" ? "#8892a0" : dif ? MOR : len ? "#b36a00" : qp ? (bl ? "#1f63d6" : MAR) : TUR; g.fillRect(x, y, 128, 64); g.fillStyle = ap && v !== "x" ? TUR : "rgba(255,255,255,.22)"; g.fillRect(x, y, 34, 64); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 30px Outfit, sans-serif"; g.fillText(k + 1, x + 17, y + 34);
         var tx = v === "x" ? (sin && k < (INFO.c0 || 0) ? "Vacante" : "Cerrado") : v === "f" ? (OSC ? "Sin luz" : "Falla") : v === "p" ? "Ausente" : v === "m" ? "Almuerzo" : v === "l" ? (ap ? "Apoyo" : len ? "Lento" : "Libre") : turno(q.p); g.font = (/^P?\d/.test(tx) ? "700 38px" : "600 " + (tx.length > 7 ? 19 : 21) + "px") + " Outfit, sans-serif"; g.fillText(tx, x + 81, y + 34); var ido = aus || v === "m"; if (Q.cerr) sin = true;
-        Q.pant.setColorAt(k, C.set(OSC ? "#05070b" : sin || ido ? "#141b26" : fa ? "#c0264b" : len ? "#e8a53a" : q.p ? "#7fd8e6" : "#3b6fb8"));
+        Q.pant.setColorAt(k, C.set(OSC ? "#05070b" : sin || ido ? "#141b26" : fa ? "#c0264b" : len ? "#e8a53a" : qp ? "#7fd8e6" : "#3b6fb8"));
       }
       if (ca) { Q.lt.needsUpdate = true; Q.pant.instanceColor.needsUpdate = true; }
     }
@@ -285,27 +286,39 @@ window.ESCENA = (function () {
     function umbral() { return [Q.px - Q.dx, Q.D / 2 + .5]; }
     function acera() { var la = az() < .5 ? -1 : 1; return { x: la * (Q.W / 2 + 6 + az() * 7), z: Q.D / 2 + 3.2 + az() * 1.5 }; }
     function lado(x) { return x < 0 ? -.45 : .45; }
+    /* donde hay atril, lo primero es tomar el turno. Quien entra camina hasta el atril (en orden: cada uno
+       espera a que el anterior termine), toma el papel y solo entonces sigue a su silla o al puesto. Si lo
+       llaman antes, el llamado se anuncia cuando ya tiene el turno en la mano. */
+    function turna(a, luego) {
+      a.luego = luego; if (a.tkEn) return; a.tkEn = true; a.tkH = a.donde === "puesto" ? a.tkH : Infinity; var pa = VEL * 1.7 / rap(VEL), r = adentro(), T = Q.atril, d = tarda(G.largo(a, r.concat([T]))), lle = Math.min(Math.max(TV + d, Q.atL), TV + d + pa * 24), esp = lle - TV - d, s = esp > pa * .5 && a.z > Q.D / 2 ? Q.fila[Math.min(Q.fila.length - 1, Math.ceil(esp / pa) - 1)] : null; Q.atL = Math.max(Q.atL, lle) + pa;
+      var paso = function (pts, t1, f) { G.guia(a, pts, TV, Math.max(TV, Math.min(t1, a.tkH)), f); a.mov.tope = Infinity; }, atril = function () { a.br = ""; paso(r.concat([[T[0], T[1], T[2]]]), Math.min(lle, a.tkH === Infinity ? lle : TV + (a.tkH - TV) * .7), function () { a.br = "toma"; a.sucia = 2; a.vx = Math.sin(T[2]); a.vz = Math.cos(T[2]); paso([[T[0], T[1], T[2]]], TV + pa, function () { conTurnoYa(a); }); }); };
+      if (!s) return atril(); d = tarda(G.largo({ x: s.x, z: s.z }, r.concat([T])));      /* hay gente antes: espera en fila junto a la puerta */
+      paso([[s.x, s.z, PI / 2]], Math.min(TV + tarda(Math.hypot(a.x - s.x, a.z - s.z)), lle - d), function () { a.vx = 1; a.vz = 0; paso([[s.x, s.z, PI / 2]], lle - d, atril); });
+    }
+    function conTurnoYa(a) { a.tk = true; a.tkEn = false; a.br = ""; if (a.avisa) { anuncia(a.avisa[0], a.avisa[1]); a.avisa = null; } var f = a.luego; a.luego = null; if (f) f(); }
+    function falta(a) { return Q.atril && !a.tk; }
+    function anuncia(p, k) { Q.llam.unshift([turno(p), k]); Q.llam.length = Math.min(4, Q.llam.length); oyente("llama", { p: p, k: k, x: Q.puestos[k] ? Q.puestos[k].x : 0 }); }
     /* los que vienen en camino, según el mismo sorteo de llegadas del cálculo */
     function camino(prev) {
       var u = umbral(), H = tarda(Q.W / 2 + 18) * 1.1, l = prev(H, 70), v = {}, d0 = Q.D / 2 + 1.7; l.forEach(function (q) {
         v[q[0]] = 1; var a = PREV[q[0]]; if (a) { if (Math.abs(a.ta - q[1]) > 1e-6) { a.ta = q[1]; G.guia(a, [[u[0] + (az() - .5) * .5, d0], u], TV, q[1], null); } return; } if (G.libres() < 40) return;
-        var o = acera(), b = { x: o.x, z: o.z }, pts = [[u[0] + Math.sign(o.x - u[0]) * .8, d0], u], d = tarda(G.largo(b, pts)) * (.92 + az() * .16); if (q[1] - d > TV) return; a = G.nueva({ x: o.x, z: o.z, rol: "paso" }); if (!a) return; a.donde = "calle"; a.ta = q[1]; a.n = q[0]; G.guia(a, pts, q[1] - d, q[1], null); PREV[q[0]] = a;
+        var o = acera(), b = { x: o.x, z: o.z }, pts = [[u[0] + Math.sign(o.x - u[0]) * .8, d0], u], d = tarda(G.largo(b, pts)) * (.92 + az() * .16); if (q[1] - d > TV) return; a = G.nueva({ x: o.x, z: o.z, rol: "paso" }); if (!a) return; a.donde = "calle"; a.ta = q[1]; a.n = q[0]; if (q[2]) G.viste(a, q[0]); G.guia(a, pts, q[1] - d, q[1], null); PREV[q[0]] = a;
       });
       Object.keys(PREV).forEach(function (n) { if (v[n] || PREV[n].ta <= TV + 1e-6) return; pasaDeLargo(PREV[n]); delete PREV[n]; });
     }
     function pasaDeLargo(a) { var la = a.x < 0 ? -1 : 1; a.donde = "sale"; ir(a, [[la * (Q.W / 2 + 15), Q.D / 2 + 3.8 + az()]], function () { a.fin = true; }); }
     /* un grupo que llega junto: baja de un bus, o viene por la acera, y está en la puerta al cumplirse «m» minutos */
     var BUS = null;
-    function grupo(n, m, bus) {
+    function grupo(n, m, bus, np) {
       if (!Q) return; var k = Math.min(n, 60, G.libres() - 60), i, u = umbral(), xb = Q.px - 3.4;
       if (bus) { if (!BUS) { var t = Taller(); t.suave(9, 2.7, 2.2, 0, 1.75, 0, "#f4f5f7", 0, .25); t.caja(8.7, .95, 2.24, 0, 2.15, 0, "#24344a"); t.caja(9.02, .3, 2.22, 0, 1.0, 0, TUR); [-2.9, 2.9].forEach(function (x) { [-.95, .95].forEach(function (z) { t.cil(.48, .48, .26, x, .48, z, "#1c2027", 14, PI / 2); }); }); BUS = t.malla(MV); esc.add(BUS); } BUS.visible = true; BUS.userData = { a: TV, b: TV + m, x: xb }; }
-      for (i = 0; i < k; i++) { var o = bus ? { x: xb + (i % 2 ? 1.6 : -1.6) + az() * .5, z: Q.D / 2 + 5.6 } : acera(), a = G.nueva({ x: o.x, z: o.z, rol: "paso" }); if (!a) break; a.donde = "calle"; a.grupo = true; var s0 = bus ? TV + m * (.34 + .3 * i / k) : TV; if (bus) a.oculta = 1; G.guia(a, [[u[0] + (az() - .5) * 2.6, Q.D / 2 + 1.5 + az() * 1.3], [u[0] + (az() - .5) * .9, u[1] + az() * .5]], s0, TV + m - az() * m * .05, null); MAN.push(a); }
+      for (i = 0; i < k; i++) { var o = bus ? { x: xb + (i % 2 ? 1.6 : -1.6) + az() * .5, z: Q.D / 2 + 5.6 } : acera(), a = G.nueva({ x: o.x, z: o.z, rol: "paso" }); if (!a) break; a.donde = "calle"; a.grupo = true; if (i < (np || 0)) { a.vn = 1000 + i * 13 + Math.floor(az() * 9); G.viste(a, a.vn); } var s0 = bus ? TV + m * (.34 + .3 * i / k) : TV; if (bus) a.oculta = 1; G.guia(a, [[u[0] + (az() - .5) * 2.6, Q.D / 2 + 1.5 + az() * 1.3], [u[0] + (az() - .5) * .9, u[1] + az() * .5]], s0, TV + m - az() * m * .05, null); MAN.push(a); }
     }
     function muevebus() { if (!BUS || !BUS.visible) return; var b = BUS.userData, u = (TV - b.a) / Math.max(.01, b.b - b.a), x = u < .3 ? b.x - Math.pow(1 - u / .3, 2) * 46 : u < 1.05 ? b.x : b.x + Math.pow(u - 1.05, 2) * 120; BUS.position.set(x, -.09, Q.D / 2 + 7); if (u > 1.9 || u < 0) BUS.visible = false; }
     function entra(p, est) {
       var a = p.man ? MAN.shift() : PREV[p.n], u = umbral(); if (!p.man) delete PREV[p.n];
       if (!a || !a.activa) { a = G.nueva({ x: u[0], z: u[1], rol: "afiliado" }); if (!a) return null; } else if (!p.man) { a.mov = null; a.x = u[0]; a.z = u[1]; } else { a.mov = null; a.oculta = 0; }
-      a.rol = "afiliado"; a.p = p; a.donde = "puerta"; a.br = ""; a.marca = p.dm ? MOR : p.prio ? "#2f8fe0" : null; Q.per[p.id] = a; if (est.pausa || Q.cerr || hayFuera()) aFila(a); else ubica(a); return a;
+      a.rol = "afiliado"; a.p = p; a.donde = "puerta"; a.br = ""; a.marca = p.dm ? MOR : p.prio ? "#2f8fe0" : null; a.tk = false; a.tkEn = false; a.tkH = Infinity; a.luego = a.avisa = null; if (p.prio && !a.pr) G.viste(a, p.n || p.id); Q.per[p.id] = a; if (est.pausa || Q.cerr || hayFuera()) aFila(a); else ubica(a); return a;
     }
     /* de la calle a la sala y al revés, por la puerta */
     function adentro() { var x = Q.px - Q.dx, D2 = Q.D / 2, r = [[x, D2 + .5], [x, D2 - .7]]; if (Q.zH < D2 - 1) r.push([x, Q.zH - .4]); if (Q.hub) r.push(Q.hub.slice()); return r; }
@@ -320,18 +333,19 @@ window.ESCENA = (function () {
       if (l.length) return aSilla(a, l[Math.floor(az() * l.length)]);
       for (i = 0; i < Q.pie.length; i++) if (!Q.pie[i].a) return aPie(a, Q.pie[i]); aFila(a);
     }
-    function aSilla(a, s) { libera(a); a.sit = s; s.a = a; a.donde = "silla"; var r = [], al = lado(s.x); if (a.z > Q.D / 2) r = adentro(); if (!Q.hub) { if (a.z > Q.zE) r.push([al, Q.zE + .1]); r.push([al, s.gz]); } r.push([s.gx, s.gz], [s.x, s.z, s.yaw]); a.sm = 0; ir(a, r, function () { a.sm = 1; a.meta = s.yaw; a.br = az() < .42 ? "celular" : ""; }); }
-    function aPie(a, s) { libera(a); a.sit = s; s.a = a; a.donde = "pie"; var r = a.z > Q.D / 2 ? adentro() : []; r.push([s.x, s.z, PI + (az() - .5) * .7]); ir(a, r, function () { a.br = az() < .5 ? "celular" : ""; }); }
+    function aSilla(a, s) { libera(a); a.sit = s; s.a = a; a.donde = "silla"; a.sm = 0; if (falta(a)) return turna(a, function () { aSilla(a, s); }); var r = [], al = lado(s.x); if (a.z > Q.D / 2) r = adentro(); if (!Q.hub) { if (a.z > Q.zE) r.push([al, Q.zE + .1]); r.push([al, s.gz]); } r.push([s.gx, s.gz], [s.x, s.z, s.yaw]); a.sm = 0; ir(a, r, function () { a.sm = 1; a.meta = s.yaw; a.br = az() < .42 ? "celular" : ""; }); }
+    function aPie(a, s) { libera(a); a.sit = s; s.a = a; a.donde = "pie"; if (falta(a)) return turna(a, function () { aPie(a, s); }); var r = a.z > Q.D / 2 ? adentro() : []; r.push([s.x, s.z, PI + (az() - .5) * .7]); ir(a, r, function () { a.br = az() < .5 ? "celular" : ""; }); }
     function aFila(a) { for (var i = 0; i < Q.fila.length; i++) if (!Q.fila[i].a) { libera(a); var s = Q.fila[i]; a.sit = s; s.a = a; a.donde = "fuera"; var r = a.z < Q.D / 2 ? afuera(a) : []; r.push([s.x, s.z, PI / 2]); ir(a, r, function () { a.br = az() < .4 ? "celular" : ""; }); return; } a.donde = "fuera"; }
     /* camina al puesto en menos de un tercio de lo que dura su atención: siempre se le ve llegar, sentarse y ser atendido */
     function aPuesto(a, k, hasta) {
       var p = Q.puestos[k], r = []; if (!p) return; var en = a.donde, si = a.sit; libera(a); a.donde = "puesto"; a.br = ""; a.sm = 0; a.pk = k;
+      if (falta(a)) { var li = TV + Math.max(0, hasta - TV) * .22, va = a.tkEn && a.mov; a.tkH = li; if (va) { if (a.mov.t1 > li) { var u9 = lim((TV - a.mov.t0) / (a.mov.t1 - a.mov.t0), 0, .999), d9 = Math.max(1e-6, li - TV) / (1 - u9); a.mov.t0 = TV - u9 * d9; a.mov.t1 = a.mov.t0 + d9; } a.luego = function () { aPuesto(a, k, hasta); }; } else turna(a, function () { aPuesto(a, k, hasta); }); return; }
       if (a.z > Q.D / 2) r = adentro(); if (Q.hub) { if (en === "silla" && si) r = r.concat(pasoSilla(si)); else if (a.z < Q.D / 2 && en !== "pie") r.push(Q.hub.slice()); }
       else { if (en === "silla" && si && a.s > .5) r = r.concat(pasoSilla(si)); else r.push([lado(p.x), Q.zE]); r.push([lado(p.x), Q.zD + .1]); if (p.lado) r.push([p.lado * (Q.W / 2 - 3.3), Q.zD + .1], [p.lado * (Q.W / 2 - 3.3), p.cz]); else r.push([p.cx, Q.zD - .1]); }
       r.push([p.cx, p.cz, p.lado ? p.lado * PI / 2 : PI]); ir(a, r, function () { a.sm = 1; a.meta = p.lado ? p.lado * PI / 2 : PI; }, Math.max(0, (hasta - TV) * .35));
     }
     function sale(a) {
-      var r = [], p = Q.puestos[a.pk]; if (a.mov && a.donde === "puesto" && p) { a.mov = null; a.x = p.cx; a.z = p.cz; } var en = a.donde, si = a.sit; libera(a); a.donde = "sale"; a.br = ""; a.sm = 0; a.marca = null;
+      var r = [], p = Q.puestos[a.pk]; if (a.mov && a.donde === "puesto" && p) { a.mov = null; a.x = p.cx; a.z = p.cz; } var en = a.donde, si = a.sit; libera(a); a.donde = "sale"; a.br = ""; a.sm = 0; a.marca = null; a.luego = null; a.tkEn = false; a.tk = true;
       if (a.z < Q.D / 2) { if (Q.hub) { if (en === "silla" && si) r.push([si.gx, si.gz]); } else if (en === "puesto" && p) { if (p.lado) r.push([p.lado * (Q.W / 2 - 3.6), a.z], [p.lado * (Q.W / 2 - 3.6), Q.zD + .5]); else r.push([a.x, Q.zD]); r.push([.75, Q.zD + .5], [.75, Q.zE]); } else if (en === "silla" && si) r = pasoSilla(si); r = r.concat(afuera(a)); }
       r.push(lejos()); ir(a, r, function () { a.fin = true; });
     }
@@ -368,8 +382,8 @@ window.ESCENA = (function () {
     /* deja a todos en su sitio sin animación: al reiniciar o saltar de hora */
     function coloca(est) {
       G.lista.slice().forEach(function (a) { if (a.rol !== "anfitrion" && a.rol !== "asesor") G.quita(a); }); [Q.sillas, Q.pie, Q.fila].forEach(function (l) { l.forEach(function (s) { s.a = null; }); }); (Q.suel || []).forEach(function (x) { G.quita(x[0]); }); Q.suel = []; Q.per = {}; PREV = {}; MAN = []; if (BUS) BUS.visible = false; TV = est.t; XT = 0; tP = -1; SUCIO = 8; Q.cerr = est.t === 0 && !!est.P.dia; asesores(est, true);
-      var pone = function (p, l, d) { var a = G.nueva({ x: l.x, z: l.z, p: p, rol: "afiliado" }); if (!a) return; a.sit = l; l.a = a; a.donde = d; a.s = a.sm = d === "silla" ? 1 : 0; a.yaw = a.meta = d === "fuera" ? PI / 2 : l.yaw !== undefined ? l.yaw : PI; a.br = az() < .4 ? "celular" : ""; a.marca = p.dm ? MOR : p.prio ? "#2f8fe0" : null; Q.per[p.id] = a; }, j = 0;
-      est.srv.forEach(function (q, k) { var p = Q.puestos[k]; if (!q.p || !p) return; if (Q.cerr) { if (Q.fila[j]) pone(q.p, Q.fila[j++], "fuera"); return; } var a = G.nueva({ x: p.cx, z: p.cz, p: q.p, rol: "afiliado" }); if (!a) return; a.donde = "puesto"; a.pk = k; a.s = a.sm = 1; a.yaw = a.meta = p.lado ? p.lado * PI / 2 : PI; a.marca = q.p.dm ? MOR : q.p.prio ? "#2f8fe0" : null; Q.per[q.p.id] = a; });
+      var pone = function (p, l, d) { var a = G.nueva({ x: l.x, z: l.z, p: p, rol: "afiliado" }); if (!a) return; a.sit = l; l.a = a; a.donde = d; a.s = a.sm = d === "silla" ? 1 : 0; a.yaw = a.meta = d === "fuera" ? PI / 2 : l.yaw !== undefined ? l.yaw : PI; a.br = az() < .4 ? "celular" : ""; a.marca = p.dm ? MOR : p.prio ? "#2f8fe0" : null; a.tk = d !== "fuera"; if (p.prio) G.viste(a, p.n || p.id); Q.per[p.id] = a; }, j = 0; Q.atL = -1;
+      est.srv.forEach(function (q, k) { var p = Q.puestos[k]; if (!q.p || !p) return; if (Q.cerr) { if (Q.fila[j]) pone(q.p, Q.fila[j++], "fuera"); return; } var a = G.nueva({ x: p.cx, z: p.cz, p: q.p, rol: "afiliado" }); if (!a) return; a.donde = "puesto"; a.pk = k; a.s = a.sm = 1; a.yaw = a.meta = p.lado ? p.lado * PI / 2 : PI; a.marca = q.p.dm ? MOR : q.p.prio ? "#2f8fe0" : null; a.tk = true; if (q.p.prio) G.viste(a, q.p.n || q.p.id); Q.per[q.p.id] = a; });
       est.cola.forEach(function (p) { var n = Q.sillas.length, m = n + Q.pie.length, l = Q.cerr ? Q.fila[j] : j < n ? Q.sillas[j] : j < m ? Q.pie[j - n] : Q.fila[j - m], d = Q.cerr ? "fuera" : j < n ? "silla" : j < m ? "pie" : "fuera"; j++; if (l) pone(p, l, d); });
       Q.llam = []; if (!Q.cerr) est.srv.forEach(function (q, k) { if (q.p) Q.llam.push([turno(q.p), k, q.p.ini]); }); Q.llam.sort(function (a, b) { return b[2] - a[2]; }); Q.llam.length = Math.min(4, Q.llam.length); puertas(est); rotulos(est); tablero(true); if (CAM.n === "sala") vista("sala");
     }
@@ -388,9 +402,9 @@ window.ESCENA = (function () {
       ev.forEach(function (e) {
         var a = e.p && Q.per[e.p.id];
         if (e.t === "llega") { if (!a) entra(e.p, est); }
-        else if (e.t === "llama") { if (!a) a = entra(e.p, est); if (a) aPuesto(a, e.k, e.h); Q.llam.unshift([turno(e.p), e.k]); Q.llam.length = Math.min(4, Q.llam.length); }
+        else if (e.t === "llama") { if (!a) a = entra(e.p, est); if (a) { if (falta(a)) a.avisa = [e.p, e.k]; aPuesto(a, e.k, e.h); if (!a.avisa) anuncia(e.p, e.k); } else anuncia(e.p, e.k); }
         else if (e.t === "ido" && a) { delete Q.per[e.p.id]; oyente("ido", a); sale(a); }
-        else if (e.t === "fin" && a) { delete Q.per[e.p.id]; a.pk = e.k; if (a.donde !== "puesto") { a.donde = "puesto"; a.mov = a.mov || true; } sale(a); }
+        else if (e.t === "fin" && a) { delete Q.per[e.p.id]; a.pk = e.k; if (a.avisa) { anuncia(a.avisa[0], a.avisa[1]); a.avisa = null; } if (a.donde !== "puesto") { a.donde = "puesto"; a.mov = a.mov || true; } sale(a); }
       });
       if (abre) est.srv.forEach(function (q, k) { var a = q.p && Q.per[q.p.id]; if (a && a.donde === "fuera") aPuesto(a, k, q.hasta); });
       if (vel > 0 || fin) { asesores(est); releva(est); if (prev && vel > 0 && !fin && (tP < 0 || T0 - tP > .12)) { tP = T0; camino(prev); } G.avanza(TV, dt); muevebus(); } else G.avanza(TV, 0);
@@ -442,7 +456,7 @@ window.ESCENA = (function () {
     cv.addEventListener("pointerup", suelta); cv.addEventListener("pointercancel", suelta); cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     cv.addEventListener("wheel", function (e) { e.preventDefault(); if (!CAM.ojos) CAM.R = lim(CAM.R * Math.exp(e.deltaY * .0011), 3, 170); }, { passive: false });
     var V2 = new R.Vector3();
-    /* de la sala a la pantalla, en 3D o en el plano */
+    /* de la sala a la pantalla, en la escena o en el plano */
     function proy(x, y, z) { if (!NIVEL) { var m = marco(); return { x: m.x + x * m.k, y: m.y + z * m.k - (y || 0) * 6, ve: true }; } V2.set(x, y, z).project(cam); return { x: (V2.x + 1) / 2 * VW, y: (1 - V2.y) / 2 * VH, ve: V2.z < 1 }; }
     function persona(e) { /* la persona más cercana al cursor, en píxeles */
       var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, m = null, md = 30; G.lista.forEach(function (a) { var q = proy(a.x, a.s > .5 ? .95 : 1.1, a.z); if (!q.ve) return; var d = Math.hypot(q.x - x, (q.y - y) * .8); if (d < md) { md = d; m = a; } }); return m;
@@ -470,7 +484,7 @@ window.ESCENA = (function () {
       if (m > .0265) { if (NI < 2) { NI++; DPR = Math.min(window.devicePixelRatio || 1, NIT[NIVEL][NI]); encuadra(); } else if (AUTO && NIVEL > 0 && (NIVEL > 1 || m > .055)) { nivel(NIVEL - 1, true); oyente("nivel", NIVEL); } }
       else if (m < .0172 && NI > 0 && TOT < 4) { NI--; DPR = Math.min(window.devicePixelRatio || 1, NIT[NIVEL][NI]); encuadra(); }
     }
-    /* ---------- plano: la misma sala vista desde arriba, sin 3D ---------- */
+    /* ---------- plano: la misma sala vista desde arriba, para equipos sin gráficos ---------- */
     function marco() { var W = Q.W + 5, D = Q.D + 6.4, lw = Math.max(200, VW - MAR4.l - MAR4.r), lh = Math.max(160, VH - MAR4.t - MAR4.b), k = Math.min(lw / W, lh / D); return { k: k, x: MAR4.l + lw / 2, y: MAR4.t + lh / 2 - 2.1 * k }; }
     function planta() {
       var g = PLA.getContext("2d"), dp = PLA.width / VW; g.setTransform(dp, 0, 0, dp, 0, 0); g.fillStyle = OSC ? "#7d8794" : "#dfe6ee"; g.fillRect(0, 0, VW, VH); if (CAM.n === "ruta") return oyente("plano", { g: g, w: VW, h: VH, m: MAR4 }); if (!Q) return; var m = marco(), k = m.k, X = function (x) { return m.x + x * k; }, Z = function (z) { return m.y + z * k; }, caja = function (x, z, w, d, c, r, ry) { g.save(); g.translate(X(x), Z(z)); g.rotate(-(ry || 0)); g.fillStyle = c; g.beginPath(); g.roundRect(-w * k / 2, -d * k / 2, w * k, d * k, (r || 0) * k); g.fill(); g.restore(); }, W = Q.W, D = Q.D;
