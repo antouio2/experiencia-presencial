@@ -457,19 +457,23 @@ window.PX = (function () {
     if (D.documentElement.requestFullscreen) D.documentElement.requestFullscreen().catch(function () {});
     escena(CINE.i); CINE.ult = performance.now(); CINE.raf = requestAnimationFrame(tictac); despierta();
   }
-  function salir() { if (!CINE) return; cancelAnimationFrame(CINE.raf); CINE = null; D.body.classList.remove("px-cine", "px-dormido"); if (D.fullscreenElement) D.exitFullscreen().catch(function () {}); window.scrollTo(0, 0); CTX.render(); }
+  function salir() { if (!CINE) return; cancelAnimationFrame(CINE.raf); CINE = null; D.body.classList.remove("px-cine", "px-dormido"); if (D.fullscreenElement) D.exitFullscreen().catch(function () {}); arriba(); CTX.render(); }
+  /* en pantalla ancha el tablero se desplaza dentro de su panel, no en la ventana */
+  function rodillo() { var l = $("lado"); return l && /auto|scroll/.test(getComputedStyle(l).overflowY) ? l : D.scrollingElement; }
+  function sobrante() { var r = rodillo(); return r.scrollHeight - (r === D.scrollingElement ? innerHeight : r.clientHeight); }
+  function arriba() { window.scrollTo({ top: 0, behavior: "instant" }); rodillo().scrollTop = 0; }
   function escena(i) {
     var l = orden(); i = (i + l.length) % l.length; CINE.i = i; CINE.t = 0;
-    conTransicion(function () { window.scrollTo({ top: 0, behavior: "instant" }); CTX.irA(l[i]); pulir(); });
+    conTransicion(function () { arriba(); CTX.irA(l[i]); pulir(); arriba(); });
     $("px-cual").textContent = (CFG.nombresPestanas[l[i] - 1] || "") + "  " + (i + 1) + " de " + l.length;
-    setTimeout(function () { if (CINE) CINE.dur = 9000 + Math.max(0, D.documentElement.scrollHeight - innerHeight) * 13; }, 700); CINE.dur = 14000;
+    setTimeout(function () { if (CINE) CINE.dur = 9000 + Math.max(0, sobrante()) * 13; }, 700); CINE.dur = 14000;
   }
   function tictac(t) {
     if (!CINE) return; var d = Math.min(60, t - CINE.ult); CINE.ult = t;
     if (!CINE.pausa) {
       CINE.t += d; $("px-av").firstChild.style.width = Math.min(100, CINE.t / CINE.dur * 100) + "%";
-      var alto = D.documentElement.scrollHeight - innerHeight, p = (CINE.t - 4500) / (CINE.dur - 8000);
-      if (alto > 20 && p > 0) window.scrollTo({ top: alto * Math.min(1, p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2), behavior: "instant" });
+      var alto = sobrante(), p = (CINE.t - 2500) / (CINE.dur - 6000);
+      if (alto > 20 && p > 0) rodillo().scrollTo({ top: alto * Math.min(1, p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2), behavior: "instant" });
       if (CINE.t >= CINE.dur) escena(CINE.i + 1);
     }
     CINE.raf = requestAnimationFrame(tictac);

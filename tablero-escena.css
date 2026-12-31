@@ -131,3 +131,13 @@ body.px .ampliado .dona>:last-child:has(>:nth-child(5)){display:grid;grid-templa
 .cru.bajo .e3-cab{max-width:56%}.cru.bajo #e3-s,.bajo #e3-res p{display:none}.bajo #e3-res{margin-top:5px}
 @container (max-width:900px){.bajo #e3-x .ej:last-child{display:none}.bajo #e3-x .cn{flex-wrap:wrap;gap:4px 6px}.bajo #e3-x .cn b{max-width:64%}.bajo #e3-x .cn input{flex:1 0 100%}}
 @container (max-width:430px){#e3-res{display:none!important}}
+
+/* presentando solo el tablero: encabezado y cifras compactos, para que los gráficos se vean desde el comienzo */
+@media(min-width:1100px){
+  body.px.tri.e3-no.px-cine .hoja-h{min-height:0;padding:12px 22px;margin-bottom:12px}
+  body.px.tri.e3-no.px-cine .hoja-h h2{font-size:1.34rem;margin-bottom:2px}
+  body.px.tri.e3-no.px-cine .hoja-h p{font-size:13px;line-height:1.35;max-width:none}
+  body.px.tri.e3-no.px-cine .hoja-h canvas.gente,body.px.tri.e3-no.px-cine .hoja-h .ilu{display:none}
+  body.px.tri.e3-no.px-cine .kpi{min-height:92px;padding:11px 16px}
+  body.px.tri.e3-no.px-cine .kpi .t{padding-top:4px}
+}
