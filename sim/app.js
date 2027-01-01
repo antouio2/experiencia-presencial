@@ -332,7 +332,7 @@
   function pobla(k) { return { afi: Math.round(P.afi * k), dia: Math.max(1, Math.round(P.dia * k * 10) / 10) }; }
   var QV = {};      /* lo que la persona escribió en cada casilla */
   function montaQue() {
-    $("que").innerHTML = '<div class="cab"><h2>¿Y si…?</h2><button class="cer" aria-label="Cerrar">×</button></div><div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + '</div><div class="li">' + QUE.map(function (q, i) {
+    $("que").innerHTML = '<div class="cab"><h2>¿Qué pasaría si…?</h2><button class="cer" aria-label="Cerrar">×</button></div><div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + '</div><div class="li">' + QUE.map(function (q, i) {
       if (q.g !== TAB) return ""; var pu = ACT[q.id], cel = function (c) { var d = q[c], v = QV[q.id + c]; return d ? '<label><input type="number" inputmode="decimal" step="any" data-c="' + c + '" value="' + (pu ? pu.v[c] : v != null ? v : d[0]) + '"><span>' + d[3] + "</span></label>" : ""; };
       return '<div class="q" data-i="' + i + '" data-tip="q:' + q.id + '"><i class="ic">' + ico(q.i) + '</i><div class="ti"><b>' + q.c + "</b><small>" + (pu ? "Puesto" : q.ev ? (q.dura ? "Por un rato" : "En este momento") : q.vuelve ? "Vuelve a la apertura" : "De ahora en adelante") + '<em class="eq"></em></small></div><div class="ca">' + cel("n") + cel("m") + '</div><button class="bt' + (pu ? " no" : "") + '">' + (pu ? "Quitar" : "Probar") + '</button><p class="av" role="alert"></p></div>';
     }).join("") + "</div>"; equiv();
